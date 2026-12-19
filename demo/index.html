@@ -83,7 +83,7 @@ kbd{font:600 11px Urbanist,sans-serif;padding:2px 6px;border-radius:6px;backgrou
 .tron{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:var(--card);color:var(--ink);cursor:pointer}
 .tron:hover{background:var(--card-2)}
 #nutMenu{display:none}
-main{flex:1;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:22px 0 0 0;padding:26px 26px 70px;min-width:0}
+main{flex:1;overflow-x:clip;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:22px 0 0 0;padding:26px 26px 70px;min-width:0}
 .dt{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:20px}
 .dt p{margin-top:5px}
 
@@ -836,7 +836,7 @@ const TEN_TRANG = {moi:'Tạo order', sua:'Sửa order', don:'Chi tiết order'}
 // Phân quyền xem (chỉ lọc ở web; chặn hẳn phải nhờ RLS). Quản lý xem hết; leader content/media và team sản xuất xem việc của nhóm mình; bộ phận đặt order xem bộ phận mình.
 const xemDuoc = o => !NHAN_SU || laQL() || o.assignee_id === ME.id || o.requester_id === ME.id || (ME.department === 'production' ? nhomCua(ME) === nhomDon(o) : ME.department === o.department);
 const coTongQuan = () => !NHAN_SU || laQL() || ME.role === 'lead';
-const coTaiKhoan = () => NHAN_SU && ME.role === 'admin';      // trang thật vẫn cấp tài khoản ở Order Hub cho tới khi có quyền trong database
+const coTaiKhoan = () => ME.role === 'admin';
 const thayTrang = k => k === '' ? coTongQuan() : k === 'nhan-su' ? coNhanSu() : k === 'tai-khoan' ? coTaiKhoan() : true;
 const coNhanSu = () => NHAN_SU && (laQL() || ME.department === 'production');
 let MENU_CU = '';
@@ -1184,46 +1184,89 @@ async function veHieuQua(luot){
    QUẢN TRỊ NHÂN SỰ: admin thêm, sửa, khóa, xóa người trong phòng
    ============================================================ */
 // [tên nhóm, bộ phận trong database, {vai trò: tên hiển thị}]
-const NHOM_TK = {
+const CAP = {member:'Nhân viên', lead:'Leader'};
+const NHOM_TK = !NHAN_SU ? {ads:['Ads','ads',CAP], booking:['Booking KOL/KOC','booking',CAP], amazon:['Amazon','amazon',CAP], production:['Sản xuất nội dung','production',{producer:'Nhân viên'}], management:['Quản lý','management',{manager:'Trưởng phòng MKT'}]} : {
   content:['Content','production',{producer:'Nhân viên', lead:'Leader'}], media:['Media','production',{producer:'Nhân viên', lead:'Leader'}],
   ads:['Ads','ads',{member:'Nhân viên', lead:'Leader'}], sale:['Sale','sale',{member:'Nhân viên', lead:'Leader'}], amazon:['Amazon','amazon',{member:'Nhân viên', lead:'Leader'}],
   management:['Quản lý','management',{manager:'Trưởng phòng MKT', admin:'Admin'}]
 };
-const nhomTk = p => p.department === 'production' ? nhomCua(p) : p.department;
-const TK = {sua:null, khoa:false, ds:[]};
+const nhomTk = p => NHAN_SU && p.department === 'production' ? nhomCua(p) : p.department;
+const TK = {sua:null, khoa:false, ds:[], oh:{}, quyen:true};
+/* Trang thật: tài khoản dùng chung với Order Hub, nên tạo, khóa, đổi mật khẩu, xóa đều đi qua edge function admin-users của Order Hub
+   (tự kiểm tra người gọi là admin), rồi nv_dat_mkt đặt bộ phận; trigger sync_mkt_profile chép sang public.profiles.
+   Trigger đó luôn đặt lại vai trò mặc định theo bộ phận, nên Leader phải ghi lại SAU mỗi lần đổi. TK.oh: ai có trong Order Hub; người cũ không có thì sửa thẳng profiles. */
+const THAT = () => !!SUPA_URL;      // demo để trống SUPA_URL
+async function oh(act, body){
+  const {data:{session}} = await sb.auth.getSession();
+  const r = await fetch(SUPA_URL + '/functions/v1/admin-users', {method:'POST', headers:{'Content-Type':'application/json', apikey:SUPA_KEY, Authorization:'Bearer ' + (session?.access_token || '')}, body:JSON.stringify({act, ...body})});
+  const x = await r.json().catch(() => ({}));
+  if(!r.ok || x.error) throw new Error(/already.*registered|already exists/i.test(x.error || '') ? 'Email này đã có tài khoản. Nếu là người của Order Hub, vào Order Hub, mục Nhân viên, đổi vai trò thành MKT.' : x.error || 'Máy chủ trả lỗi ' + r.status);
+  return x;
+}
+const datBoPhan = async (id, bp) => { const {error} = await sb.schema('shopify').rpc('nv_dat_mkt', {p_id:id, p_bo_phan:bp}); if(error) throw new Error(error.message); };
+const datVai = (id, vai) => ghi(sb.from('profiles').update({role:vai}).eq('id', id).select('id'));
+async function datHoatDong(p, bat){
+  if(!THAT() || !TK.oh[p.id]) return ghi(sb.from('profiles').update({is_active:bat}).eq('id', p.id).select('id'));
+  await oh('update', {id:p.id, hoat_dong:bat});
+  if(p.role === 'lead') await datVai(p.id, 'lead');
+}
+async function taoTk(row, matKhau){
+  if(!THAT()) return ghi(sb.from('profiles').insert({...row, is_active:true}).select('id'));
+  const {id} = await oh('create', {email:row.email, mat_khau:matKhau, ho_ten:row.full_name, vai_tro:'factory'});
+  // chưa đặt được bộ phận thì gỡ luôn, không để lại tài khoản mang quyền của Order Hub
+  try{ await datBoPhan(id, row.department); }
+  catch(e){ await oh('delete', {id}).catch(() => { throw new Error(`${e.message}. Tài khoản ${row.email} đã tạo dở, vào Order Hub xóa giúp.`); }); throw e; }
+  if(row.role === 'lead') await datVai(id, 'lead');
+}
+async function suaTk(cu, row, matKhau){
+  if(matKhau) await oh('password', {id:cu.id, mat_khau:matKhau});
+  if(!THAT() || !TK.oh[cu.id]) return ghi(sb.from('profiles').update(row).eq('id', cu.id).select('id'));
+  if(row.full_name !== cu.full_name) await oh('update', {id:cu.id, ho_ten:row.full_name});
+  if(!row.role) return;
+  if(row.department !== cu.department) await datBoPhan(cu.id, row.department);
+  await datVai(cu.id, row.role);
+}
+const matKhauMoi = () => { const c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint32Array(12))].map(n => c[n % c.length]).join(''); };
 const soDon = id => DS.filter(o => o.assignee_id === id || o.requester_id === id).length;
 const viecMo = id => DS.filter(o => o.assignee_id === id && trongTay(o)).length;
 async function veTaiKhoan(luot){
   if(!coTaiKhoan()) return khongThay('Mục này chỉ dành cho admin.');
   const [, ds] = await Promise.all([napDS(), doc(sb.from('profiles').select('id, full_name, email, role, department, skills, is_active').order('full_name'))]);
+  if(THAT()){      // chỉ admin của Order Hub mới đổi được tài khoản
+    const [q, a] = await Promise.all([sb.schema('shopify').rpc('la_admin'), sb.schema('shopify').from('app_users').select('id, vai_tro')]);
+    TK.quyen = q.data === true; TK.oh = Object.fromEntries((a.data || []).map(x => [x.id, x.vai_tro]));
+  }
   if(luot !== LUOT) return;
   TK.ds = ds;
-  const s = ds.find(p => p.id === TK.sua), nhom = s ? nhomTk(s) : 'content', lam = ds.filter(p => p.is_active), khoa = ds.filter(p => !p.is_active), hien = TK.khoa ? khoa : lam;
+  // admin và người không thuộc MKT thì quản ở Order Hub, vì khóa ở đây là khóa luôn bên đó
+  const ngoai = p => THAT() && (p.role === 'admin' || (TK.oh[p.id] && TK.oh[p.id] !== 'mkt'));
+  const s = ds.find(p => p.id === TK.sua && !ngoai(p)), nhom = s ? nhomTk(s) : Object.keys(NHOM_TK)[0], lam = ds.filter(p => p.is_active), khoa = ds.filter(p => !p.is_active), hien = TK.khoa ? khoa : lam;
   const optNhom = chon => opt(Object.fromEntries(Object.entries(NHOM_TK).map(([k,v]) => [k, v[0]])), chon);
   app.innerHTML = dauTrang('Quản trị nhân sự', `${lam.length} người đang làm · ${khoa.length} tài khoản đã khóa`) + `
-    <section class="the${s ? ' chinhyeu' : ''}" id="theTk"><div class="dauthe"><div><h2>${s ? 'Sửa ' + esc(s.full_name) : 'Thêm nhân sự'}</h2><p>Bộ phận và vai trò quyết định người đó xem được gì, duyệt được gì</p></div></div>
+    ${!TK.quyen ? '<section class="the"><h2>Chỉ xem</h2><p class="mo" style="margin-top:8px">Tài khoản này là admin của trang nội dung nhưng không phải admin Order Hub, nên không thêm, sửa hay xóa người được.</p></section>' : `<section class="the${s ? ' chinhyeu' : ''}" id="theTk"><div class="dauthe"><div><h2>${s ? 'Sửa ' + esc(s.full_name) : 'Thêm nhân sự'}</h2><p>Bộ phận và vai trò quyết định người đó xem được gì, duyệt được gì</p></div></div>
       <form id="fTk" data-id="${s ? s.id : ''}"><div class="luoi">
         <div><label class="nhan" for="tk_ten">Họ tên *</label><input class="o" id="tk_ten" name="ten" required maxlength="80" value="${esc(s?.full_name)}" placeholder="VD: Nguyễn Thu Hà"></div>
-        <div><label class="nhan" for="tk_email">Email đăng nhập *</label><input class="o" id="tk_email" name="email" type="email" required autocomplete="off" value="${esc(s?.email)}" placeholder="ten@congty.com"></div>
+        <div><label class="nhan" for="tk_email">Email đăng nhập *</label><input class="o" id="tk_email" name="email" type="email" required autocomplete="off" value="${esc(s?.email)}"${s && THAT() ? ' disabled' : ''} placeholder="ten@congty.com"></div>
         <div><label class="nhan" for="tk_nhom">Bộ phận</label><select class="o" id="tk_nhom" name="nhom"${s?.id === ME.id ? ' disabled' : ''}>${optNhom(nhom)}</select></div>
         <div><label class="nhan" for="tk_vai">Vai trò</label><select class="o" id="tk_vai" name="vai"${s?.id === ME.id ? ' disabled' : ''}>${opt(NHOM_TK[nhom][2], s?.role)}</select></div>
-      </div><div class="hang" style="margin-top:14px"><button class="nut chinh">${s ? 'Lưu thay đổi' : 'Thêm nhân sự'}</button>${s ? '<button type="button" class="nut" data-tksua="">Bỏ qua</button>' : ''}${s?.id === ME.id ? '<span class="mo be">Không tự đổi bộ phận, vai trò của chính mình.</span>' : ''}</div></form></section>
+        ${THAT() ? `<div class="rong"><label class="nhan" for="tk_mk">${s ? 'Mật khẩu mới (để trống nếu không đổi)' : 'Mật khẩu *'}</label><div class="hang" style="flex-wrap:nowrap"><input class="o" id="tk_mk" name="mk" type="text" autocomplete="new-password" minlength="8" maxlength="72" ${s ? '' : 'required'} placeholder="Từ 8 ký tự"><button type="button" class="nut" data-tkmk>Tạo ngẫu nhiên</button></div><p class="mo be" style="margin-top:5px">Gửi mật khẩu cho người đó, trang không lưu lại để xem sau.</p></div>` : ''}
+      </div><div class="hang" style="margin-top:14px"><button class="nut chinh">${s ? 'Lưu thay đổi' : 'Thêm nhân sự'}</button>${s ? '<button type="button" class="nut" data-tksua="">Bỏ qua</button>' : ''}${s?.id === ME.id ? '<span class="mo be">Không tự đổi bộ phận, vai trò của chính mình.</span>' : ''}</div></form></section>`}
     <section class="the" style="margin-top:16px"><div class="dauthe"><h2>Danh sách</h2><div class="gian"></div><div class="doi" role="group" aria-label="Lọc tài khoản"><button data-tkkhoa="0" aria-pressed="${!TK.khoa}">Đang làm ${lam.length}</button><button data-tkkhoa="1" aria-pressed="${TK.khoa}">Đã khóa ${khoa.length}</button></div></div>
       ${hien.length ? Object.entries(NHOM_TK).map(([k, v]) => { const ng = hien.filter(p => nhomTk(p) === k).sort((a,b) => (b.role === 'lead') - (a.role === 'lead')); return !ng.length ? '' : `<div class="nhomtk"><b>${v[0]}</b><span class="sl">${ng.length}</span></div>${ng.map(p => `<div class="dong">${avt(p.full_name)}
         <div class="giua"><div style="font-weight:600">${esc(p.full_name)}${p.id === ME.id ? ' <span class="mo">(bạn)</span>' : ''}</div><div class="mo be">${esc(p.email)} · ${soDon(p.id)} order${viecMo(p.id) ? `, ${viecMo(p.id)} đang làm` : ''}</div></div>
         <span class="tt ${p.role === 'lead' ? 'lam' : ['admin','manager'].includes(p.role) ? 'xem' : ''}">${v[2][p.role] || VAI_TRO[p.role] || p.role}</span>
-        <div class="hang" style="gap:6px">${p.is_active ? `<button class="nut nho" data-tksua="${p.id}">Sửa</button>${p.id === ME.id ? '' : `<button class="nut nho" data-viec="khoaTk" data-id="${p.id}">Khóa</button><button class="nut nho do" data-viec="xoaTk" data-id="${p.id}">Xóa</button>`}`
+        <div class="hang" style="gap:6px">${!TK.quyen ? '' : ngoai(p) ? '<span class="mo be">Quản lý ở Order Hub</span>' : p.is_active ? `<button class="nut nho" data-tksua="${p.id}">Sửa</button>${p.id === ME.id ? '' : `<button class="nut nho" data-viec="khoaTk" data-id="${p.id}">Khóa</button><button class="nut nho do" data-viec="xoaTk" data-id="${p.id}">Xóa</button>`}`
           : `<button class="nut nho chinh" data-viec="moTk" data-id="${p.id}">Mở lại</button>${soDon(p.id) ? '' : `<button class="nut nho do" data-viec="xoaTk" data-id="${p.id}">Xóa</button>`}`}</div></div>`).join('')}`; }).join('') : `<p class="mo">${TK.khoa ? 'Chưa khóa tài khoản nào.' : 'Chưa có ai.'}</p>`}</section>`;
 }
 async function luuTk(form){
-  const v = k => (form.elements[k]?.value || '').trim(), id = form.dataset.id, email = v('email').toLowerCase();
+  const v = k => (form.elements[k]?.value || '').trim(), id = form.dataset.id, email = v('email').toLowerCase(), cu = TK.ds.find(p => p.id === id), mk = v('mk');
   if(!v('ten')) throw new Error('Nhập họ tên.');
   const trung = TK.ds.find(p => p.id !== id && (p.email || '').toLowerCase() === email);
   if(trung) throw new Error(`Email này đang dùng cho ${trung.full_name}${trung.is_active ? '' : ' (đã khóa, bấm Mở lại để dùng tiếp)'}.`);
+  if(mk && mk.length < 8) throw new Error('Mật khẩu từ 8 ký tự trở lên.');
   const row = {full_name:v('ten'), email};
-  if(id !== ME.id) Object.assign(row, {department:NHOM_TK[v('nhom')][1], role:v('vai'), skills:['content','media'].includes(v('nhom')) ? [v('nhom')] : []});
-  if(id) await ghi(sb.from('profiles').update(row).eq('id', id).select('id'));
-  else await ghi(sb.from('profiles').insert({...row, is_active:true}).select('id'));
+  if(id !== ME.id) Object.assign(row, {department:NHOM_TK[v('nhom')][1], role:v('vai')}, NHAN_SU ? {skills:['content','media'].includes(v('nhom')) ? [v('nhom')] : []} : {});
+  if(id) await suaTk(cu, row, mk); else await taoTk(row, mk);
   TK.sua = null; bao(id ? 'Đã lưu ' + row.full_name : 'Đã thêm ' + row.full_name);
 }
 const khoaHoi = (p, dau) => `${dau}${viecMo(p.id) ? `\n\n${p.full_name} còn ${viecMo(p.id)} việc chưa xong. Leader cần giao lại cho người khác.` : ''}`;
@@ -1468,13 +1511,16 @@ const VIEC = {
     await ghi(sb.from('orders').update({spec:{...o.spec, est_min:ph, est_ok:lead, ngay_lam:o.spec?.ngay_lam || homNay()}}).eq('id', o.id).select('id')); bao(lead ? `Đã đặt ${gioChu(ph)} và duyệt` : `Đã sửa thành ${gioChu(ph)}, chờ leader duyệt`); },
   async khoaTk(b){ const p = TK.ds.find(x => x.id === b.dataset.id);
     if(!confirm(khoaHoi(p, `Khóa ${p.full_name}? Người này không đăng nhập được nữa, lịch sử công việc vẫn giữ.`))) return false;
-    await ghi(sb.from('profiles').update({is_active:false}).eq('id', p.id).select('id')); bao('Đã khóa ' + p.full_name); },
-  async moTk(b){ const p = TK.ds.find(x => x.id === b.dataset.id); await ghi(sb.from('profiles').update({is_active:true}).eq('id', p.id).select('id')); TK.khoa = false; bao('Đã mở lại ' + p.full_name); },
+    await datHoatDong(p, false); bao('Đã khóa ' + p.full_name); },
+  async moTk(b){ const p = TK.ds.find(x => x.id === b.dataset.id); await datHoatDong(p, true); TK.khoa = false; bao('Đã mở lại ' + p.full_name); },
   // đã có order thì xóa hẳn sẽ mất người làm, người đặt trong lịch sử và KPI, nên chuyển thành khóa
-  async xoaTk(b){ const p = TK.ds.find(x => x.id === b.dataset.id), n = soDon(p.id);
+  async xoaTk(b){ const p = TK.ds.find(x => x.id === b.dataset.id); let n = soDon(p.id);
     if(p.id === ME.id) return false;
     if(!confirm(n ? khoaHoi(p, `${p.full_name} đã có ${n} order nên không xóa hẳn được. Chuyển sang "Đã khóa": không đăng nhập được, không còn trong danh sách đang làm, lịch sử và KPI vẫn giữ?`) : `Xóa hẳn ${p.full_name}? Không khôi phục được.`)) return false;
-    if(n) await ghi(sb.from('profiles').update({is_active:false}).eq('id', p.id).select('id')); else await ghi(sb.from('profiles').delete().eq('id', p.id).select('id'));
+    if(n) await datHoatDong(p, false);
+    else if(!THAT()) await ghi(sb.from('profiles').delete().eq('id', p.id).select('id'));
+    // không có order nhưng từng bình luận, duyệt, nộp file thì database không cho xóa: chuyển sang khóa
+    else await oh('delete', {id:p.id}).catch(async e => { if(!/database error|foreign key/i.test(e.message)) throw e; await datHoatDong(p, false); n = 1; });
     if(TK.sua === p.id) TK.sua = null;
     bao(n ? 'Đã chuyển ' + p.full_name + ' sang Đã khóa' : 'Đã xóa ' + p.full_name); },
   async xoaKhac(b){ await ghi(sb.from('work_logs').delete().eq('id', b.dataset.id).select('id')); bao('Đã xóa ghi chú'); },
@@ -1732,7 +1778,7 @@ async function veCaiDat(luot){
   const q = 'Notification' in window ? Notification.permission : '', nen = (() => { try{ return localStorage.getItem('nd_theme') || ''; }catch(e){ return ''; } })(), it = document.documentElement.dataset.cd === 'it';
   const chon = (k, v, ten, mo, dang) => `<button type="button" data-${k}="${v}" aria-pressed="${dang}"><span>${ten}</span><small>${mo}</small></button>`;
   app.innerHTML = dauTrang('Cài đặt', 'Hồ sơ của bạn, thông báo và cách trang hiển thị') + `
-    <nav class="tab" aria-label="Mục cài đặt">${TAB_CD.map(([k, c]) => `<a href="#/cai-dat${k ? '/' + k : ''}"${k === tab ? ' aria-current="page"' : ''}>${c}${k === tab ? '<i></i>' : ''}</a>`).join('')}</nav>` + ({
+    <nav class="tab" aria-label="Mục cài đặt">${TAB_CD.map(([k, c]) => `<a href="#/cai-dat${k ? '/' + k : ''}"${k === tab ? ' aria-current="page"' : ''}>${c}${k === tab ? '<i></i>' : ''}</a>`).join('')}${coTaiKhoan() ? '<a href="#/tai-khoan">Quản trị nhân sự</a>' : ''}</nav>` + ({
     'thong-bao': () => `<section class="the"><div class="dauthe"><div><h2>Thông báo trên máy này</h2><p>Mỗi máy bật riêng. Đăng xuất thì máy đó ngừng nhận.</p></div><div class="gian"></div>${q === 'granted' ? '<span class="tt xong">Đang bật</span>' : q === 'denied' ? '<span class="tt sua">Đang bị chặn</span>' : '<span class="tt cho">Chưa bật</span>'}</div>
       ${q === 'default' ? '<button class="nut chinh" data-battb>Bật thông báo trên máy này</button>' : q === 'denied' ? '<p class="mo">Mở cài đặt của trình duyệt cho trang này và cho phép thông báo.</p>' : q === '' ? '<p class="mo">Trên iPhone: cài ứng dụng ra màn hình chính, mở từ đó rồi quay lại đây để bật.</p>' : `<p class="mo">${VAPID_CONG_KHAI ? 'Nhận được cả khi đã tắt ứng dụng.' : 'Bản demo chỉ báo khi trang đang mở.'}</p>`}</section>
       <section class="the" style="margin-top:16px"><h2 style="margin-bottom:8px">Bạn sẽ được báo khi</h2>${['Được giao việc, hoặc có order chờ bạn duyệt','Bài chờ nghiệm thu, hoặc bị yêu cầu sửa','Có bình luận trong order của bạn','Việc sắp đến hạn hoặc trễ hạn'].map(c => `<div class="dong"><span class="av">${ic('check')}</span><div class="giua">${c}</div></div>`).join('')}</section>`,
@@ -1799,6 +1845,7 @@ document.addEventListener('click', e => {
   if(x = t('[data-hdtoi]')){ HD_TOI = x.dataset.hdtoi === '1'; ve(); return; }
   if(x = t('[data-hq]')){ HQ = +x.dataset.hq; ve(); return; }
   if(x = t('[data-tksua]')){ TK.sua = x.dataset.tksua || null; ve().then(() => { if(TK.sua){ $('#theTk').scrollIntoView({block:'center'}); $('#tk_ten').focus(); } }); return; }
+  if(t('[data-tkmk]')){ $('#tk_mk').value = matKhauMoi(); $('#tk_mk').select(); return; }
   if(x = t('[data-tkkhoa]')){ TK.khoa = x.dataset.tkkhoa === '1'; ve(); return; }
   if(x = t('[data-nskieu]')){ NS.kieu = x.dataset.nskieu; ve(); return; }
   if(x = t('[data-nsnhom]')){ NS.nhom = x.dataset.nsnhom; ve(); return; }
