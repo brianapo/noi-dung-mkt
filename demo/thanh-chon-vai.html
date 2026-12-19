@@ -1,0 +1,5 @@
+<div style="background:var(--ink);color:var(--ground);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;font-weight:600">
+<label for="demoAi">Bản demo, dữ liệu giả. Đang xem với vai</label>
+<select id="demoAi" style="background:var(--ground);color:var(--ink);border:0;border-radius:8px;padding:5px 8px" onchange="sessionStorage.setItem('demo_ai',this.value);location.hash='';location.reload()">
+<option value="ad">Mạnh (quản lý)</option><option value="lan">Lan (bộ phận Ads, đặt order)</option><option value="huy">Huy (team sản xuất, làm video)</option></select></div>
+<script>document.getElementById('demoAi').value=sessionStorage.getItem('demo_ai')||'ad'</script>

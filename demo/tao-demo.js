@@ -1,0 +1,17 @@
+// Dựng lại demo/index.html từ web/index.html + dữ liệu giả. Chạy: node demo/tao-demo.js
+const fs = require('fs'), p = require('path'), doc = (...x) => fs.readFileSync(p.join(__dirname, ...x), 'utf8');
+let t = doc('..', 'web', 'index.html');
+const thay = (a, b) => { const n = t.split(a).length - 1; if (n !== 1) throw new Error(n + ' lần: ' + a); t = t.replace(a, () => b); };
+const logo = 'data:image/png;base64,' + fs.readFileSync(p.join(__dirname, '..', 'web', 'icon-192.png')).toString('base64');
+const cdn = t.match(/<script src="https:\/\/cdn[^>]*supabase[^>]*><\/script>/);
+if (!cdn) throw new Error('không thấy thư viện Supabase');
+thay(cdn[0], doc('du-lieu-gia.html').trim());
+t = t.replace(/const SUPA_URL = '[^']*'/, "const SUPA_URL = ''").replace(/const SUPA_KEY = '[^']*'/, "const SUPA_KEY = ''").replaceAll('icon-192.png', logo);
+thay('<body>', '<body>\n' + doc('thanh-chon-vai.html').trim());
+thay('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'">');
+thay('<title>', '<title>DEMO ');
+thay('id="nutThoat"', 'id="nutThoat" hidden');
+if (/supabase\.co/.test(t)) throw new Error('demo còn địa chỉ Supabase thật');
+for (const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
+fs.writeFileSync(p.join(__dirname, 'index.html'), t);
+console.log('Đã dựng demo/index.html');
