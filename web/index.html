@@ -1253,7 +1253,7 @@ setInterval(() => { if(document.visibilityState === 'visible' || baoMay()) capNh
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - TB_LUC > 15000) capNhatTb(); });
 
 /* ---------- Thông báo khi đã tắt app: đăng ký máy này với database, edge function gui-thong-bao gửi tới ---------- */
-const VAPID_CONG_KHAI = '';      // khóa công khai, được phép để trong code. Trống thì chưa bật.
+const VAPID_CONG_KHAI = 'BKtbDEFnCkhjcObZR7QCC1itzgbAX6gUaeb9hHW12cjtzfVOEt2668MXB1Tw97de1kC2NU1Z2xpCByxYSgXx1Lg';      // khóa công khai, được phép để trong code. Trống thì chưa bật.
 async function noiMay(){
   if(!VAPID_CONG_KHAI || !ME || !baoMay() || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
   const dk = await navigator.serviceWorker.ready;
