@@ -3,11 +3,13 @@ const ng = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; },
 const NGUOI = [['ad','Mạnh','admin','management'],['ngoc','Ngọc Lê','lead','ads'],['lan','Lan Phạm','member','ads'],['dat','Đạt Võ','member','sale'],['kha','Kha Nguyễn','member','amazon'],
   ['ha','Hà Content','lead','production','content'],['vy','Vy Content','producer','production','content'],['nam','Nam Content','producer','production','content'],
   ['quan','Quân Media','lead','production','media'],['huy','Huy Video','producer','production','media'],['mai','Mai Design','producer','production','media'],['an','An Dựng','producer','production','media']]
-  .map(([id,full_name,role,department,nhom]) => ({id,full_name,role,department,skills:nhom ? [nhom] : [],is_active:true}));
+  .map(([id,full_name,role,department,nhom]) => ({id,full_name,role,department,skills:nhom ? [nhom] : [],is_active:true,email:id + '@macsara.demo'}));
 const PHUT = {copy:30, image:60, design:90, infographic:90, listing_image:120, video:180, listing_video:180, a_plus:240};
 const DB = {profiles:NGUOI, products:[], orders:[], deliverables:[], comments:[], attachments:[], activity_log:[], performance_snapshots:[], work_logs:[]};
+// giờ trong ngày làm, tính bằng phút từ 8h sáng (0 đến 540). Hôm nay thì co lại cho vừa tới lúc này, để không có mốc ở tương lai.
+const luc = (n, p) => { const d = ng(n); if(n < 0){ d.setHours(8, Math.min(540, p), 0, 0); return d; } const s = new Date(d).setHours(0, 0, 0, 0); return new Date(d - 6e4 - (540 - Math.min(540, p)) / 540 * Math.min(d - s, 324e5)); };
 let AI = sessionStorage.getItem('demo_ai') || 'ad'; let n = 0, TT_NK = 0; const khoa = p => p + (++n);
-const ten = id => NGUOI.find(p => p.id === id) || null;
+const ten = id => DB.profiles.find(p => p.id === id) || null;
 const BRIEF = 'Khách chính là thợ tóc tại Mỹ, 25 đến 45 tuổi. Quay ánh sáng tự nhiên, thấy rõ chân tóc.\nTránh lọc màu quá tay vì khách so màu trước khi mua.';
 // Việc đã xong trong khoảng ba tuần gần đây, để bảng tuần và KPI tháng có số
 function LICH_SU(){
@@ -94,24 +96,29 @@ function LICH_SU(){
  ...LICH_SU()
 ].forEach(([title,department,work_type,status,requester_id,assignee_id,han,priority,spec,them = {}],i) => {
   const id = khoa('o'), xong = ['completed','published','measuring','closed'].includes(status), tao = Math.min(-1, han - 7);
-  const moc = (ai, to_status, luc) => DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:ai, action:to_status ? 'status_changed' : 'created', to_status, created_at:new Date(ng(luc).getTime() - 6e4 + (++TT_NK)).toISOString()});
+  const moc = (ai, to_status, ngayThu, phut = 0) => DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:ai, action:to_status ? 'status_changed' : 'created', to_status, created_at:new Date(luc(ngayThu, phut).getTime() + (++TT_NK)).toISOString()});
   if(work_type === 'copy') spec.copy_kind ||= /blog|so sánh/i.test(title) ? 'Bài blog' : /email|kịch bản|mô tả|tiêu đề/i.test(title) ? 'Email, kịch bản ngắn' : 'Caption, tin nhắn';
   const duyet = work_type === 'copy' ? 'ha' : 'quan', sua = them.sua || 0, c = them.xong ?? han + (them.tre ? 1 : -1);
   const bd = xong ? c - (them.xong == null ? 1 : sua ? 1 : 0) - sua * 2 : status === 'revision' ? -3 : them.bd ?? -1;
-  const nop = luc => { moc(assignee_id, 'internal_review', luc); moc(duyet, 'in_review', luc); };
+  const giao = 10 + i * 17 % 70, tre = [6, 14, 22, 35, 9, 75, 18, 160][i % 8], nhan = giao + tre;      // giao lúc nào, bao lâu sau thì nhận
+  const nop = (n, p) => { moc(assignee_id, 'internal_review', n, p); moc(duyet, 'in_review', n, p + 10); }, xongBai = Math.min(480, nhan + (them.ph || PHUT[work_type] || 60));
   moc(requester_id, null, Math.min(tao, bd - 1));
-  if(!['draft','pending_approval'].includes(status)) moc(duyet, 'approved', Math.min(tao + 1, bd - 1));
+  if(!['draft','pending_approval'].includes(status)){
+    const n = status === 'approved' ? (i % 3 ? 0 : -1) : bd, p = status === 'approved' ? 540 - (i * 47 % 200 + 20) : giao;
+    moc(duyet, 'approved', n, p);
+    if(assignee_id) DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:duyet, action:'assigned', to_status:null, details:{assignee_id}, created_at:new Date(luc(n, p).getTime() + (++TT_NK)).toISOString()});
+  }
   if(assignee_id && !['draft','pending_approval','approved'].includes(status)){
-    moc(assignee_id, 'in_progress', bd);
-    if(xong){ for(let k = 0; k < sua; k++){ nop(bd + 2 * k); moc(requester_id, 'revision', bd + 2 * k + 1); moc(assignee_id, 'in_progress', bd + 2 * k + 1); } nop(c); moc(requester_id, 'completed', c); }
-    if(status === 'revision'){ nop(-2); moc(requester_id, 'revision', -1); }
-    if(status === 'in_review') nop(0);
-    if(status === 'internal_review') moc(assignee_id, 'internal_review', 0);
+    moc(assignee_id, 'in_progress', bd, nhan);
+    if(xong){ for(let k = 0; k < sua; k++){ nop(bd + 2 * k, k ? 300 : xongBai); moc(requester_id, 'revision', bd + 2 * k + 1, 60); moc(assignee_id, 'in_progress', bd + 2 * k + 1, 85); } nop(c, c === bd ? xongBai : 300); moc(requester_id, 'completed', c, 530); }
+    if(status === 'revision'){ nop(-2, 300); moc(requester_id, 'revision', -1, 60); }
+    if(status === 'in_review') nop(0, 500);
+    if(status === 'internal_review') moc(assignee_id, 'internal_review', 0, 510);
     Object.assign(spec, {est_min:them.ph || PHUT[work_type] || 60, est_ok:!them.cho, ngay_lam:hd(bd)});
   }
   DB.orders.push({id, code:'ORD-26-'+String(i+11).padStart(4,'0'), title, department, work_type, status, requester_id, assignee_id, deadline:hd(han), priority, spec, budget:null,
     brief:them.brief || BRIEF, created_at:ng(tao).toISOString(), updated_at:ng(Math.min(0, han)).toISOString(), completed_at:xong ? ng(c).toISOString() : null,
-    approved_by:['draft','pending_approval'].includes(status) ? null : duyet, approved_at:ng(tao + 1).toISOString(), published_at:['published','measuring','closed'].includes(status) ? ng(han + 2).toISOString() : null});
+    approved_by:['draft','pending_approval'].includes(status) ? null : duyet, approved_at:luc(status === 'approved' ? (i % 3 ? 0 : -1) : bd, status === 'approved' ? 540 - (i * 47 % 200 + 20) : giao).toISOString(), published_at:['published','measuring','closed'].includes(status) ? ng(han + 2).toISOString() : null});
   (them.tp || []).forEach((t, j) => { const did = khoa('d');
     DB.deliverables.push({id:did, order_id:id, version:j + 1, title:t.title, file_url:t.file_url || null, external_url:t.external_url || null, notes:t.notes || null, discount_code:t.discount_code || null, utm_campaign:t.utm_campaign || null, meta_ad_ids:t.meta_ad_ids || []});
     if(t.tay) DB.performance_snapshots.push({id:khoa('s'), deliverable_id:did, source:'manual', snapshot_date:hd(-1), metrics:t.tay});

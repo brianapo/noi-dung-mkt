@@ -14,7 +14,7 @@ const TINH_HUONG = [
   ['Tự xem, không theo tình huống', '', '', ''],
   ['Sale: Đạt đặt một order cho content', 'dat', 'moi', 'Chọn loại "Nội dung chữ (copy)", chọn Dạng bài (caption, email hay blog) để tính đúng giờ và điểm, điền tiêu đề, bấm "Ngày mai" để đặt deadline, viết brief rồi bấm "Tạo và gửi duyệt". Order chuyển tới leader content.'],
   ['Leader content: Hà duyệt order và phân người', 'ha', 'Kịch bản gọi lại khách salon', 'Bấm "Duyệt". Sau đó ở ô Người làm bên phải, mỗi tên có kèm giờ còn trống hôm nay. Chọn người còn nhiều giờ rồi bấm "Cập nhật người làm".'],
-  ['Content: Vy nhận việc, đề ra số phút', 'vy', 'Tin nhắn chốt đơn', 'Bấm "Nhận việc, bắt đầu làm". Trang hỏi mất bao nhiêu phút, nhập 20. Ô Thời gian bên phải hiện 20p, đang chờ leader duyệt.'],
+  ['Content: Vy nhận việc, đề ra số phút', 'vy', 'Tin nhắn chốt đơn', 'Bấm "Nhận việc, bắt đầu làm". Trang hỏi mất bao nhiêu phút, nhập 20. Dải mốc giờ phía trên hiện giao lúc nào, nhận lúc nào và nhận sau bao lâu. Ô Thời gian bên phải hiện 20p, đang chờ leader duyệt.'],
   ['Leader content: Hà duyệt số phút', 'ha', 'nhan-su', 'Mục "Chờ duyệt số phút" liệt kê con số từng người đề ra, kèm mức gợi ý. Thấy hợp lý thì "Duyệt", chưa hợp lý thì "Sửa".', 'ngay'],
   ['Content: Vy nộp bài còn tồn từ hôm qua', 'vy', 'Bảng so sánh 4 loại nối tóc', 'Mở "Thêm thành phẩm", điền tên và link rồi thêm. Bấm "Gửi leader duyệt". Sang trang Nhân sự: việc chuyển từ Tồn đọng sang Đã nộp.'],
   ['Content: Vy ghi việc khác khi còn giờ trống', 'vy', 'nhan-su', 'Thanh màu là quỹ 8 giờ của Vy hôm nay. Phần còn trống, Vy ghi đã làm gì ở ô cuối thẻ rồi bấm "Ghi". Leader thấy ngay.', 'ngay'],
@@ -22,7 +22,7 @@ const TINH_HUONG = [
   ['Sale: Đạt nghiệm thu bài', 'dat', 'Mô tả 4 màu balayage', 'Bấm "Chấp nhận, hoàn thành", hoặc ghi rõ cần sửa gì rồi "Yêu cầu sửa".'],
   ['Leader content: Hà chấm chất lượng', 'ha', 'Caption 3 bài Facebook', 'Ở ô Thời gian và chấm điểm, chọn từ 1 đến 5. Điểm KPI tháng của Vy đổi theo ngay.'],
   ['Leader: xem tồn đọng và báo cáo cuối ngày', 'ha', 'nhan-su', 'Việc tồn nằm trên cùng trong thẻ từng người, có ghi tồn từ ngày nào. Cuối trang là báo cáo tự soạn, bấm "Chép báo cáo" để gửi.', 'ngay'],
-  ['Quản lý: xem cả team trong tuần', 'ad', 'nhan-su', 'Mỗi người một dòng: giờ làm từng ngày, số order nhận, nộp, hoàn thành, đúng hạn, còn tồn. Bấm "Trước" để xem tuần trước.', 'tuan'],
+  ['Quản lý: xem cả team trong tuần', 'ad', 'nhan-su', 'Mỗi người một dòng: giờ làm từng ngày, số order nhận, trung bình bao lâu thì nhận việc, số nộp, hoàn thành, đúng hạn, còn tồn. Bấm "Trước" để xem tuần trước.', 'tuan'],
   ['Quản lý: KPI tháng của content và media', 'ad', 'nhan-su', 'Content và media có mục tiêu riêng (250 và 310 điểm). Vạch trên thanh là tiến độ cần có đến hôm nay, nhãn là xếp loại dự kiến cuối tháng. Mở "Xem điểm từng order" để thấy vì sao được từng ấy điểm. Media có thêm cột Thành phẩm.', 'thang'],
   ['Leader media: Quân phân việc theo giờ trống', 'quan', 'Video testimonial thợ tóc Texas', 'Order đã duyệt, chưa ai nhận. Mở ô Người làm: Huy đã vượt quỹ giờ, chọn người còn trống rồi cập nhật.'],
   ['Leader media: Quân duyệt bài của Mai', 'quan', 'Carousel 6 ảnh', 'Xem file ở mục Thành phẩm rồi duyệt để gửi Ads, hoặc trả lại kèm lý do.'],
@@ -41,7 +41,9 @@ const TINH_HUONG = [
   ['Phân quyền: nhân viên content thấy gì', 'vy', 'order', 'Vy chỉ thấy order của nhóm content, không có trang Tổng quan, trang Nhân sự chỉ có thẻ của chính Vy. Đổi sang vai Huy để thấy phần của media.'],
   ['Phân quyền: leader content thấy gì', 'ha', '', 'Tổng quan của Hà chỉ tính order và người của nhóm content. Đổi sang vai Quân để thấy phần của media.'],
   ['Phân quyền: nhân viên Sale thấy gì', 'dat', 'order', 'Đạt chỉ thấy order của Sale, không thấy order của Ads và Amazon, không có Tổng quan và Nhân sự.'],
-  ['Thông báo: chuông và thông báo trên máy', 'vy', 'viec', 'Bấm hình chuông để xem thông báo, rồi bấm "Bật thông báo trên máy này" và cho phép. Sau đó bấm "Giả lập thông báo" ở thanh trên cùng: số trên chuông tăng và máy hiện thông báo.']
+  ['Thông báo: chuông và thông báo trên máy', 'vy', 'viec', 'Bấm hình chuông để xem thông báo, rồi bấm "Bật thông báo trên máy này" và cho phép. Sau đó bấm "Giả lập thông báo" ở thanh trên cùng: số trên chuông tăng và máy hiện thông báo.'],
+  ['Quản trị: Mạnh thêm một nhân viên mới', 'ad', 'tai-khoan', 'Điền họ tên, email, chọn bộ phận và vai trò rồi bấm "Thêm nhân sự". Người mới có ngay trong danh sách, trong ô Người làm khi giao việc và trong ô Vai ở thanh trên cùng để bạn xem thử bằng mắt của họ.'],
+  ['Quản trị: sửa, khóa, xóa nhân sự', 'ad', 'tai-khoan', 'Bấm "Sửa" để đổi bộ phận hoặc lên Leader. Xóa người chưa có order thì mất hẳn; người đã có order thì chuyển sang "Đã khóa" để giữ lịch sử và KPI, cần thì bấm "Mở lại".']
 ];
 // tạo một thay đổi như thể người khác vừa làm, để thấy chuông và thông báo trên máy
 function demoBao(){
@@ -51,7 +53,14 @@ function demoBao(){
   else return bao('Vai này chưa có order nào đang mở để giả lập');
   capNhatTb();
 }
-const TRANG_DEMO = ['nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
+// người mới thêm ở Quản trị nhân sự hiện luôn trong ô Vai, người bị khóa hoặc xóa thì biến mất
+function demoDsVai(){
+  const s = document.getElementById('demoAi');
+  DB.profiles.forEach(p => { if(p.is_active && ![...s.options].some(o => o.value === p.id)) s.add(new Option(p.full_name + ' (' + (NHOM_TK[nhomTk(p)]?.[0] || p.department) + ')', p.id)); });
+  [...s.options].forEach(o => { if(!DB.profiles.some(p => p.id === o.value && p.is_active)) o.remove(); });
+}
+['click', 'submit'].forEach(k => document.addEventListener(k, () => setTimeout(demoDsVai, 500)));
+const TRANG_DEMO = ['tai-khoan','nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
 document.getElementById('demoTh').innerHTML = TINH_HUONG.map((t, i) => '<option value="' + i + '">' + (i ? i + '. ' : '') + t[0] + '</option>').join('');
 function demoGoi(i){ const g = document.getElementById('demoGoi'), t = TINH_HUONG[i]; g.hidden = !t[3]; g.textContent = t[3] ? 'Tình huống ' + i + '. ' + t[0] + '. ' + t[3] : ''; }
 function demoVai(ai){ AI = ai; NS.nhom = null; NS.ngay = homNay(); sessionStorage.setItem('demo_ai', ai); document.getElementById('demoAi').value = ai; vao(); }

@@ -66,7 +66,8 @@ kbd{font:600 11px Urbanist,sans-serif;padding:2px 6px;border-radius:6px;backgrou
 #menu{display:grid;gap:2px}
 #menu a{display:flex;align-items:center;gap:11px;min-height:38px;padding:0 11px;border-radius:10px;border:1px solid transparent;color:var(--muted);text-decoration:none;font-weight:500;transition:color .15s,background .15s}
 #menu a:hover{color:var(--ink);background:var(--line)}
-#menu a[aria-current=page]{color:var(--ink);font-weight:600;background:linear-gradient(var(--card-top),var(--card-bot));border-color:var(--line-2);box-shadow:var(--sh)}
+#menu a[aria-current=page]{color:var(--ink);font-weight:600;background:linear-gradient(var(--card-top),var(--card-bot));border-color:var(--line-2);box-shadow:inset 3px 0 0 var(--accent),var(--sh)}
+#menu a[aria-current=page] svg{color:var(--accent-text)}
 #menu .dem{margin-left:auto;min-width:22px;padding:1px 6px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:11.5px;font-weight:700;text-align:center}
 #menu .nhom{padding:14px 11px 4px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .toi-the{border:1px solid var(--line-2);border-radius:var(--r);background:linear-gradient(var(--card-top),var(--card-bot));padding:12px;display:grid;gap:10px}
@@ -93,6 +94,14 @@ main{flex:1;background:var(--bg);border:1px solid var(--line);border-bottom:0;bo
 .nut.nho{min-height:32px;padding:4px 10px;font-size:13px}
 .nut:disabled{opacity:.55;cursor:default}
 .the{background:linear-gradient(var(--card-top),var(--card-bot));border:1px solid var(--line-2);border-radius:var(--r);padding:18px;box-shadow:var(--sh);min-width:0}
+.the>h2,.the>.dauthe h2{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.the>h2::before,.the>.dauthe h2::before{content:"";flex:none;width:4px;height:18px;border-radius:3px;background:var(--accent)}
+.the>.dauthe h2.tre::before{background:var(--crit)}
+.the>.dauthe .av+div h2::before{display:none}      /* thẻ từng người: tên đi cùng ảnh, không cần vạch */
+.the>.dauthe h2+p{margin:2px 0 0 14px} .the>.dauthe .av+div h2+p{margin-left:0}
+.the.chinhyeu{border-color:var(--accent);background:linear-gradient(var(--accent-soft),var(--card) 70%)}
+.nv{display:inline-block;padding:2px 9px;border-radius:7px;font-size:12.5px;font-weight:700;white-space:nowrap;background:var(--ok-soft);color:var(--ok)}
+.nv.cham{background:var(--warn-soft);color:var(--warn)} .nv.tre{background:var(--crit-soft);color:var(--crit)}
 .the>.dauthe{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
 .the>.dauthe p{font-size:12.5px;color:var(--muted)}
 .o{width:100%;min-height:38px;padding:7px 11px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg)}
@@ -141,7 +150,7 @@ td.sp,th.sp{text-align:right;font-variant-numeric:tabular-nums}
 .oso{display:flex;flex-direction:column;border:1px solid var(--line-2);border-radius:var(--r);background:linear-gradient(var(--card-top),var(--card-bot));color:var(--ink);text-decoration:none;overflow:hidden;box-shadow:var(--sh);transition:transform .2s var(--ease)}
 .oso:hover{transform:translateY(-2px)}
 .oso .tr{display:flex;gap:12px;align-items:center;padding:16px 16px 0}
-.oso .bieu{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--ink);color:var(--bg)}
+.oso .bieu{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--accent-soft);color:var(--accent-text)}
 .oso small{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
 .oso .lon{padding:14px 16px 16px;font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .oso .chan{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-top:1px solid var(--line);background:var(--line);font-weight:600;font-size:13px}
@@ -173,10 +182,10 @@ td.sp,th.sp{text-align:right;font-variant-numeric:tabular-nums}
 .thanhloc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .thanhloc .o{width:auto;flex:1 1 150px;max-width:220px;background:var(--card)} .thanhloc input.o{flex:2 1 220px;max-width:340px}
 .kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(232px,1fr);gap:12px;overflow-x:auto;padding-bottom:12px;align-items:start}
-.kcot{background:var(--line);border:1px solid var(--line);border-radius:var(--r);padding:10px;min-width:0}
-.kcot h2{display:flex;align-items:center;gap:9px;font-size:14px;padding:4px 4px 12px}
+.kcot{background:var(--line);border:1px solid var(--line);border-top:3px solid var(--mau);border-radius:var(--r);padding:10px;min-width:0}
+.kcot h2{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;padding:4px 4px 12px}
 .kcot h2::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--mau)}
-.kcot h2 span{margin-left:auto;min-width:24px;padding:1px 7px;border-radius:999px;background:var(--card-2);color:var(--ink-2);font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.kcot h2 span{margin-left:auto;min-width:24px;padding:1px 7px;border-radius:999px;background:var(--mau);color:var(--bg);font-size:12px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
 .kthe{position:relative;background:linear-gradient(var(--card-top),var(--card-bot));border:1px solid var(--line-2);border-radius:12px;padding:12px;margin-bottom:8px;transition:transform .2s var(--ease),border-color .15s}
 .kthe:hover{transform:translateY(-2px);border-color:var(--muted)}
 .kthe:has(a:focus-visible){box-shadow:var(--ring)}
@@ -217,6 +226,11 @@ dl.cach{grid-template-columns:minmax(0,1fr)}
 .chiso{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:10px}
 .chiso div{border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;background:var(--line);min-width:0}
 .chiso small{display:block;color:var(--muted);font-size:12px} .chiso b{font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere} .chiso span{display:block;font-size:12px;font-weight:600}
+.chiso.mocnhan{margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.chiso div.nhan{background:var(--ok-soft);border-color:transparent} .chiso div.nhan b{color:var(--ok)}
+.chiso div.nhan.cham{background:var(--warn-soft)} .chiso div.nhan.cham b{color:var(--warn)}
+.chiso div.nhan.tre{background:var(--crit-soft)} .chiso div.nhan.tre b{color:var(--crit)}
+.nhomtk{display:flex;align-items:center;gap:9px;margin:18px 0 2px;font-size:13px;color:var(--accent-text)} .dauthe+.nhomtk{margin-top:0}
 .luoi.ba3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .td6{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;list-style:none;margin:18px 0 0;padding:0;font-size:12.5px;color:var(--muted)}
 .td6 li{border-top:4px solid var(--track);border-radius:2px;padding-top:6px}
@@ -275,6 +289,7 @@ dl.cach{grid-template-columns:minmax(0,1fr)}
   .thanhloc .o{flex:1 1 40%;max-width:none} .thanhloc input.o{flex:1 1 100%;max-width:none}
   .loc{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding-inline:14px;scrollbar-width:none} .loc button{flex:none}
   .td6 li{font-size:0} .td6 .nay{font-size:12.5px;white-space:nowrap}
+  .dong{flex-wrap:wrap} .dong .giua{flex:1 1 60%}
   .luoi,.luoi.ba3,dl,.tai{grid-template-columns:minmax(0,1fr)} .o{font-size:16px} .tren .an{display:none}
   .bang thead{display:none} .bang tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 2px;border-top:1px solid var(--line)}
   .bang td{border:0;padding:0} .bang tbody tr:hover td{background:none} .bang td.td{flex:0 0 100%} .bang td:empty{display:none}
@@ -300,7 +315,7 @@ const TINH_HUONG = [
   ['Tự xem, không theo tình huống', '', '', ''],
   ['Sale: Đạt đặt một order cho content', 'dat', 'moi', 'Chọn loại "Nội dung chữ (copy)", chọn Dạng bài (caption, email hay blog) để tính đúng giờ và điểm, điền tiêu đề, bấm "Ngày mai" để đặt deadline, viết brief rồi bấm "Tạo và gửi duyệt". Order chuyển tới leader content.'],
   ['Leader content: Hà duyệt order và phân người', 'ha', 'Kịch bản gọi lại khách salon', 'Bấm "Duyệt". Sau đó ở ô Người làm bên phải, mỗi tên có kèm giờ còn trống hôm nay. Chọn người còn nhiều giờ rồi bấm "Cập nhật người làm".'],
-  ['Content: Vy nhận việc, đề ra số phút', 'vy', 'Tin nhắn chốt đơn', 'Bấm "Nhận việc, bắt đầu làm". Trang hỏi mất bao nhiêu phút, nhập 20. Ô Thời gian bên phải hiện 20p, đang chờ leader duyệt.'],
+  ['Content: Vy nhận việc, đề ra số phút', 'vy', 'Tin nhắn chốt đơn', 'Bấm "Nhận việc, bắt đầu làm". Trang hỏi mất bao nhiêu phút, nhập 20. Dải mốc giờ phía trên hiện giao lúc nào, nhận lúc nào và nhận sau bao lâu. Ô Thời gian bên phải hiện 20p, đang chờ leader duyệt.'],
   ['Leader content: Hà duyệt số phút', 'ha', 'nhan-su', 'Mục "Chờ duyệt số phút" liệt kê con số từng người đề ra, kèm mức gợi ý. Thấy hợp lý thì "Duyệt", chưa hợp lý thì "Sửa".', 'ngay'],
   ['Content: Vy nộp bài còn tồn từ hôm qua', 'vy', 'Bảng so sánh 4 loại nối tóc', 'Mở "Thêm thành phẩm", điền tên và link rồi thêm. Bấm "Gửi leader duyệt". Sang trang Nhân sự: việc chuyển từ Tồn đọng sang Đã nộp.'],
   ['Content: Vy ghi việc khác khi còn giờ trống', 'vy', 'nhan-su', 'Thanh màu là quỹ 8 giờ của Vy hôm nay. Phần còn trống, Vy ghi đã làm gì ở ô cuối thẻ rồi bấm "Ghi". Leader thấy ngay.', 'ngay'],
@@ -308,7 +323,7 @@ const TINH_HUONG = [
   ['Sale: Đạt nghiệm thu bài', 'dat', 'Mô tả 4 màu balayage', 'Bấm "Chấp nhận, hoàn thành", hoặc ghi rõ cần sửa gì rồi "Yêu cầu sửa".'],
   ['Leader content: Hà chấm chất lượng', 'ha', 'Caption 3 bài Facebook', 'Ở ô Thời gian và chấm điểm, chọn từ 1 đến 5. Điểm KPI tháng của Vy đổi theo ngay.'],
   ['Leader: xem tồn đọng và báo cáo cuối ngày', 'ha', 'nhan-su', 'Việc tồn nằm trên cùng trong thẻ từng người, có ghi tồn từ ngày nào. Cuối trang là báo cáo tự soạn, bấm "Chép báo cáo" để gửi.', 'ngay'],
-  ['Quản lý: xem cả team trong tuần', 'ad', 'nhan-su', 'Mỗi người một dòng: giờ làm từng ngày, số order nhận, nộp, hoàn thành, đúng hạn, còn tồn. Bấm "Trước" để xem tuần trước.', 'tuan'],
+  ['Quản lý: xem cả team trong tuần', 'ad', 'nhan-su', 'Mỗi người một dòng: giờ làm từng ngày, số order nhận, trung bình bao lâu thì nhận việc, số nộp, hoàn thành, đúng hạn, còn tồn. Bấm "Trước" để xem tuần trước.', 'tuan'],
   ['Quản lý: KPI tháng của content và media', 'ad', 'nhan-su', 'Content và media có mục tiêu riêng (250 và 310 điểm). Vạch trên thanh là tiến độ cần có đến hôm nay, nhãn là xếp loại dự kiến cuối tháng. Mở "Xem điểm từng order" để thấy vì sao được từng ấy điểm. Media có thêm cột Thành phẩm.', 'thang'],
   ['Leader media: Quân phân việc theo giờ trống', 'quan', 'Video testimonial thợ tóc Texas', 'Order đã duyệt, chưa ai nhận. Mở ô Người làm: Huy đã vượt quỹ giờ, chọn người còn trống rồi cập nhật.'],
   ['Leader media: Quân duyệt bài của Mai', 'quan', 'Carousel 6 ảnh', 'Xem file ở mục Thành phẩm rồi duyệt để gửi Ads, hoặc trả lại kèm lý do.'],
@@ -327,7 +342,9 @@ const TINH_HUONG = [
   ['Phân quyền: nhân viên content thấy gì', 'vy', 'order', 'Vy chỉ thấy order của nhóm content, không có trang Tổng quan, trang Nhân sự chỉ có thẻ của chính Vy. Đổi sang vai Huy để thấy phần của media.'],
   ['Phân quyền: leader content thấy gì', 'ha', '', 'Tổng quan của Hà chỉ tính order và người của nhóm content. Đổi sang vai Quân để thấy phần của media.'],
   ['Phân quyền: nhân viên Sale thấy gì', 'dat', 'order', 'Đạt chỉ thấy order của Sale, không thấy order của Ads và Amazon, không có Tổng quan và Nhân sự.'],
-  ['Thông báo: chuông và thông báo trên máy', 'vy', 'viec', 'Bấm hình chuông để xem thông báo, rồi bấm "Bật thông báo trên máy này" và cho phép. Sau đó bấm "Giả lập thông báo" ở thanh trên cùng: số trên chuông tăng và máy hiện thông báo.']
+  ['Thông báo: chuông và thông báo trên máy', 'vy', 'viec', 'Bấm hình chuông để xem thông báo, rồi bấm "Bật thông báo trên máy này" và cho phép. Sau đó bấm "Giả lập thông báo" ở thanh trên cùng: số trên chuông tăng và máy hiện thông báo.'],
+  ['Quản trị: Mạnh thêm một nhân viên mới', 'ad', 'tai-khoan', 'Điền họ tên, email, chọn bộ phận và vai trò rồi bấm "Thêm nhân sự". Người mới có ngay trong danh sách, trong ô Người làm khi giao việc và trong ô Vai ở thanh trên cùng để bạn xem thử bằng mắt của họ.'],
+  ['Quản trị: sửa, khóa, xóa nhân sự', 'ad', 'tai-khoan', 'Bấm "Sửa" để đổi bộ phận hoặc lên Leader. Xóa người chưa có order thì mất hẳn; người đã có order thì chuyển sang "Đã khóa" để giữ lịch sử và KPI, cần thì bấm "Mở lại".']
 ];
 // tạo một thay đổi như thể người khác vừa làm, để thấy chuông và thông báo trên máy
 function demoBao(){
@@ -337,7 +354,14 @@ function demoBao(){
   else return bao('Vai này chưa có order nào đang mở để giả lập');
   capNhatTb();
 }
-const TRANG_DEMO = ['nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
+// người mới thêm ở Quản trị nhân sự hiện luôn trong ô Vai, người bị khóa hoặc xóa thì biến mất
+function demoDsVai(){
+  const s = document.getElementById('demoAi');
+  DB.profiles.forEach(p => { if(p.is_active && ![...s.options].some(o => o.value === p.id)) s.add(new Option(p.full_name + ' (' + (NHOM_TK[nhomTk(p)]?.[0] || p.department) + ')', p.id)); });
+  [...s.options].forEach(o => { if(!DB.profiles.some(p => p.id === o.value && p.is_active)) o.remove(); });
+}
+['click', 'submit'].forEach(k => document.addEventListener(k, () => setTimeout(demoDsVai, 500)));
+const TRANG_DEMO = ['tai-khoan','nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
 document.getElementById('demoTh').innerHTML = TINH_HUONG.map((t, i) => '<option value="' + i + '">' + (i ? i + '. ' : '') + t[0] + '</option>').join('');
 function demoGoi(i){ const g = document.getElementById('demoGoi'), t = TINH_HUONG[i]; g.hidden = !t[3]; g.textContent = t[3] ? 'Tình huống ' + i + '. ' + t[0] + '. ' + t[3] : ''; }
 function demoVai(ai){ AI = ai; NS.nhom = null; NS.ngay = homNay(); sessionStorage.setItem('demo_ai', ai); document.getElementById('demoAi').value = ai; vao(); }
@@ -397,11 +421,13 @@ const ng = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; },
 const NGUOI = [['ad','Mạnh','admin','management'],['ngoc','Ngọc Lê','lead','ads'],['lan','Lan Phạm','member','ads'],['dat','Đạt Võ','member','sale'],['kha','Kha Nguyễn','member','amazon'],
   ['ha','Hà Content','lead','production','content'],['vy','Vy Content','producer','production','content'],['nam','Nam Content','producer','production','content'],
   ['quan','Quân Media','lead','production','media'],['huy','Huy Video','producer','production','media'],['mai','Mai Design','producer','production','media'],['an','An Dựng','producer','production','media']]
-  .map(([id,full_name,role,department,nhom]) => ({id,full_name,role,department,skills:nhom ? [nhom] : [],is_active:true}));
+  .map(([id,full_name,role,department,nhom]) => ({id,full_name,role,department,skills:nhom ? [nhom] : [],is_active:true,email:id + '@macsara.demo'}));
 const PHUT = {copy:30, image:60, design:90, infographic:90, listing_image:120, video:180, listing_video:180, a_plus:240};
 const DB = {profiles:NGUOI, products:[], orders:[], deliverables:[], comments:[], attachments:[], activity_log:[], performance_snapshots:[], work_logs:[]};
+// giờ trong ngày làm, tính bằng phút từ 8h sáng (0 đến 540). Hôm nay thì co lại cho vừa tới lúc này, để không có mốc ở tương lai.
+const luc = (n, p) => { const d = ng(n); if(n < 0){ d.setHours(8, Math.min(540, p), 0, 0); return d; } const s = new Date(d).setHours(0, 0, 0, 0); return new Date(d - 6e4 - (540 - Math.min(540, p)) / 540 * Math.min(d - s, 324e5)); };
 let AI = sessionStorage.getItem('demo_ai') || 'ad'; let n = 0, TT_NK = 0; const khoa = p => p + (++n);
-const ten = id => NGUOI.find(p => p.id === id) || null;
+const ten = id => DB.profiles.find(p => p.id === id) || null;
 const BRIEF = 'Khách chính là thợ tóc tại Mỹ, 25 đến 45 tuổi. Quay ánh sáng tự nhiên, thấy rõ chân tóc.\nTránh lọc màu quá tay vì khách so màu trước khi mua.';
 // Việc đã xong trong khoảng ba tuần gần đây, để bảng tuần và KPI tháng có số
 function LICH_SU(){
@@ -488,24 +514,29 @@ function LICH_SU(){
  ...LICH_SU()
 ].forEach(([title,department,work_type,status,requester_id,assignee_id,han,priority,spec,them = {}],i) => {
   const id = khoa('o'), xong = ['completed','published','measuring','closed'].includes(status), tao = Math.min(-1, han - 7);
-  const moc = (ai, to_status, luc) => DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:ai, action:to_status ? 'status_changed' : 'created', to_status, created_at:new Date(ng(luc).getTime() - 6e4 + (++TT_NK)).toISOString()});
+  const moc = (ai, to_status, ngayThu, phut = 0) => DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:ai, action:to_status ? 'status_changed' : 'created', to_status, created_at:new Date(luc(ngayThu, phut).getTime() + (++TT_NK)).toISOString()});
   if(work_type === 'copy') spec.copy_kind ||= /blog|so sánh/i.test(title) ? 'Bài blog' : /email|kịch bản|mô tả|tiêu đề/i.test(title) ? 'Email, kịch bản ngắn' : 'Caption, tin nhắn';
   const duyet = work_type === 'copy' ? 'ha' : 'quan', sua = them.sua || 0, c = them.xong ?? han + (them.tre ? 1 : -1);
   const bd = xong ? c - (them.xong == null ? 1 : sua ? 1 : 0) - sua * 2 : status === 'revision' ? -3 : them.bd ?? -1;
-  const nop = luc => { moc(assignee_id, 'internal_review', luc); moc(duyet, 'in_review', luc); };
+  const giao = 10 + i * 17 % 70, tre = [6, 14, 22, 35, 9, 75, 18, 160][i % 8], nhan = giao + tre;      // giao lúc nào, bao lâu sau thì nhận
+  const nop = (n, p) => { moc(assignee_id, 'internal_review', n, p); moc(duyet, 'in_review', n, p + 10); }, xongBai = Math.min(480, nhan + (them.ph || PHUT[work_type] || 60));
   moc(requester_id, null, Math.min(tao, bd - 1));
-  if(!['draft','pending_approval'].includes(status)) moc(duyet, 'approved', Math.min(tao + 1, bd - 1));
+  if(!['draft','pending_approval'].includes(status)){
+    const n = status === 'approved' ? (i % 3 ? 0 : -1) : bd, p = status === 'approved' ? 540 - (i * 47 % 200 + 20) : giao;
+    moc(duyet, 'approved', n, p);
+    if(assignee_id) DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:duyet, action:'assigned', to_status:null, details:{assignee_id}, created_at:new Date(luc(n, p).getTime() + (++TT_NK)).toISOString()});
+  }
   if(assignee_id && !['draft','pending_approval','approved'].includes(status)){
-    moc(assignee_id, 'in_progress', bd);
-    if(xong){ for(let k = 0; k < sua; k++){ nop(bd + 2 * k); moc(requester_id, 'revision', bd + 2 * k + 1); moc(assignee_id, 'in_progress', bd + 2 * k + 1); } nop(c); moc(requester_id, 'completed', c); }
-    if(status === 'revision'){ nop(-2); moc(requester_id, 'revision', -1); }
-    if(status === 'in_review') nop(0);
-    if(status === 'internal_review') moc(assignee_id, 'internal_review', 0);
+    moc(assignee_id, 'in_progress', bd, nhan);
+    if(xong){ for(let k = 0; k < sua; k++){ nop(bd + 2 * k, k ? 300 : xongBai); moc(requester_id, 'revision', bd + 2 * k + 1, 60); moc(assignee_id, 'in_progress', bd + 2 * k + 1, 85); } nop(c, c === bd ? xongBai : 300); moc(requester_id, 'completed', c, 530); }
+    if(status === 'revision'){ nop(-2, 300); moc(requester_id, 'revision', -1, 60); }
+    if(status === 'in_review') nop(0, 500);
+    if(status === 'internal_review') moc(assignee_id, 'internal_review', 0, 510);
     Object.assign(spec, {est_min:them.ph || PHUT[work_type] || 60, est_ok:!them.cho, ngay_lam:hd(bd)});
   }
   DB.orders.push({id, code:'ORD-26-'+String(i+11).padStart(4,'0'), title, department, work_type, status, requester_id, assignee_id, deadline:hd(han), priority, spec, budget:null,
     brief:them.brief || BRIEF, created_at:ng(tao).toISOString(), updated_at:ng(Math.min(0, han)).toISOString(), completed_at:xong ? ng(c).toISOString() : null,
-    approved_by:['draft','pending_approval'].includes(status) ? null : duyet, approved_at:ng(tao + 1).toISOString(), published_at:['published','measuring','closed'].includes(status) ? ng(han + 2).toISOString() : null});
+    approved_by:['draft','pending_approval'].includes(status) ? null : duyet, approved_at:luc(status === 'approved' ? (i % 3 ? 0 : -1) : bd, status === 'approved' ? 540 - (i * 47 % 200 + 20) : giao).toISOString(), published_at:['published','measuring','closed'].includes(status) ? ng(han + 2).toISOString() : null});
   (them.tp || []).forEach((t, j) => { const did = khoa('d');
     DB.deliverables.push({id:did, order_id:id, version:j + 1, title:t.title, file_url:t.file_url || null, external_url:t.external_url || null, notes:t.notes || null, discount_code:t.discount_code || null, utm_campaign:t.utm_campaign || null, meta_ad_ids:t.meta_ad_ids || []});
     if(t.tay) DB.performance_snapshots.push({id:khoa('s'), deliverable_id:did, source:'manual', snapshot_date:hd(-1), metrics:t.tay});
@@ -546,6 +577,7 @@ const app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function bao(m){ const d = document.createElement('div'); d.textContent = m; $('#bao').replaceChildren(d); setTimeout(() => d.remove(), 4000); }
 const HINH = {
+  key:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 11-4.7M18 14v6M15 17h6"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
   home:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   board:'<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/>',
@@ -589,6 +621,27 @@ const DANG_CHU = {'Caption, tin nhắn':30, 'Email, kịch bản ngắn':60, 'B�
 const phutChuan = o => (o.work_type === 'copy' && DANG_CHU[o.spec?.copy_kind]) || PHUT_LOAI[o.work_type] || 60;
 // 1 điểm = 30 phút chuẩn. Tính theo loại bài chứ không theo số phút người làm đề ra, nên khai nhiều phút hơn không được thêm điểm.
 const diemGoc = o => phutChuan(o) / 30;
+// Nhận việc: tính từ lúc order được duyệt hoặc giao (lấy mốc sau cùng) tới lúc bấm nhận. Giờ đồng hồ, kể cả ngoài giờ làm.
+const NHAN_CHAM = 120, NHAN_TRE = 1440;      // phút: quá mức đầu thì tô vàng, quá mức sau thì tô đỏ
+const khoang = ms => { const p = Math.max(0, Math.round(ms / 6e4)); return p < 1 ? 'dưới 1 phút' : p < 60 ? p + ' phút' : p < 1440 ? gioChu(p) : `${Math.floor(p / 1440)} ngày${p % 1440 >= 60 ? ' ' + Math.floor(p % 1440 / 60) + 'h' : ''}`; };
+const mauNhan = ms => ms > NHAN_TRE * 6e4 ? 'tre' : ms > NHAN_CHAM * 6e4 ? 'cham' : 'nhanh';
+const gioNgan = t => { const d = new Date(t), g = d.toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'}); return ngayCua(d) === homNay() ? g : `${g} ${ngay(ngayCua(d)).slice(0,5)}`; };
+function mocNhan(ls){
+  const v = (ls || []).map(a => ({a, t:Date.parse(a.created_at)})).sort((x,y) => x.t - y.t), nhan = v.find(x => x.a.to_status === 'in_progress')?.t;
+  // người tự nhận thì dòng "giao việc" trùng lúc với dòng nhận, nên chỉ lấy mốc giao TRƯỚC lúc nhận
+  const giao = v.filter(x => (nhan == null || x.t < nhan) && (x.a.to_status === 'approved' || (x.a.action === 'assigned' && x.a.details?.assignee_id))).pop()?.t;
+  const nop = nhan == null ? null : v.find(x => x.t > nhan && ['internal_review','in_review','completed'].includes(x.a.to_status))?.t;
+  return {giao, nhan, nop, sau: giao != null && nhan != null ? nhan - giao : null};
+}
+const tbNhan = ds => { const x = ds.map(o => mocNhan(NK_DON[o.id]).sau).filter(v => v != null); return x.length ? x.reduce((s,v) => s + v, 0) / x.length : null; };
+const oTbNhan = ms => ms == null ? '<span class="mo">Chưa có</span>' : `<span class="nv ${mauNhan(ms)}">${khoang(ms)}</span>`;
+// nhãn trên thẻ: đang chờ nhận bao lâu, hoặc đã nhận lúc nào
+function chuNhan(o){
+  if(!trongTay(o)) return '';
+  const m = mocNhan(NK_DON[o.id]);
+  if(o.status === 'approved') return m.giao ? `<span class="nv ${mauNhan(Date.now() - m.giao)}">Chờ nhận ${khoang(Date.now() - m.giao)}</span>` : '';
+  return m.nhan ? `<span class="be mo">Nhận ${gioNgan(m.nhan)}${m.sau != null ? `, sau ${khoang(m.sau)}` : ''}</span>` : '';
+}
 const PHUT_NGAY = 480;      // 8 giờ một ngày
 const MUC_TIEU_KPI = {content:250, media:310};      // 60% quỹ 26 ngày x 8 giờ; media cộng khoảng 60 thành phẩm
 const XEP_LOAI = [[110,'Vượt','xong'], [100,'Đạt','xong'], [80,'Gần đạt','cho'], [0,'Chưa đạt','sua']];
@@ -700,7 +753,7 @@ const dauTrang = (ten, mo, phai = '') => `<div class="dt"><div><h1>${ten}</h1><p
 /* ============================================================
    DỮ LIỆU DÙNG CHUNG
    ============================================================ */
-let DS = [], NK = [];
+let DS = [], NK = [], NK_DON = {};      // NK_DON: lịch sử gom theo order
 const GIOI_HAN = 1000;
 async function napDS(){
   const ds = await doc(sb.from('orders')
@@ -712,6 +765,7 @@ async function napDS(){
 async function napNK(){
   const nk = await doc(sb.from('activity_log').select('id, order_id, actor_id, action, to_status, details, created_at, actor:profiles(full_name)').order('created_at', {ascending:false}).limit(2000));
   NK = nk.sort((a,b) => String(b.created_at).localeCompare(String(a.created_at)));
+  NK_DON = {}; NK.forEach(a => (NK_DON[a.order_id] ||= []).push(a));
 }
 const nkChu = a => a.action === 'created' ? 'tạo order' : a.action === 'status_changed' && TT[a.to_status] ? 'chuyển sang ' + TT[a.to_status][0]
   : a.action === 'assigned' ? (a.details?.assignee_id ? 'giao việc' : 'bỏ giao việc') : esc(a.action);
@@ -756,12 +810,13 @@ const nutNhanh = o => {
 };
 
 /* ---------- Menu bên trái ---------- */
-const TRANG = [['','Tổng quan','home'], ['order','Order','board'], ['viec','Việc của tôi','check'], ['lich','Lịch','cal'], ['nhan-su','Nhân sự','users'], null, ['hieu-qua','Hiệu quả','chart'], ['hoat-dong','Hoạt động','pulse']];
+const TRANG = [['','Tổng quan','home'], ['order','Order','board'], ['viec','Việc của tôi','check'], ['lich','Lịch','cal'], ['nhan-su','Nhân sự','users'], null, ['hieu-qua','Hiệu quả','chart'], ['hoat-dong','Hoạt động','pulse'], ['tai-khoan','Quản trị nhân sự','key']];
 const TEN_TRANG = {moi:'Tạo order', sua:'Sửa order', don:'Chi tiết order'};
 // Phân quyền xem (chỉ lọc ở web; chặn hẳn phải nhờ RLS). Quản lý xem hết; leader content/media và team sản xuất xem việc của nhóm mình; bộ phận đặt order xem bộ phận mình.
 const xemDuoc = o => !NHAN_SU || laQL() || o.assignee_id === ME.id || o.requester_id === ME.id || (ME.department === 'production' ? nhomCua(ME) === nhomDon(o) : ME.department === o.department);
 const coTongQuan = () => !NHAN_SU || laQL() || ME.role === 'lead';
-const thayTrang = k => k === '' ? coTongQuan() : k === 'nhan-su' ? coNhanSu() : true;
+const coTaiKhoan = () => NHAN_SU && ME.role === 'admin';      // trang thật vẫn cấp tài khoản ở Order Hub cho tới khi có quyền trong database
+const thayTrang = k => k === '' ? coTongQuan() : k === 'nhan-su' ? coNhanSu() : k === 'tai-khoan' ? coTaiKhoan() : true;
 const coNhanSu = () => NHAN_SU && (laQL() || ME.department === 'production');
 function veMenu(){
   if(!ME) return;
@@ -842,7 +897,7 @@ const NHANH = {
   tre:['Trễ hạn', treHan]
 };
 async function veOrder(luot){
-  await napDS();
+  await Promise.all([napDS(), napNK()]);
   if(luot !== LUOT) return;
   const nguoi = {};
   DS.forEach(o => { if(o.assignee_id) nguoi[o.assignee_id] = o.assignee?.full_name || '?'; });
@@ -889,7 +944,7 @@ function theDon(o, chinh){
   return `<article class="kthe"><div class="hang be" style="gap:6px"><span class="ma">${esc(o.code)}</span>${o.status !== chinh ? the(o.status) : ''}</div>
     <a href="#/don/${o.id}">${esc(o.title)}</a>
     <div class="mo be">${LOAI[o.work_type]} · ${BO_PHAN[o.department]}${uuTien(o)}</div>
-    <div class="duoi">${nguoiLam(o)}${hanChu(o)}</div>${nutNhanh(o)}</article>`;
+    <div class="duoi">${nguoiLam(o)}${hanChu(o)}</div>${chuNhan(o) ? `<div style="margin-top:8px">${chuNhan(o)}</div>` : ''}${nutNhanh(o)}</article>`;
 }
 function bangDs(rows, gon){
   return `<div class="cuon"><table class="bang">
@@ -908,7 +963,7 @@ let VIEC_LOC = 'can';
 const VIEC_NHOM = {can:['Chờ tôi xử lý', canToi], lam:['Tôi đang làm', o => o.assignee_id === ME.id && DANG_MO.includes(o.status)],
   dat:['Tôi đặt', o => o.requester_id === ME.id && ['draft', ...DANG_MO].includes(o.status)]};
 async function veViec(luot){
-  await napDS();
+  await Promise.all([napDS(), napNK()]);
   if(luot !== LUOT) return;
   const ds = DS.filter(VIEC_NHOM[VIEC_LOC][1]).sort((a,b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
   const nhom = [['Trễ hạn', o => o.deadline && conNgay(o.deadline) < 0], ['Hôm nay', o => o.deadline && conNgay(o.deadline) === 0],
@@ -917,7 +972,7 @@ async function veViec(luot){
     <div class="loc" style="margin-bottom:16px">${Object.entries(VIEC_NHOM).map(([k,[ten,fn]]) => `<button data-viecloc="${k}" aria-pressed="${VIEC_LOC === k}">${ten} <b>${DS.filter(fn).length}</b></button>`).join('')}</div>
     ${ds.length ? nhom.map(([ten, fn]) => { const v = ds.filter(fn); return !v.length ? '' : `<section class="the" style="margin-bottom:14px"><div class="dauthe"><h2 class="${ten === 'Trễ hạn' ? 'tre' : ''}">${ten}</h2><span class="sl">${v.length}</span></div>
       ${v.map(o => { const b = buocCuaToi(o)[0]; return `<div class="dong"><div class="giua"><a href="#/don/${o.id}">${esc(o.title)}</a>
-        <div class="mo be">${esc(o.code)} · ${LOAI[o.work_type]}${uuTien(o)}${VIEC_LOC === 'can' && b ? ` · Cần: ${b[1].toLowerCase()}` : ''}</div></div>
+        <div class="mo be">${esc(o.code)} · ${LOAI[o.work_type]}${uuTien(o)}${VIEC_LOC === 'can' && b ? ` · Cần: ${b[1].toLowerCase()}` : ''}</div>${chuNhan(o)}</div>
         ${the(o.status)}${hanChu(o)}${nutNhanh(o)}</div>`; }).join('')}</section>`; }).join('')
       : `<div class="the trong">${VIEC_LOC === 'can' ? 'Không có order nào đang chờ bạn. Hết việc phải bấm rồi.' : 'Không có order nào ở mục này.'}</div>`}`;
 }
@@ -1011,7 +1066,7 @@ async function veNhanSu(luot){
 function nsNgay({nguoi, logs, khac, sep}){
   const d = NS.ngay, ds = nguoi.map(p => ({p, x:ngayCuaNguoi(p, d, logs, khac)})), tuongLai = d > homNay();
   const tong = f => ds.reduce((s,i) => s + f(i.x), 0), choDuyet = nguoi.flatMap(p => DS.filter(o => o.assignee_id === p.id && o.spec?.est_min && !o.spec.est_ok && trongTay(o)));
-  const viec = i => `<div class="dong"><div class="giua"><a href="#/don/${i.o.id}">${esc(i.o.title)}</a><div class="mo be">${BO_PHAN[i.o.department]} đặt · ${LOAI[i.o.work_type]}${i.sua ? ' · sửa lại' : ''}${i.kieu === 'ton' ? ` · <span class="tre">tồn từ ${ngay(i.tu).slice(0,5)}</span>` : ''}${i.o.deadline && i.o.deadline < d && i.kieu !== 'xong' ? ' · <span class="tre">quá deadline</span>' : ''}</div></div>
+  const viec = i => `<div class="dong"><div class="giua"><a href="#/don/${i.o.id}">${esc(i.o.title)}</a><div class="mo be">${BO_PHAN[i.o.department]} đặt · ${LOAI[i.o.work_type]}${i.sua ? ' · sửa lại' : ''}${i.kieu === 'ton' ? ` · <span class="tre">tồn từ ${ngay(i.tu).slice(0,5)}</span>` : ''}${i.o.deadline && i.o.deadline < d && i.kieu !== 'xong' ? ' · <span class="tre">quá deadline</span>' : ''}</div>${chuNhan(i.o)}</div>
     <span class="tt ${i.kieu === 'xong' ? 'xong' : i.kieu === 'ton' ? 'sua' : 'lam'}">${i.kieu === 'xong' ? 'Đã nộp' : i.kieu === 'ton' ? 'Tồn đọng' : 'Đang làm'}</span><b class="so">${gioChu(i.phut)}</b></div>`;
   NS_BC = `BÁO CÁO NGÀY ${ngay(d)}${NS.nhom ? ' - ' + NHOM[NS.nhom] : ''}\n` + ds.map(({p, x}) => `\n${p.full_name}: nộp ${x.xong.length} việc (${gioChu(x.pXong)}), còn làm ${x.lam.length}, tồn ${x.ton.length}` +
     x.ton.map(i => `\n  - Tồn từ ${ngay(i.tu).slice(0,5)}: ${i.o.code} ${i.o.title}`).join('') + x.khac.map(w => `\n  - Việc khác: ${w.description} (${gioChu(w.hours * 60)})`).join('') +
@@ -1027,7 +1082,7 @@ function nsNgay({nguoi, logs, khac, sep}){
         <div class="quy" role="img" aria-label="Đã nộp ${gioChu(x.pXong)}, đang làm và tồn ${gioChu(x.pLam)}, việc khác ${gioChu(x.pKhac)}"><i style="width:${pc(x.pXong)}%;background:var(--ok)"></i><i style="width:${pc(x.pLam)}%;background:var(--accent)"></i><i style="width:${pc(x.pKhac)}%;background:var(--tim)"></i></div>
         <div class="hang be mo" style="margin:8px 0 6px;gap:4px 14px"><span><i class="cg" style="background:var(--ok)"></i>Đã nộp ${gioChu(x.pXong)}</span><span><i class="cg" style="background:var(--accent)"></i>Đang làm, tồn ${gioChu(x.pLam)}</span><span><i class="cg" style="background:var(--tim)"></i>Việc khác ${gioChu(x.pKhac)}</span></div>
         ${[...x.ton, ...x.lam, ...x.xong].map(viec).join('') || '<p class="mo" style="padding:10px 0">Không có order nào trong ngày này.</p>'}
-        ${cho.map(o => `<div class="dong"><div class="giua"><a href="#/don/${o.id}">${esc(o.title)}</a><div class="mo be">Đã giao, chưa bấm nhận</div></div><b class="so mo">${gioChu(phutCua(o))}</b></div>`).join('')}
+        ${cho.map(o => `<div class="dong"><div class="giua"><a href="#/don/${o.id}">${esc(o.title)}</a>${chuNhan(o) || '<div class="mo be">Đã giao, chưa bấm nhận</div>'}</div><b class="so mo">${gioChu(phutCua(o))}</b></div>`).join('')}
         ${x.khac.map(w => `<div class="dong"><div class="giua"><div style="font-weight:600">${esc(w.description)}</div><div class="mo be">Việc khác, tự ghi</div></div><b class="so">${gioChu(w.hours * 60)}</b>${w.user_id === ME.id ? `<button class="nut nho do" data-viec="xoaKhac" data-id="${w.id}">Xóa</button>` : ''}</div>`).join('')}
         ${p.id === ME.id && !tuongLai ? `<form id="fKhac" class="hang" style="margin-top:12px;flex-wrap:nowrap"><input class="o" name="mota" required aria-label="Việc khác" placeholder="Giờ trống bạn làm gì? VD: họp, tìm ý tưởng"><input class="o" name="phut" type="number" min="5" step="5" required aria-label="Số phút" placeholder="Phút" style="width:90px;flex:none"${x.trong > 0 ? ` value="${x.trong}"` : ''}><button class="nut">Ghi</button></form>` : x.trong > 0 && !x.khac.length && !tuongLai ? `<p class="be mo" style="margin-top:10px">Còn ${gioChu(x.trong)} chưa ghi làm gì.</p>` : ''}</section>`; }).join('')}</div>
     <section class="the" style="margin-top:16px"><div class="dauthe"><div><h2>Báo cáo cuối ngày</h2><p>Tự soạn từ số liệu ở trên</p></div><div class="gian"></div><button class="nut nho" data-nsbc>Chép báo cáo</button></div><pre class="bc">${esc(NS_BC)}</pre></section>`;
@@ -1035,12 +1090,12 @@ function nsNgay({nguoi, logs, khac, sep}){
 function nsTuan({nguoi, logs, khac, t2}){
   const cuoi = doiNgay(t2, 6), ngayT = dayNgay(t2, cuoi).filter(laNgayLam), den = cuoi < homNay() ? cuoi : homNay();
   return `<section class="the"><div class="dauthe"><div><h2>Order trong tuần</h2><p>Số giờ mỗi ngày là việc đã nộp cộng việc khác; tồn là số order còn giữ đến ${ngay(den).slice(0,5)}</p></div></div><div class="cuon"><table>
-    <thead><tr><th>Nhân sự</th>${ngayT.map(d => `<th class="sp">${['CN','T2','T3','T4','T5','T6','T7'][new Date(d + 'T00:00:00').getDay()]} ${ngay(d).slice(0,5)}</th>`).join('')}<th class="sp">Nhận</th><th class="sp">Nộp</th><th class="sp">Hoàn thành</th><th class="sp">Đúng hạn</th><th class="sp">Tồn</th></tr></thead>
+    <thead><tr><th>Nhân sự</th>${ngayT.map(d => `<th class="sp">${['CN','T2','T3','T4','T5','T6','T7'][new Date(d + 'T00:00:00').getDay()]} ${ngay(d).slice(0,5)}</th>`).join('')}<th class="sp">Nhận</th><th class="sp">Nhận sau TB</th><th class="sp">Nộp</th><th class="sp">Hoàn thành</th><th class="sp">Đúng hạn</th><th class="sp">Tồn</th></tr></thead>
     <tbody>${nguoi.map(p => { const cua = DS.filter(o => o.assignee_id === p.id), trong = d => d >= t2 && d <= cuoi;
       const dau = o => (logs[o.id] || []).find(l => l[1] === 'in_progress')?.[0], xong = cua.filter(o => o.completed_at && trong(ngayCua(o.completed_at))), dh = dungHan(xong);
       const ngayX = ngayT.map(d => d > homNay() ? null : ngayCuaNguoi(p, d, logs, khac)), nop = ngayX.reduce((s,x) => s + (x ? x.xong.length : 0), 0), ton = t2 > homNay() ? 0 : cua.filter(o => ['lam','ton'].includes(tinhDen(o, logs[o.id], den)?.kieu)).length;
       return `<tr><td><span class="ng">${avt(p.full_name)}<span>${esc(p.full_name)}</span></span></td>${ngayX.map(x => `<td class="sp">${!x ? '' : x.pXong + x.pKhac ? gioChu(x.pXong + x.pKhac) : '<span class="mo">0</span>'}</td>`).join('')}
-        <td class="sp">${cua.filter(o => dau(o) && trong(dau(o))).length}</td><td class="sp">${nop}</td><td class="sp">${xong.length}</td><td class="sp">${dh == null ? '<span class="mo">Chưa có</span>' : dh + '%'}</td><td class="sp ${ton ? 'tre' : ''}">${ton}</td></tr>`; }).join('')}</tbody></table></div></section>`;
+        <td class="sp">${cua.filter(o => dau(o) && trong(dau(o))).length}</td><td class="sp">${oTbNhan(tbNhan(cua.filter(o => dau(o) && trong(dau(o)))))}</td><td class="sp">${nop}</td><td class="sp">${xong.length}</td><td class="sp">${dh == null ? '<span class="mo">Chưa có</span>' : dh + '%'}</td><td class="sp ${ton ? 'tre' : ''}">${ton}</td></tr>`; }).join('')}</tbody></table></div></section>`;
 }
 function nsThang({nguoi, logs, soTp, sep, th}){
   const cuoi = ngayCua(new Date(+th.slice(0,4), +th.slice(5), 0)), lam = dayNgay(th + '-01', cuoi).filter(laNgayLam), qua = lam.filter(d => d <= homNay()).length, nhip = Math.round(qua / lam.length * 100);
@@ -1074,7 +1129,7 @@ async function veHieuQua(luot){
   const ng = {};
   DS.forEach(o => { if(o.assignee_id) ng[o.assignee_id] ??= o.assignee?.full_name || '?'; });
   const hang = Object.entries(ng).map(([id, ten]) => { const x = xong.filter(o => o.assignee_id === id), cua = DS.filter(o => o.assignee_id === id);
-    return {ten, mo:cua.filter(trongTay).length, xong:x.length, dh:dungHan(x), sua:cua.reduce((s,o) => s + (sua[o.id] || 0), 0), tre:cua.filter(treHan).length}; }).sort((a,b) => b.xong - a.xong || b.mo - a.mo);
+    return {ten, nh:tbNhan(cua.filter(o => { const t = mocNhan(NK_DON[o.id]).nhan; return t && (!tu || ngayCua(t) >= tu); })), mo:cua.filter(trongTay).length, xong:x.length, dh:dungHan(x), sua:cua.reduce((s,o) => s + (sua[o.id] || 0), 0), tre:cua.filter(treHan).length}; }).sort((a,b) => b.xong - a.xong || b.mo - a.mo);
   // hiệu suất theo thành phẩm: không trộn USD với VND
   const theoBai = {};
   snap.forEach(s => (theoBai[s.deliverable_id] ||= []).push(s));
@@ -1090,8 +1145,8 @@ async function veHieuQua(luot){
       <div class="oso"><div class="tr"><span class="bieu">${ic('pulse')}</span><div><b>Lượt yêu cầu sửa</b><small>${xong.length ? (tongSua / xong.length).toFixed(1).replace('.', ',') + ' lượt trên mỗi order xong' : 'Chưa có order xong'}</small></div></div><div class="lon">${tongSua}</div></div>
     </div>
     ${coTongQuan() ? `<section class="the" style="margin-top:16px"><div class="dauthe"><div><h2>Theo người làm</h2><p>Đang làm là số order trong tay lúc này; các cột còn lại theo khoảng thời gian đã chọn</p></div></div>
-      ${hang.length ? `<div class="cuon"><table><thead><tr><th>Người làm</th><th class="sp">Đang làm</th><th class="sp">Hoàn thành</th><th class="sp">Đúng hạn</th><th class="sp">Lượt sửa</th><th class="sp">Đang trễ</th></tr></thead>
-        <tbody>${hang.map(h => `<tr><td><span class="ng">${avt(h.ten)}<span>${esc(h.ten)}</span></span></td><td class="sp">${h.mo}</td><td class="sp">${h.xong}</td><td class="sp">${h.dh == null ? '<span class="mo">Chưa có</span>' : h.dh + '%'}</td><td class="sp">${h.sua}</td><td class="sp ${h.tre ? 'tre' : ''}">${h.tre}</td></tr>`).join('')}</tbody></table></div>`
+      ${hang.length ? `<div class="cuon"><table><thead><tr><th>Người làm</th><th class="sp">Nhận việc sau (TB)</th><th class="sp">Đang làm</th><th class="sp">Hoàn thành</th><th class="sp">Đúng hạn</th><th class="sp">Lượt sửa</th><th class="sp">Đang trễ</th></tr></thead>
+        <tbody>${hang.map(h => `<tr><td><span class="ng">${avt(h.ten)}<span>${esc(h.ten)}</span></span></td><td class="sp">${oTbNhan(h.nh)}</td><td class="sp">${h.mo}</td><td class="sp">${h.xong}</td><td class="sp">${h.dh == null ? '<span class="mo">Chưa có</span>' : h.dh + '%'}</td><td class="sp">${h.sua}</td><td class="sp ${h.tre ? 'tre' : ''}">${h.tre}</td></tr>`).join('')}</tbody></table></div>`
         : '<p class="mo">Chưa có order nào được giao.</p>'}</section>` : ''}
     <section class="the" style="margin-top:16px"><div class="dauthe"><div><h2>Hiệu suất theo bài đã đăng</h2><p>${bai.length ? `${bai.length} thành phẩm có số liệu · ${so(bai.reduce((s,b) => s + (b.views || 0), 0))} lượt xem · ${so(bai.reduce((s,b) => s + b.don, 0))} đơn · ${tien(tong) || '0'} · xếp theo số đơn` : 'Số trên nền tảng nhập ở trang chi tiết order; đơn website tự khớp theo mã giảm giá và UTM'}</p></div></div>
       ${bai.length ? `<div class="cuon"><table><thead><tr><th>Bài</th><th>Nền tảng</th><th class="sp">Lượt xem</th><th class="sp">Tương tác</th><th class="sp">Lượt bấm</th><th class="sp">Chi phí</th><th class="sp">Đơn</th><th class="sp">Doanh thu</th><th class="sp">ROAS</th></tr></thead>
@@ -1100,6 +1155,54 @@ async function veHieuQua(luot){
           <td class="sp">${b.chi == null ? '' : tien({[b.chiTien]: b.chi})}</td><td class="sp">${so(b.don)}</td><td class="sp">${tien(b.tien)}</td><td class="sp">${b.roas == null ? '' : soLe(b.roas)}</td></tr>`).join('')}</tbody></table></div>`
         : '<p class="mo">Chưa có số liệu. Khi bài đã đăng, mở order và nhập số ở mục Đo lường; đơn từ website sẽ tự hiện khi thành phẩm có mã giảm giá hoặc UTM campaign.</p>'}</section>`;
 }
+
+/* ============================================================
+   QUẢN TRỊ NHÂN SỰ: admin thêm, sửa, khóa, xóa người trong phòng
+   ============================================================ */
+// [tên nhóm, bộ phận trong database, {vai trò: tên hiển thị}]
+const NHOM_TK = {
+  content:['Content','production',{producer:'Nhân viên', lead:'Leader'}], media:['Media','production',{producer:'Nhân viên', lead:'Leader'}],
+  ads:['Ads','ads',{member:'Nhân viên', lead:'Leader'}], sale:['Sale','sale',{member:'Nhân viên', lead:'Leader'}], amazon:['Amazon','amazon',{member:'Nhân viên', lead:'Leader'}],
+  management:['Quản lý','management',{manager:'Trưởng phòng MKT', admin:'Admin'}]
+};
+const nhomTk = p => p.department === 'production' ? nhomCua(p) : p.department;
+const TK = {sua:null, khoa:false, ds:[]};
+const soDon = id => DS.filter(o => o.assignee_id === id || o.requester_id === id).length;
+const viecMo = id => DS.filter(o => o.assignee_id === id && trongTay(o)).length;
+async function veTaiKhoan(luot){
+  if(!coTaiKhoan()) return khongThay('Mục này chỉ dành cho admin.');
+  const [, ds] = await Promise.all([napDS(), doc(sb.from('profiles').select('id, full_name, email, role, department, skills, is_active').order('full_name'))]);
+  if(luot !== LUOT) return;
+  TK.ds = ds;
+  const s = ds.find(p => p.id === TK.sua), nhom = s ? nhomTk(s) : 'content', lam = ds.filter(p => p.is_active), khoa = ds.filter(p => !p.is_active), hien = TK.khoa ? khoa : lam;
+  const optNhom = chon => opt(Object.fromEntries(Object.entries(NHOM_TK).map(([k,v]) => [k, v[0]])), chon);
+  app.innerHTML = dauTrang('Quản trị nhân sự', `${lam.length} người đang làm · ${khoa.length} tài khoản đã khóa`) + `
+    <section class="the${s ? ' chinhyeu' : ''}" id="theTk"><div class="dauthe"><div><h2>${s ? 'Sửa ' + esc(s.full_name) : 'Thêm nhân sự'}</h2><p>Bộ phận và vai trò quyết định người đó xem được gì, duyệt được gì</p></div></div>
+      <form id="fTk" data-id="${s ? s.id : ''}"><div class="luoi">
+        <div><label class="nhan" for="tk_ten">Họ tên *</label><input class="o" id="tk_ten" name="ten" required maxlength="80" value="${esc(s?.full_name)}" placeholder="VD: Nguyễn Thu Hà"></div>
+        <div><label class="nhan" for="tk_email">Email đăng nhập *</label><input class="o" id="tk_email" name="email" type="email" required autocomplete="off" value="${esc(s?.email)}" placeholder="ten@congty.com"></div>
+        <div><label class="nhan" for="tk_nhom">Bộ phận</label><select class="o" id="tk_nhom" name="nhom"${s?.id === ME.id ? ' disabled' : ''}>${optNhom(nhom)}</select></div>
+        <div><label class="nhan" for="tk_vai">Vai trò</label><select class="o" id="tk_vai" name="vai"${s?.id === ME.id ? ' disabled' : ''}>${opt(NHOM_TK[nhom][2], s?.role)}</select></div>
+      </div><div class="hang" style="margin-top:14px"><button class="nut chinh">${s ? 'Lưu thay đổi' : 'Thêm nhân sự'}</button>${s ? '<button type="button" class="nut" data-tksua="">Bỏ qua</button>' : ''}${s?.id === ME.id ? '<span class="mo be">Không tự đổi bộ phận, vai trò của chính mình.</span>' : ''}</div></form></section>
+    <section class="the" style="margin-top:16px"><div class="dauthe"><h2>Danh sách</h2><div class="gian"></div><div class="doi" role="group" aria-label="Lọc tài khoản"><button data-tkkhoa="0" aria-pressed="${!TK.khoa}">Đang làm ${lam.length}</button><button data-tkkhoa="1" aria-pressed="${TK.khoa}">Đã khóa ${khoa.length}</button></div></div>
+      ${hien.length ? Object.entries(NHOM_TK).map(([k, v]) => { const ng = hien.filter(p => nhomTk(p) === k).sort((a,b) => (b.role === 'lead') - (a.role === 'lead')); return !ng.length ? '' : `<div class="nhomtk"><b>${v[0]}</b><span class="sl">${ng.length}</span></div>${ng.map(p => `<div class="dong">${avt(p.full_name)}
+        <div class="giua"><div style="font-weight:600">${esc(p.full_name)}${p.id === ME.id ? ' <span class="mo">(bạn)</span>' : ''}</div><div class="mo be">${esc(p.email)} · ${soDon(p.id)} order${viecMo(p.id) ? `, ${viecMo(p.id)} đang làm` : ''}</div></div>
+        <span class="tt ${p.role === 'lead' ? 'lam' : ['admin','manager'].includes(p.role) ? 'xem' : ''}">${v[2][p.role] || VAI_TRO[p.role] || p.role}</span>
+        <div class="hang" style="gap:6px">${p.is_active ? `<button class="nut nho" data-tksua="${p.id}">Sửa</button>${p.id === ME.id ? '' : `<button class="nut nho" data-viec="khoaTk" data-id="${p.id}">Khóa</button><button class="nut nho do" data-viec="xoaTk" data-id="${p.id}">Xóa</button>`}`
+          : `<button class="nut nho chinh" data-viec="moTk" data-id="${p.id}">Mở lại</button>${soDon(p.id) ? '' : `<button class="nut nho do" data-viec="xoaTk" data-id="${p.id}">Xóa</button>`}`}</div></div>`).join('')}`; }).join('') : `<p class="mo">${TK.khoa ? 'Chưa khóa tài khoản nào.' : 'Chưa có ai.'}</p>`}</section>`;
+}
+async function luuTk(form){
+  const v = k => (form.elements[k]?.value || '').trim(), id = form.dataset.id, email = v('email').toLowerCase();
+  if(!v('ten')) throw new Error('Nhập họ tên.');
+  const trung = TK.ds.find(p => p.id !== id && (p.email || '').toLowerCase() === email);
+  if(trung) throw new Error(`Email này đang dùng cho ${trung.full_name}${trung.is_active ? '' : ' (đã khóa, bấm Mở lại để dùng tiếp)'}.`);
+  const row = {full_name:v('ten'), email};
+  if(id !== ME.id) Object.assign(row, {department:NHOM_TK[v('nhom')][1], role:v('vai'), skills:['content','media'].includes(v('nhom')) ? [v('nhom')] : []});
+  if(id) await ghi(sb.from('profiles').update(row).eq('id', id).select('id'));
+  else await ghi(sb.from('profiles').insert({...row, is_active:true}).select('id'));
+  TK.sua = null; bao(id ? 'Đã lưu ' + row.full_name : 'Đã thêm ' + row.full_name);
+}
+const khoaHoi = (p, dau) => `${dau}${viecMo(p.id) ? `\n\n${p.full_name} còn ${viecMo(p.id)} việc chưa xong. Leader cần giao lại cho người khác.` : ''}`;
 
 /* ============================================================
    HOẠT ĐỘNG
@@ -1244,8 +1347,9 @@ async function veChiTiet(id, luot){
       <span class="${o.priority === 'urgent' ? 'gap' : 'mo'}">Ưu tiên: ${UU_TIEN[o.priority]}</span>${hanChu(o)}
       ${DANG_MO.includes(o.status) && oBuoc > 0 ? `<span class="mo">Ở bước này ${oBuoc} ngày</span>` : ''}${soSua ? `<span class="tt sua">Đã yêu cầu sửa ${soSua} lần</span>` : ''}</div>
     ${tienDo(o)}
+    ${dongNhan(o, ls)}
     <div class="hai"><div class="cot">
-      ${buoc.length ? `<section class="the"><h2 style="margin-bottom:10px">Bước tiếp theo</h2>
+      ${buoc.length ? `<section class="the chinhyeu"><h2 style="margin-bottom:10px">Bước tiếp theo</h2>
         <textarea class="o" id="ghiChu" rows="2" aria-label="Ghi chú kèm theo" placeholder="${buoc.some(t => t[0] === 'revision' || o.status === 'internal_review') ? 'Trả bài lại thì ghi rõ cần sửa gì, ở đâu (bắt buộc). Bước khác thì không bắt buộc.' : 'Ghi chú kèm theo (không bắt buộc)'}"></textarea>
         <div class="hang" style="margin-top:10px">${buoc.map((t,i) => `<button class="nut ${['cancelled','revision'].includes(t[0]) || (o.status === 'internal_review' && t[0] === 'in_progress') ? 'do' : i ? '' : 'chinh'}" data-viec="chuyen" data-to="${t[0]}">${t[1]}</button>`).join('')}</div></section>` : ''}
       <section class="the"><h2>Yêu cầu</h2><dl>
@@ -1289,6 +1393,14 @@ async function veChiTiet(id, luot){
         <div class="mo">${gio(a.created_at)}</div></div>`).join('')}</section>
     </div></div>`;
 }
+// dải mốc giờ ở đầu trang chi tiết
+function dongNhan(o, ls){
+  const m = mocNhan(ls); if(!m.giao && !m.nhan) return '';
+  const o_ = (ten, gt, lop = '') => `<div class="${lop}"><small>${ten}</small><b>${gt}</b></div>`, cho = o.status === 'approved', bay = Date.now();
+  return `<div class="chiso mocnhan" aria-label="Mốc nhận việc">${m.giao ? o_('Giao lúc', gioNgan(m.giao)) : ''}${cho && !m.nhan ? (m.giao ? o_('Đang chờ nhận', khoang(bay - m.giao), 'nhan ' + mauNhan(bay - m.giao)) : '') : ''}${
+    m.nhan ? o_('Nhận việc lúc', gioNgan(m.nhan)) : ''}${m.sau != null ? o_('Nhận sau', khoang(m.sau), 'nhan ' + mauNhan(m.sau)) : ''}${
+    m.nop ? o_('Nộp bài lần đầu', gioNgan(m.nop)) + o_('Từ nhận đến nộp', khoang(m.nop - m.nhan)) : m.nhan && o.status === 'in_progress' ? o_('Đã nhận được', khoang(bay - m.nhan)) : ''}</div>`;
+}
 const BUOC = [['Chờ duyệt',['draft','pending_approval']],['Chờ nhận việc',['approved']],['Đang làm',['in_progress','revision']],...(DUYET_MEDIA ? [['Leader duyệt',['internal_review']]] : []),['Chờ review',['in_review']],['Hoàn thành',['completed']],['Đã đăng',['published','measuring']],['Đã đóng',['closed']]];
 function tienDo(o){
   const i = BUOC.findIndex(b => b[1].includes(o.status));
@@ -1330,6 +1442,17 @@ const VIEC = {
   async suaTg(b){ const o = timDon(b.dataset.id), ph = hoiPhut(o, phutCua(o)); if(ph == null) return false;
     const lead = laQL() || laLeadMedia();
     await ghi(sb.from('orders').update({spec:{...o.spec, est_min:ph, est_ok:lead, ngay_lam:o.spec?.ngay_lam || homNay()}}).eq('id', o.id).select('id')); bao(lead ? `Đã đặt ${gioChu(ph)} và duyệt` : `Đã sửa thành ${gioChu(ph)}, chờ leader duyệt`); },
+  async khoaTk(b){ const p = TK.ds.find(x => x.id === b.dataset.id);
+    if(!confirm(khoaHoi(p, `Khóa ${p.full_name}? Người này không đăng nhập được nữa, lịch sử công việc vẫn giữ.`))) return false;
+    await ghi(sb.from('profiles').update({is_active:false}).eq('id', p.id).select('id')); bao('Đã khóa ' + p.full_name); },
+  async moTk(b){ const p = TK.ds.find(x => x.id === b.dataset.id); await ghi(sb.from('profiles').update({is_active:true}).eq('id', p.id).select('id')); TK.khoa = false; bao('Đã mở lại ' + p.full_name); },
+  // đã có order thì xóa hẳn sẽ mất người làm, người đặt trong lịch sử và KPI, nên chuyển thành khóa
+  async xoaTk(b){ const p = TK.ds.find(x => x.id === b.dataset.id), n = soDon(p.id);
+    if(p.id === ME.id) return false;
+    if(!confirm(n ? khoaHoi(p, `${p.full_name} đã có ${n} order nên không xóa hẳn được. Chuyển sang "Đã khóa": không đăng nhập được, không còn trong danh sách đang làm, lịch sử và KPI vẫn giữ?`) : `Xóa hẳn ${p.full_name}? Không khôi phục được.`)) return false;
+    if(n) await ghi(sb.from('profiles').update({is_active:false}).eq('id', p.id).select('id')); else await ghi(sb.from('profiles').delete().eq('id', p.id).select('id'));
+    if(TK.sua === p.id) TK.sua = null;
+    bao(n ? 'Đã chuyển ' + p.full_name + ' sang Đã khóa' : 'Đã xóa ' + p.full_name); },
   async xoaKhac(b){ await ghi(sb.from('work_logs').delete().eq('id', b.dataset.id).select('id')); bao('Đã xóa ghi chú'); },
   async xoaDon(){
     if(!confirm(`Xóa hẳn ${DON.code}? Thành phẩm, trao đổi và số liệu đi kèm cũng mất, không khôi phục được.`)) return false;
@@ -1498,7 +1621,7 @@ veCai();
    ============================================================ */
 let LUOT = 0;      // chuyển trang nhanh: kết quả của trang cũ về muộn thì bỏ
 const khongThay = m => { app.innerHTML = `<div class="trong"><p>${esc(m)}</p><a class="nut" href="#/order">Về bảng order</a></div>`; };
-const VE = {'':veTongQuan, order:veOrder, viec:veViec, lich:veLich, 'nhan-su':veNhanSu, 'hieu-qua':veHieuQua, 'hoat-dong':veHoatDong};
+const VE = {'':veTongQuan, order:veOrder, viec:veViec, lich:veLich, 'nhan-su':veNhanSu, 'hieu-qua':veHieuQua, 'hoat-dong':veHoatDong, 'tai-khoan':veTaiKhoan};
 async function ve(){
   const luot = ++LUOT, [, trang = '', id] = location.hash.split('/');
   if(!trang && !coTongQuan()){ location.replace('#/viec'); return; }      // nhân viên không có trang Tổng quan
@@ -1531,6 +1654,8 @@ document.addEventListener('click', e => {
   if(x = t('[data-lichtoi]')){ LICH_TOI = x.dataset.lichtoi === '1'; ve(); return; }
   if(x = t('[data-hdtoi]')){ HD_TOI = x.dataset.hdtoi === '1'; ve(); return; }
   if(x = t('[data-hq]')){ HQ = +x.dataset.hq; ve(); return; }
+  if(x = t('[data-tksua]')){ TK.sua = x.dataset.tksua || null; ve().then(() => { if(TK.sua){ $('#theTk').scrollIntoView({block:'center'}); $('#tk_ten').focus(); } }); return; }
+  if(x = t('[data-tkkhoa]')){ TK.khoa = x.dataset.tkkhoa === '1'; ve(); return; }
   if(x = t('[data-nskieu]')){ NS.kieu = x.dataset.nskieu; ve(); return; }
   if(x = t('[data-nsnhom]')){ NS.nhom = x.dataset.nsnhom; ve(); return; }
   if(x = t('[data-ns]')){ const n = +x.dataset.ns, d = new Date(NS.ngay + 'T00:00:00');
@@ -1571,6 +1696,7 @@ document.addEventListener('change', e => {
   const t = e.target;
   if(t.id === 'department'){ $('#work_type').innerHTML = optLoai(t.value); $('#oSpec').innerHTML = oSpec($('#work_type').value, docSpec()); }
   if(t.id === 'work_type'){ $('#oSpec').innerHTML = oSpec(t.value, docSpec()); if(!$('#fOrder').dataset.id) $('#s_effort').value = KL_MAC_DINH[t.value] || 'M'; }
+  if(t.id === 'tk_nhom') $('#tk_vai').innerHTML = opt(NHOM_TK[t.value][2]);
   if(t.id === 'tep' && t.files.length) chay(() => taiFile([...t.files]), t);
   if(t.dataset.cham) chay(async () => { const o = timDon(t.dataset.cham), spec = {...o.spec}; if(t.value) spec.chat = +t.value; else delete spec.chat;
     await ghi(sb.from('orders').update({spec}).eq('id', o.id).select('id')); bao(t.value ? `Đã chấm ${t.value}/5 cho ${o.code}` : 'Đã bỏ điểm chất lượng'); }, t);
@@ -1581,6 +1707,7 @@ document.addEventListener('submit', e => {
   if(fm.id === 'fVao'){ dangNhap(fm, nut); return; }
   if(fm.id === 'fOrder') chay(() => luuOrder(fm, nut?.value), nut, false);
   if(fm.id === 'fTp') chay(() => themTp(fm), nut);
+  if(fm.id === 'fTk') chay(() => luuTk(fm), nut);
   if(fm.id === 'fDo') chay(() => luuDo(fm), nut);
   if(fm.id === 'fKhac') chay(async () => { const ph = Number(fm.elements.phut.value);
     if(!(ph > 0)) throw new Error('Nhập số phút đã làm.');
