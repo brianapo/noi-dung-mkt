@@ -3,52 +3,52 @@
 <select id="demoTh" style="background:var(--ground);color:var(--ink);border:0;border-radius:8px;padding:5px 8px;max-width:100%" onchange="demoChon(this.value)"></select>
 <label for="demoAi">Vai</label>
 <select id="demoAi" style="background:var(--ground);color:var(--ink);border:0;border-radius:8px;padding:5px 8px" onchange="demoVai(this.value)">
-<option value="ad">Mạnh (quản lý)</option><option value="ngoc">Ngọc (lead Ads)</option><option value="lan">Lan (nhân viên Ads)</option><option value="quan">Quân (lead media)</option><option value="huy">Huy (sản xuất, video)</option><option value="mai">Mai (sản xuất, thiết kế)</option><option value="an">An (sản xuất, dựng)</option><option value="tu">Tú (nhân viên Booking)</option><option value="kha">Kha (nhân viên Amazon)</option></select>
+<option value="ad">Mạnh (quản lý)</option><option value="ha">Hà (leader content)</option><option value="quan">Quân (leader media)</option><option value="vy">Vy (content)</option><option value="nam">Nam (content)</option><option value="huy">Huy (media, video)</option><option value="mai">Mai (media, thiết kế)</option><option value="an">An (media, dựng)</option><option value="lan">Lan (Ads)</option><option value="ngoc">Ngọc (lead Ads)</option><option value="dat">Đạt (Sale)</option><option value="kha">Kha (Amazon)</option></select>
 <button type="button" onclick="sessionStorage.removeItem('demo_th');location.hash='';location.reload()" style="background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer">Đặt lại dữ liệu</button>
 </div>
 <div id="demoGoi" hidden style="background:var(--accent-soft);color:var(--ink);padding:10px 16px;font-weight:500;line-height:1.5"></div>
 <script>
-// [tên, vai, nơi đến: trang hoặc tiêu đề order cần mở, các bước gợi ý]
+// [tên, vai, nơi đến: trang hoặc tiêu đề order cần mở, các bước gợi ý, kiểu xem trang Nhân sự]
 const TINH_HUONG = [
   ['Tự xem, không theo tình huống', '', '', ''],
-  ['1. Ads: Lan đặt một order video mới', 'lan', 'moi', 'Lan cần video cho camp Giáng sinh. Điền tiêu đề, chọn loại Video, khối lượng, bấm "3 ngày" để đặt deadline, viết brief, rồi bấm "Tạo và gửi duyệt". Thử bấm gửi khi chưa có deadline để thấy bị chặn.'],
-  ['2. Ads: Ngọc (lead Ads) duyệt order của nhân viên', 'ngoc', 'viec', 'Ngọc thấy 2 order của Lan đang chờ duyệt, cái gấp nằm trên. Bấm "Duyệt" ngay trên dòng, hoặc mở order đọc brief rồi "Trả lại nháp" nếu brief thiếu.'],
-  ['3. Ads: Mạnh (quản lý) giao việc theo tải của từng người', 'ad', '', 'Ở Tổng quan, Huy đang quá tải (11/8 điểm), Mai còn sức. Mở order "Video unboxing bộ mẫu màu 2027" từ bảng Order, đổi Người làm sang Mai, bấm "Cập nhật người làm", rồi quay lại Tổng quan xem tải thay đổi.'],
-  ['4. Ads: Huy (sản xuất) tự nhận việc đã duyệt', 'huy', 'viec', 'Huy thấy order đã duyệt mà chưa ai nhận. Bấm "Nhận việc" trên dòng "Video testimonial thợ tóc Texas": order chuyển sang Đang làm và gắn tên Huy.'],
-  ['5. Ads: Huy nộp thành phẩm và gửi review', 'huy', 'Video retargeting', 'Huy làm xong bản dựng. Mở "Thêm thành phẩm", điền tên và link file, bấm thêm. Sau đó bấm "Gửi lead media duyệt" ở ô Bước tiếp theo: bài chưa tới người đặt, Quân phải duyệt trước.'],
-  ['6. Ads: Lan review, yêu cầu sửa có lý do', 'lan', 'Video 3 hook cho K-tip', 'Lan xem bản 1 của Huy. Thử bấm "Yêu cầu sửa" khi chưa ghi gì: bị chặn. Ghi rõ cần sửa gì (ví dụ: hook C đổi nhạc, giây 12 chữ bị che) rồi bấm lại. Lý do được lưu vào Trao đổi.'],
-  ['7. Ads: Huy sửa theo góp ý, nộp bản 2', 'huy', 'Video quảng cáo sale cuối năm', 'Order đang Cần sửa và đã trễ 1 ngày. Đọc góp ý của Lan ở Trao đổi, bấm "Sửa lại", thêm thành phẩm bản 2, rồi "Gửi lead media duyệt".'],
-  ['8. Ads: Lan nhận bài, gắn Meta ad ID và báo đã đăng', 'lan', 'Bộ ảnh tĩnh so sánh màu 60', 'Bài đã Hoàn thành. Thêm thành phẩm có "Link đã đăng", "UTM campaign" và "Meta ad ID" của quảng cáo vừa lên, rồi bấm "Đã đăng / đã chạy", sau đó "Bắt đầu đo lường".'],
-  ['9. Ads: Việc gấp chen ngang: tạo và giao thẳng', 'ad', 'moi', 'Sếp cần gấp 1 banner. Mạnh điền order, đặt Độ ưu tiên "Khẩn", deadline "Ngày mai", chọn Người làm là Mai, bấm "Tạo và giao việc": order bỏ qua bước chờ duyệt.'],
-  ['10. Ads: Rà order trễ hạn đầu ngày', 'ad', 'order', 'Bấm bộ lọc "Trễ hạn" phía trên bảng. Mở từng order để xem đang kẹt ở bước nào, đã bị yêu cầu sửa mấy lần và ở bước đó bao nhiêu ngày.'],
-  ['11. Ads: Nhân bản order cũ cho đợt chạy mới', 'lan', 'Unboxing hộp quà Black Friday', 'Video này bán tốt nhất tháng trước. Bấm "Nhân bản" ở góc trên: brief và thông số được chép sẵn, Lan chỉ đổi tiêu đề, deadline rồi gửi duyệt.'],
-  ['12. Ads: Xem bài nào ra đơn, ai làm đúng hạn', 'ad', 'hieu-qua', 'Bảng "Theo người làm" cho thấy số order xong, tỉ lệ đúng hạn, lượt bị yêu cầu sửa. Bảng "Hiệu suất theo bài đã đăng" có lượt xem, tương tác, lượt bấm, chi phí, đơn, doanh thu và ROAS của từng bài. Đổi 30 ngày / 90 ngày / Tất cả để so.'],
-  ['13. Ads: xem lịch deadline cả tháng', 'ngoc', 'lich', 'Mỗi ô là một ngày, màu vạch theo bước của order, đỏ là đang trễ. Bấm "Của tôi" để chỉ xem order mình đặt.'],
-  ['14. Booking: Tú đặt video KOL', 'tu', 'moi', 'Tú vừa chốt được một KOL. Chọn loại "KOL: Video review": form hiện các ô riêng của booking gồm KOL dự kiến, giá booking, ngày đăng dự kiến, KPI view, KPI đơn và mã giảm giá riêng. Điền xong bấm "Tạo và gửi duyệt".'],
-  ['15. Booking: Mạnh duyệt và giao người cắt dựng', 'ad', 'KOC unboxing tape-in', 'Booking chưa có lead nên quản lý duyệt. Đọc brief, bấm "Duyệt", rồi chọn Người làm ở cột phải. Giá booking và KPI nằm ngay trong mục Yêu cầu để cân nhắc.'],
-  ['16. Booking: Tú duyệt bản cắt, gắn mã KOL và báo đã đăng', 'tu', 'KOL video review weft', 'An đã nộp bản cắt 30 giây. Bấm "Chấp nhận, hoàn thành". Khi KOL đăng xong, thêm thành phẩm có "Link đã đăng" và "Mã giảm giá riêng" (JESS10), rồi bấm "Đã đăng / đã chạy".'],
-  ['17. Booking: mã của KOL ra bao nhiêu đơn', 'tu', 'KOL Hannah Lee', 'Order đang đo lường. Cạnh tên thành phẩm có nhãn xanh ghi số đơn và doanh thu khớp theo mã HANNAH15. So với KPI đơn và giá booking ở mục Yêu cầu để biết KOL này có đáng book lại không.'],
-  ['18. Booking: lịch ngày đăng của KOL', 'tu', 'lich', 'Ngoài deadline, lịch còn hiện ngày đăng dự kiến của KOL (dòng bắt đầu bằng "Đăng:"). Tú nhìn một chỗ là biết bài nào phải xong trước ngày KOL lên sóng.'],
-  ['19. Amazon: Kha đặt bộ ảnh listing', 'kha', 'moi', 'Chọn loại "Amazon: Ảnh listing": form hỏi ASIN, kích thước, số ảnh, kiểu nền và từ khóa chính. Ghi yêu cầu riêng của Amazon vào brief (ảnh chính nền trắng, không chữ quảng cáo).'],
-  ['20. Amazon: Mai sửa ảnh listing theo góp ý', 'mai', 'Ảnh listing Amazon cho tape-in 50g', 'Order đang Cần sửa, trễ 2 ngày. Đọc góp ý của Kha ở Trao đổi (ám vàng, nền chưa trắng tuyệt đối), bấm "Sửa lại", thêm thành phẩm bản 2 rồi "Gửi lead media duyệt".'],
-  ['21. Amazon: Kha nhận ảnh, báo đã lên listing rồi đóng', 'kha', 'Bộ 7 ảnh listing K-tip', 'Bộ ảnh đã Hoàn thành. Sau khi tải lên Seller Central, bấm "Đã đăng / đã chạy", rồi "Đóng" để order rời khỏi bảng.'],
-  ['22. Sản xuất: An xem việc của mình từ cả ba bộ phận', 'an', 'viec', 'An đang làm việc cho Booking và Amazon cùng lúc. Bấm "Tôi đang làm" để thấy tất cả xếp theo hạn, bất kể bộ phận nào đặt.'],
-  ['23. Media: Quân (lead media) duyệt bài trước khi gửi người đặt', 'quan', 'Carousel 6 ảnh', 'Mai đã nộp bản 1 và order đang ở bước "Chờ lead media duyệt". Quân mở file ở mục Thành phẩm. Đạt thì bấm "Duyệt, gửi người đặt review": lúc này Ngọc mới thấy bài chờ mình. Chưa đạt thì ghi rõ cần sửa gì rồi bấm "Trả lại làm tiếp" (không ghi lý do sẽ bị chặn).'],
-  ['24. Media: Quân xem việc chờ mình duyệt và tải của team', 'quan', 'viec', 'Mục "Chờ tôi xử lý" của Quân là các bài team vừa nộp. Sang Tổng quan để xem tải từng người, và mở order bất kỳ để đổi Người làm khi cần chia lại việc.'],
-  ['25. Đo lường: Lan nhập số của video sau khi chạy ads', 'lan', 'Video so sánh 3 loại keo tape', 'Video đã đăng nhưng chưa có số. Bấm "Bắt đầu đo lường", rồi ở mục Đo lường mở "Cập nhật số liệu": nhập lượt xem, lượt thích, bình luận, chia sẻ, lượt bấm, chi phí. Lưu xong các ô số hiện ngay, tương tác và ROAS được tính tự động.'],
-  ['26. Đo lường: xem hiệu suất một video đang chạy', 'lan', 'Unboxing hộp quà Black Friday', 'Kéo xuống mục Đo lường: hai hook A và B của cùng một video có số riêng (lượt xem, tương tác, lượt bấm, chi phí, đơn, doanh thu, ROAS) nên thấy ngay hook nào thắng.'],
-  ['27. Đo lường: Tú so số của KOL với KPI đã cam kết', 'tu', 'KOL Hannah Lee', 'Ở mục Đo lường, lượt xem và số đơn có kèm phần trăm đạt KPI (KPI view và KPI đơn nhập lúc đặt order). Dùng để quyết định có book lại KOL này không.']
+  ['Sale: Đạt đặt một order cho content', 'dat', 'moi', 'Chọn loại "Nội dung chữ (copy)", điền tiêu đề, bấm "Ngày mai" để đặt deadline, viết brief rồi bấm "Tạo và gửi duyệt". Order chuyển tới leader content.'],
+  ['Leader content: Hà duyệt order và phân người', 'ha', 'Kịch bản gọi lại khách salon', 'Bấm "Duyệt". Sau đó ở ô Người làm bên phải, mỗi tên có kèm giờ còn trống hôm nay. Chọn người còn nhiều giờ rồi bấm "Cập nhật người làm".'],
+  ['Content: Vy nhận việc, đề ra số phút', 'vy', 'Tin nhắn chốt đơn', 'Bấm "Nhận việc, bắt đầu làm". Trang hỏi mất bao nhiêu phút, nhập 20. Ô Thời gian bên phải hiện 20p, đang chờ leader duyệt.'],
+  ['Leader content: Hà duyệt số phút', 'ha', 'nhan-su', 'Mục "Chờ duyệt số phút" liệt kê con số từng người đề ra, kèm mức gợi ý. Thấy hợp lý thì "Duyệt", chưa hợp lý thì "Sửa".', 'ngay'],
+  ['Content: Vy nộp bài còn tồn từ hôm qua', 'vy', 'Bảng so sánh 4 loại nối tóc', 'Mở "Thêm thành phẩm", điền tên và link rồi thêm. Bấm "Gửi leader duyệt". Sang trang Nhân sự: việc chuyển từ Tồn đọng sang Đã nộp.'],
+  ['Content: Vy ghi việc khác khi còn giờ trống', 'vy', 'nhan-su', 'Thanh màu là quỹ 8 giờ của Vy hôm nay. Phần còn trống, Vy ghi đã làm gì ở ô cuối thẻ rồi bấm "Ghi". Leader thấy ngay.', 'ngay'],
+  ['Leader content: Hà duyệt bài trước khi gửi người đặt', 'ha', 'Email nhắc giỏ hàng', 'Nam đã nộp bản 1. Đạt thì bấm "Duyệt, gửi người đặt review". Chưa đạt thì ghi lý do rồi "Trả lại làm tiếp".'],
+  ['Sale: Đạt nghiệm thu bài', 'dat', 'Mô tả 4 màu balayage', 'Bấm "Chấp nhận, hoàn thành", hoặc ghi rõ cần sửa gì rồi "Yêu cầu sửa".'],
+  ['Leader content: Hà chấm chất lượng', 'ha', 'Caption 3 bài Facebook', 'Ở ô Thời gian và chấm điểm, chọn từ 1 đến 5. Điểm KPI tháng của Vy đổi theo ngay.'],
+  ['Leader: xem tồn đọng và báo cáo cuối ngày', 'ha', 'nhan-su', 'Việc tồn nằm trên cùng trong thẻ từng người, có ghi tồn từ ngày nào. Cuối trang là báo cáo tự soạn, bấm "Chép báo cáo" để gửi.', 'ngay'],
+  ['Quản lý: xem cả team trong tuần', 'ad', 'nhan-su', 'Mỗi người một dòng: giờ làm từng ngày, số order nhận, nộp, hoàn thành, đúng hạn, còn tồn. Bấm "Trước" để xem tuần trước.', 'tuan'],
+  ['Quản lý: KPI tháng của content và media', 'ad', 'nhan-su', 'Vạch trên thanh là tiến độ cần có đến hôm nay. Mở "Xem điểm từng order" để thấy vì sao được từng ấy điểm. Media có thêm cột Thành phẩm.', 'thang'],
+  ['Leader media: Quân phân việc theo giờ trống', 'quan', 'Video testimonial thợ tóc Texas', 'Order đã duyệt, chưa ai nhận. Mở ô Người làm: Huy đã vượt quỹ giờ, chọn người còn trống rồi cập nhật.'],
+  ['Leader media: Quân duyệt bài của Mai', 'quan', 'Carousel 6 ảnh', 'Xem file ở mục Thành phẩm rồi duyệt để gửi Ads, hoặc trả lại kèm lý do.'],
+  ['Media: Huy xem ngày làm việc đang quá tải', 'huy', 'nhan-su', 'Huy có việc tồn, việc mới và bài phải sửa lại nên vượt 8 giờ. Bài sửa lại chỉ tính 30% số phút.', 'ngay'],
+  ['Ads: Lan đặt order video', 'lan', 'moi', 'Chọn loại Video: form hỏi thêm nền tảng, tỉ lệ khung, hook. Gửi thì order tới leader media.'],
+  ['Ads: Lan yêu cầu sửa có lý do', 'lan', 'Video 3 hook cho K-tip', 'Bấm "Yêu cầu sửa" khi chưa ghi gì thì bị chặn. Ghi rõ cần sửa gì rồi bấm lại.'],
+  ['Media: Huy sửa bài, nộp bản 2', 'huy', 'Video quảng cáo sale cuối năm', 'Đọc góp ý ở Trao đổi, bấm "Sửa lại", thêm thành phẩm bản 2 rồi "Gửi leader duyệt".'],
+  ['Ads: Lan báo đã đăng', 'lan', 'Bộ ảnh tĩnh so sánh màu 60', 'Thêm thành phẩm có link đã đăng, UTM và Meta ad ID, rồi bấm "Đã đăng / đã chạy".'],
+  ['Ads: Lan nhập số đo lường', 'lan', 'Video so sánh 3 loại keo tape', 'Ở mục Đo lường, mở "Cập nhật số liệu", nhập lượt xem, tương tác, lượt bấm, chi phí rồi lưu.'],
+  ['Ads: so hai hook của cùng một video', 'lan', 'Unboxing hộp quà Black Friday', 'Kéo xuống mục Đo lường: mỗi hook có số riêng nên thấy ngay hook nào thắng.'],
+  ['Quản lý: bài nào ra đơn', 'ad', 'hieu-qua', 'Bảng "Hiệu suất theo bài đã đăng" xếp theo số đơn, có chi phí, doanh thu và ROAS.'],
+  ['Amazon: Kha đặt bộ ảnh listing', 'kha', 'moi', 'Chọn "Amazon: Ảnh listing": form hỏi ASIN, kích thước, số ảnh, kiểu nền, từ khóa.'],
+  ['Amazon: Mai sửa ảnh listing', 'mai', 'Ảnh listing Amazon cho tape-in 50g', 'Order trễ 2 ngày. Đọc góp ý của Kha, bấm "Sửa lại", thêm bản 2 rồi "Gửi leader duyệt".'],
+  ['Amazon: Kha nhận ảnh và đóng order', 'kha', 'Bộ 7 ảnh listing K-tip', 'Bấm "Đã đăng / đã chạy", rồi "Đóng".'],
+  ['Quản lý: việc gấp, giao thẳng', 'ad', 'moi', 'Đặt ưu tiên "Khẩn", deadline "Ngày mai", chọn Người làm rồi bấm "Tạo và giao việc".']
 ];
-const TRANG_DEMO = ['moi','viec','order','lich','hieu-qua','hoat-dong'];
-document.getElementById('demoTh').innerHTML = TINH_HUONG.map((t, i) => '<option value="' + i + '">' + t[0] + '</option>').join('');
-function demoGoi(i){ const g = document.getElementById('demoGoi'), t = TINH_HUONG[i]; g.hidden = !t[3]; g.textContent = t[3] ? 'Tình huống ' + t[0] + '. ' + t[3] : ''; }
-function demoVai(ai){ AI = ai; sessionStorage.setItem('demo_ai', ai); document.getElementById('demoAi').value = ai; vao(); }
+const TRANG_DEMO = ['nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
+document.getElementById('demoTh').innerHTML = TINH_HUONG.map((t, i) => '<option value="' + i + '">' + (i ? i + '. ' : '') + t[0] + '</option>').join('');
+function demoGoi(i){ const g = document.getElementById('demoGoi'), t = TINH_HUONG[i]; g.hidden = !t[3]; g.textContent = t[3] ? 'Tình huống ' + i + '. ' + t[0] + '. ' + t[3] : ''; }
+function demoVai(ai){ AI = ai; NS.nhom = null; NS.ngay = homNay(); sessionStorage.setItem('demo_ai', ai); document.getElementById('demoAi').value = ai; vao(); }
 // đổi vai không tải lại trang, nên thay đổi của tình huống trước vẫn còn cho tình huống sau
 function demoChon(i){
   const t = TINH_HUONG[i]; sessionStorage.setItem('demo_th', i); document.getElementById('demoTh').value = i; demoGoi(i);
   if(!t[1]) return;
   const o = TRANG_DEMO.includes(t[2]) || !t[2] ? null : DB.orders.find(x => x.title.includes(t[2]));
   location.hash = o ? '#/don/' + o.id : '#/' + t[2];
+  if(t[4]) NS.kieu = t[4];
   demoVai(t[1]); scrollTo(0, 0);
 }
 document.getElementById('demoAi').value = sessionStorage.getItem('demo_ai') || 'ad';
