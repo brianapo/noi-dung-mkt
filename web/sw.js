@@ -13,6 +13,11 @@ self.addEventListener('fetch', e => {
     return r;
   }).catch(async () => (await (await caches.open(KHO)).match(khoa)) || Response.error()));
 });
+// thông báo đẩy từ edge function gui-thong-bao, tới cả khi app đã tắt. Cùng tag với chuông trong app nên không hiện hai lần.
+self.addEventListener('push', e => {
+  const x = e.data?.json() ?? {};
+  e.waitUntil(self.registration.showNotification(x.tieu_de || 'Nội dung MKT', {body: x.noi_dung || '', tag: x.tag, icon: 'icon-512.png', data: {url: x.url || './'}}));
+});
 // bấm vào thông báo: mở lại app đang chạy, đúng order
 self.addEventListener('notificationclick', e => {
   e.notification.close();

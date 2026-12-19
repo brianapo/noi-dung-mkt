@@ -1184,7 +1184,7 @@ function vePal(){
 
 /* ============================================================
    THÔNG BÁO: suy ra từ lịch sử chuyển bước, bình luận và deadline, không cần bảng riêng.
-   Đã đọc hay chưa lưu trên từng máy. Chỉ báo khi app đang mở hoặc chạy nền; tắt hẳn app thì lần mở sau mới thấy.
+   Đã đọc hay chưa lưu trên từng máy. Phần này chạy khi app đang mở; khi đã tắt thì nhờ thông báo đẩy (noiMay).
    ============================================================ */
 let TB = [], TB_BL = [], TB_LUC = 0, TB_DANG = false, MOI_CAI = null;
 const khoaTb = () => 'nd_tb_' + ME.id;
@@ -1252,6 +1252,28 @@ function dongTb(){ $('#tb').hidden = true; $('#nutTb').setAttribute('aria-expand
 setInterval(() => { if(document.visibilityState === 'visible' || baoMay()) capNhatTb(); }, 60000);
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - TB_LUC > 15000) capNhatTb(); });
 
+/* ---------- Thông báo khi đã tắt app: đăng ký máy này với database, edge function gui-thong-bao gửi tới ---------- */
+const VAPID_CONG_KHAI = '';      // khóa công khai, được phép để trong code. Trống thì chưa bật.
+async function noiMay(){
+  if(!VAPID_CONG_KHAI || !ME || !baoMay() || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  const dk = await navigator.serviceWorker.ready;
+  const s = (await dk.pushManager.getSubscription() || await dk.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: VAPID_CONG_KHAI})).toJSON();
+  if(!ME) return;
+  const dau = [ME.id, homNay(), s.endpoint].join('|');      // mỗi ngày ghi lại một lần là đủ
+  if(localStorage.getItem('nd_may') === dau) return;
+  const {error} = await sb.rpc('dang_ky_thong_bao', {p_endpoint: s.endpoint, p_p256dh: s.keys.p256dh, p_auth: s.keys.auth});
+  if(error) throw new Error(error.message);
+  localStorage.setItem('nd_may', dau);
+}
+// gọi TRƯỚC khi đăng xuất, để người dùng máy sau không nhận thông báo của người trước
+async function ngatMay(){
+  try{
+    localStorage.removeItem('nd_may');
+    const s = await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
+    if(s){ await sb.rpc('huy_thong_bao', {p_endpoint: s.endpoint}); await s.unsubscribe(); }
+  }catch(e){ /* không ngắt được thì vẫn cho đăng xuất */ }
+}
+
 /* ---------- Web app: cài vào máy ---------- */
 const daCai = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
 const laIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1313,7 +1335,7 @@ document.addEventListener('click', e => {
   if(t('#nutMenu')){ $('#ben').classList.add('mo'); return; }
   if(t('#nutTb')){ const mo = $('#tb').hidden; $('#tb').hidden = !mo; $('#nutTb').setAttribute('aria-expanded', mo); if(mo){ veTb(); capNhatTb(); } return; }
   if(t('[data-dochet]')){ luuTb({...docTb(), tu: Date.now(), ids: []}); veTb(); return; }
-  if(t('[data-battb]')){ Notification.requestPermission().then(k => { veTb(); bao(k === 'granted' ? 'Đã bật thông báo trên máy này' : 'Chưa bật được thông báo'); }); return; }
+  if(t('[data-battb]')){ Notification.requestPermission().then(async k => { veTb(); if(k !== 'granted') return bao('Chưa bật được thông báo'); await noiMay(); bao('Đã bật thông báo trên máy này'); }).catch(e => bao('Chưa bật được thông báo: ' + e.message)); return; }
   if(x = t('[data-tb]')){ const d = docTb(); luuTb({...d, ids: [...d.ids.slice(-200), x.dataset.tb]}); dongTb(); veTb(); return; }
   if(!$('#tb').hidden && !t('#tb')) dongTb();
   if(t('[data-them]')){ $('#ben').classList.add('mo'); return; }
@@ -1375,7 +1397,7 @@ async function dangNhap(fm, nut){
   finally{ nut.disabled = false; nut.textContent = 'Đăng nhập'; }
 }
 // scope local: thoát ở trang này không làm thoát Order Hub hay máy khác
-const thoat = () => sb.auth.signOut({scope: 'local'});
+const thoat = async () => { await ngatMay(); return sb.auth.signOut({scope: 'local'}); };
 $('#nutThoat').addEventListener('click', async () => { if(confirm('Đăng xuất?')){ await thoat(); moCua(); } });
 // phiên hết hạn hoặc bị thu hồi giữa chừng
 sb.auth.onAuthStateChange(sk => { if(sk === 'SIGNED_OUT' && ME) moCua('Phiên đăng nhập đã hết. Đăng nhập lại để tiếp tục.'); });
@@ -1398,6 +1420,7 @@ async function vao(){
     $('#cua').hidden = true; $('#khung').hidden = false;
     await ve();
     capNhatTb();
+    noiMay().catch(() => {});
   }catch(e){
     $('#cua').hidden = true; $('#khung').hidden = false;
     app.innerHTML = `<div class="trong"><p>Không kết nối được máy chủ: ${esc(e.message)}</p><button class="nut" onclick="location.reload()">Tải lại</button></div>`;

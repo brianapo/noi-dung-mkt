@@ -12,6 +12,7 @@ thay('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Conten
 thay('<title>', '<title>DEMO ');
 thay('content="Nội dung MKT"', 'content="Demo nội dung"');
 thay('const DUYET_MEDIA = false;', 'const DUYET_MEDIA = true;');
+t = t.replace(/const VAPID_CONG_KHAI = '[^']*'/, "const VAPID_CONG_KHAI = ''");
 thay('const NHAN_SU = false;', 'const NHAN_SU = true;');
 thay('id="nutThoat"', 'id="nutThoat" hidden');
 if (/supabase\.co/.test(t)) throw new Error('demo còn địa chỉ Supabase thật');
