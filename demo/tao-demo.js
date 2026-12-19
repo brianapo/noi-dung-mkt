@@ -10,6 +10,7 @@ t = t.replace(/const SUPA_URL = '[^']*'/, "const SUPA_URL = ''").replace(/const 
 thay('<body>', '<body>\n' + doc('thanh-chon-vai.html').trim());
 thay('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'">');
 thay('<title>', '<title>DEMO ');
+thay('const DUYET_MEDIA = false;', 'const DUYET_MEDIA = true;');
 thay('id="nutThoat"', 'id="nutThoat" hidden');
 if (/supabase\.co/.test(t)) throw new Error('demo còn địa chỉ Supabase thật');
 for (const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);

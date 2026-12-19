@@ -202,6 +202,10 @@ dl div{display:flex;gap:10px;min-width:0} dt{flex:0 0 118px;color:var(--muted)} 
 .muc p{white-space:pre-wrap;margin:3px 0 0}
 details{margin-top:12px} summary{cursor:pointer;font-weight:600;color:var(--accent-text);padding:5px 0}
 details[open]>form{margin-top:10px}
+.chiso{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:10px}
+.chiso div{border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;background:var(--line);min-width:0}
+.chiso small{display:block;color:var(--muted);font-size:12px} .chiso b{font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere} .chiso span{display:block;font-size:12px;font-weight:600}
+.luoi.ba3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .td6{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;list-style:none;margin:18px 0 0;padding:0;font-size:12.5px;color:var(--muted)}
 .td6 li{border-top:4px solid var(--track);border-radius:2px;padding-top:6px}
 .td6 .qua{border-color:var(--ok)} .td6 .nay{border-color:var(--accent);color:var(--ink);font-weight:700}
@@ -240,7 +244,7 @@ details[open]>form{margin-top:10px}
   .thanhloc .o{flex:1 1 40%;max-width:none} .thanhloc input.o{flex:1 1 100%;max-width:none}
   .loc{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding-inline:14px;scrollbar-width:none} .loc button{flex:none}
   .td6 li{font-size:0} .td6 .nay{font-size:12.5px;white-space:nowrap}
-  .luoi,dl,.tai{grid-template-columns:minmax(0,1fr)} .o{font-size:16px} .tren .an{display:none}
+  .luoi,.luoi.ba3,dl,.tai{grid-template-columns:minmax(0,1fr)} .o{font-size:16px} .tren .an{display:none}
   .bang thead{display:none} .bang tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 2px;border-top:1px solid var(--line)}
   .bang td{border:0;padding:0} .bang tbody tr:hover td{background:none} .bang td.td{flex:0 0 100%} .bang td:empty{display:none}
   .lich{grid-template-columns:minmax(0,1fr)} .lich .thu,.lich .ngoai,.lich .rongng{display:none} .lich .o-ng{min-height:0}
@@ -254,7 +258,7 @@ details[open]>form{margin-top:10px}
 <select id="demoTh" style="background:var(--ground);color:var(--ink);border:0;border-radius:8px;padding:5px 8px;max-width:100%" onchange="demoChon(this.value)"></select>
 <label for="demoAi">Vai</label>
 <select id="demoAi" style="background:var(--ground);color:var(--ink);border:0;border-radius:8px;padding:5px 8px" onchange="demoVai(this.value)">
-<option value="ad">Mạnh (quản lý)</option><option value="ngoc">Ngọc (lead Ads)</option><option value="lan">Lan (nhân viên Ads)</option><option value="huy">Huy (sản xuất, video)</option><option value="mai">Mai (sản xuất, thiết kế)</option><option value="an">An (sản xuất, dựng)</option><option value="tu">Tú (nhân viên Booking)</option><option value="kha">Kha (nhân viên Amazon)</option></select>
+<option value="ad">Mạnh (quản lý)</option><option value="ngoc">Ngọc (lead Ads)</option><option value="lan">Lan (nhân viên Ads)</option><option value="quan">Quân (lead media)</option><option value="huy">Huy (sản xuất, video)</option><option value="mai">Mai (sản xuất, thiết kế)</option><option value="an">An (sản xuất, dựng)</option><option value="tu">Tú (nhân viên Booking)</option><option value="kha">Kha (nhân viên Amazon)</option></select>
 <button type="button" onclick="sessionStorage.removeItem('demo_th');location.hash='';location.reload()" style="background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer">Đặt lại dữ liệu</button>
 </div>
 <div id="demoGoi" hidden style="background:var(--accent-soft);color:var(--ink);padding:10px 16px;font-weight:500;line-height:1.5"></div>
@@ -266,14 +270,14 @@ const TINH_HUONG = [
   ['2. Ads: Ngọc (lead Ads) duyệt order của nhân viên', 'ngoc', 'viec', 'Ngọc thấy 2 order của Lan đang chờ duyệt, cái gấp nằm trên. Bấm "Duyệt" ngay trên dòng, hoặc mở order đọc brief rồi "Trả lại nháp" nếu brief thiếu.'],
   ['3. Ads: Mạnh (quản lý) giao việc theo tải của từng người', 'ad', '', 'Ở Tổng quan, Huy đang quá tải (11/8 điểm), Mai còn sức. Mở order "Video unboxing bộ mẫu màu 2027" từ bảng Order, đổi Người làm sang Mai, bấm "Cập nhật người làm", rồi quay lại Tổng quan xem tải thay đổi.'],
   ['4. Ads: Huy (sản xuất) tự nhận việc đã duyệt', 'huy', 'viec', 'Huy thấy order đã duyệt mà chưa ai nhận. Bấm "Nhận việc" trên dòng "Video testimonial thợ tóc Texas": order chuyển sang Đang làm và gắn tên Huy.'],
-  ['5. Ads: Huy nộp thành phẩm và gửi review', 'huy', 'Video retargeting', 'Huy làm xong bản dựng. Mở "Thêm thành phẩm", điền tên và link file, bấm thêm. Sau đó bấm "Gửi review" ở ô Bước tiếp theo.'],
+  ['5. Ads: Huy nộp thành phẩm và gửi review', 'huy', 'Video retargeting', 'Huy làm xong bản dựng. Mở "Thêm thành phẩm", điền tên và link file, bấm thêm. Sau đó bấm "Gửi lead media duyệt" ở ô Bước tiếp theo: bài chưa tới người đặt, Quân phải duyệt trước.'],
   ['6. Ads: Lan review, yêu cầu sửa có lý do', 'lan', 'Video 3 hook cho K-tip', 'Lan xem bản 1 của Huy. Thử bấm "Yêu cầu sửa" khi chưa ghi gì: bị chặn. Ghi rõ cần sửa gì (ví dụ: hook C đổi nhạc, giây 12 chữ bị che) rồi bấm lại. Lý do được lưu vào Trao đổi.'],
-  ['7. Ads: Huy sửa theo góp ý, nộp bản 2', 'huy', 'Video quảng cáo sale cuối năm', 'Order đang Cần sửa và đã trễ 1 ngày. Đọc góp ý của Lan ở Trao đổi, bấm "Sửa lại", thêm thành phẩm bản 2, rồi "Gửi review".'],
+  ['7. Ads: Huy sửa theo góp ý, nộp bản 2', 'huy', 'Video quảng cáo sale cuối năm', 'Order đang Cần sửa và đã trễ 1 ngày. Đọc góp ý của Lan ở Trao đổi, bấm "Sửa lại", thêm thành phẩm bản 2, rồi "Gửi lead media duyệt".'],
   ['8. Ads: Lan nhận bài, gắn Meta ad ID và báo đã đăng', 'lan', 'Bộ ảnh tĩnh so sánh màu 60', 'Bài đã Hoàn thành. Thêm thành phẩm có "Link đã đăng", "UTM campaign" và "Meta ad ID" của quảng cáo vừa lên, rồi bấm "Đã đăng / đã chạy", sau đó "Bắt đầu đo lường".'],
   ['9. Ads: Việc gấp chen ngang: tạo và giao thẳng', 'ad', 'moi', 'Sếp cần gấp 1 banner. Mạnh điền order, đặt Độ ưu tiên "Khẩn", deadline "Ngày mai", chọn Người làm là Mai, bấm "Tạo và giao việc": order bỏ qua bước chờ duyệt.'],
   ['10. Ads: Rà order trễ hạn đầu ngày', 'ad', 'order', 'Bấm bộ lọc "Trễ hạn" phía trên bảng. Mở từng order để xem đang kẹt ở bước nào, đã bị yêu cầu sửa mấy lần và ở bước đó bao nhiêu ngày.'],
   ['11. Ads: Nhân bản order cũ cho đợt chạy mới', 'lan', 'Unboxing hộp quà Black Friday', 'Video này bán tốt nhất tháng trước. Bấm "Nhân bản" ở góc trên: brief và thông số được chép sẵn, Lan chỉ đổi tiêu đề, deadline rồi gửi duyệt.'],
-  ['12. Ads: Xem bài nào ra đơn, ai làm đúng hạn', 'ad', 'hieu-qua', 'Bảng "Theo người làm" cho thấy số order xong, tỉ lệ đúng hạn, lượt bị yêu cầu sửa. Bảng "Số bán theo bài" xếp thành phẩm theo số đơn, khớp qua UTM. Đổi 30 ngày / 90 ngày / Tất cả để so.'],
+  ['12. Ads: Xem bài nào ra đơn, ai làm đúng hạn', 'ad', 'hieu-qua', 'Bảng "Theo người làm" cho thấy số order xong, tỉ lệ đúng hạn, lượt bị yêu cầu sửa. Bảng "Hiệu suất theo bài đã đăng" có lượt xem, tương tác, lượt bấm, chi phí, đơn, doanh thu và ROAS của từng bài. Đổi 30 ngày / 90 ngày / Tất cả để so.'],
   ['13. Ads: xem lịch deadline cả tháng', 'ngoc', 'lich', 'Mỗi ô là một ngày, màu vạch theo bước của order, đỏ là đang trễ. Bấm "Của tôi" để chỉ xem order mình đặt.'],
   ['14. Booking: Tú đặt video KOL', 'tu', 'moi', 'Tú vừa chốt được một KOL. Chọn loại "KOL: Video review": form hiện các ô riêng của booking gồm KOL dự kiến, giá booking, ngày đăng dự kiến, KPI view, KPI đơn và mã giảm giá riêng. Điền xong bấm "Tạo và gửi duyệt".'],
   ['15. Booking: Mạnh duyệt và giao người cắt dựng', 'ad', 'KOC unboxing tape-in', 'Booking chưa có lead nên quản lý duyệt. Đọc brief, bấm "Duyệt", rồi chọn Người làm ở cột phải. Giá booking và KPI nằm ngay trong mục Yêu cầu để cân nhắc.'],
@@ -281,9 +285,14 @@ const TINH_HUONG = [
   ['17. Booking: mã của KOL ra bao nhiêu đơn', 'tu', 'KOL Hannah Lee', 'Order đang đo lường. Cạnh tên thành phẩm có nhãn xanh ghi số đơn và doanh thu khớp theo mã HANNAH15. So với KPI đơn và giá booking ở mục Yêu cầu để biết KOL này có đáng book lại không.'],
   ['18. Booking: lịch ngày đăng của KOL', 'tu', 'lich', 'Ngoài deadline, lịch còn hiện ngày đăng dự kiến của KOL (dòng bắt đầu bằng "Đăng:"). Tú nhìn một chỗ là biết bài nào phải xong trước ngày KOL lên sóng.'],
   ['19. Amazon: Kha đặt bộ ảnh listing', 'kha', 'moi', 'Chọn loại "Amazon: Ảnh listing": form hỏi ASIN, kích thước, số ảnh, kiểu nền và từ khóa chính. Ghi yêu cầu riêng của Amazon vào brief (ảnh chính nền trắng, không chữ quảng cáo).'],
-  ['20. Amazon: Mai sửa ảnh listing theo góp ý', 'mai', 'Ảnh listing Amazon cho tape-in 50g', 'Order đang Cần sửa, trễ 2 ngày. Đọc góp ý của Kha ở Trao đổi (ám vàng, nền chưa trắng tuyệt đối), bấm "Sửa lại", thêm thành phẩm bản 2 rồi "Gửi review".'],
+  ['20. Amazon: Mai sửa ảnh listing theo góp ý', 'mai', 'Ảnh listing Amazon cho tape-in 50g', 'Order đang Cần sửa, trễ 2 ngày. Đọc góp ý của Kha ở Trao đổi (ám vàng, nền chưa trắng tuyệt đối), bấm "Sửa lại", thêm thành phẩm bản 2 rồi "Gửi lead media duyệt".'],
   ['21. Amazon: Kha nhận ảnh, báo đã lên listing rồi đóng', 'kha', 'Bộ 7 ảnh listing K-tip', 'Bộ ảnh đã Hoàn thành. Sau khi tải lên Seller Central, bấm "Đã đăng / đã chạy", rồi "Đóng" để order rời khỏi bảng.'],
-  ['22. Sản xuất: An xem việc của mình từ cả ba bộ phận', 'an', 'viec', 'An đang làm việc cho Booking và Amazon cùng lúc. Bấm "Tôi đang làm" để thấy tất cả xếp theo hạn, bất kể bộ phận nào đặt.']
+  ['22. Sản xuất: An xem việc của mình từ cả ba bộ phận', 'an', 'viec', 'An đang làm việc cho Booking và Amazon cùng lúc. Bấm "Tôi đang làm" để thấy tất cả xếp theo hạn, bất kể bộ phận nào đặt.'],
+  ['23. Media: Quân (lead media) duyệt bài trước khi gửi người đặt', 'quan', 'Carousel 6 ảnh', 'Mai đã nộp bản 1 và order đang ở bước "Chờ lead media duyệt". Quân mở file ở mục Thành phẩm. Đạt thì bấm "Duyệt, gửi người đặt review": lúc này Ngọc mới thấy bài chờ mình. Chưa đạt thì ghi rõ cần sửa gì rồi bấm "Trả lại làm tiếp" (không ghi lý do sẽ bị chặn).'],
+  ['24. Media: Quân xem việc chờ mình duyệt và tải của team', 'quan', 'viec', 'Mục "Chờ tôi xử lý" của Quân là các bài team vừa nộp. Sang Tổng quan để xem tải từng người, và mở order bất kỳ để đổi Người làm khi cần chia lại việc.'],
+  ['25. Đo lường: Lan nhập số của video sau khi chạy ads', 'lan', 'Video so sánh 3 loại keo tape', 'Video đã đăng nhưng chưa có số. Bấm "Bắt đầu đo lường", rồi ở mục Đo lường mở "Cập nhật số liệu": nhập lượt xem, lượt thích, bình luận, chia sẻ, lượt bấm, chi phí. Lưu xong các ô số hiện ngay, tương tác và ROAS được tính tự động.'],
+  ['26. Đo lường: xem hiệu suất một video đang chạy', 'lan', 'Unboxing hộp quà Black Friday', 'Kéo xuống mục Đo lường: hai hook A và B của cùng một video có số riêng (lượt xem, tương tác, lượt bấm, chi phí, đơn, doanh thu, ROAS) nên thấy ngay hook nào thắng.'],
+  ['27. Đo lường: Tú so số của KOL với KPI đã cam kết', 'tu', 'KOL Hannah Lee', 'Ở mục Đo lường, lượt xem và số đơn có kèm phần trăm đạt KPI (KPI view và KPI đơn nhập lúc đặt order). Dùng để quyết định có book lại KOL này không.']
 ];
 const TRANG_DEMO = ['moi','viec','order','lich','hieu-qua','hoat-dong'];
 document.getElementById('demoTh').innerHTML = TINH_HUONG.map((t, i) => '<option value="' + i + '">' + t[0] + '</option>').join('');
@@ -338,7 +347,7 @@ demoGoi(+document.getElementById('demoTh').value);
 
 <script>
 const ng = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; }, hd = n => ng(n).toLocaleDateString('en-CA');
-const NGUOI = [['ad','Mạnh','admin','management'],['ngoc','Ngọc Lê','lead','ads'],['lan','Lan Phạm','member','ads'],['tu','Tú Trần','member','booking'],['kha','Kha Nguyễn','member','amazon'],['huy','Huy Video','producer','production'],['mai','Mai Design','producer','production'],['an','An Dựng','producer','production']]
+const NGUOI = [['ad','Mạnh','admin','management'],['ngoc','Ngọc Lê','lead','ads'],['lan','Lan Phạm','member','ads'],['tu','Tú Trần','member','booking'],['kha','Kha Nguyễn','member','amazon'],['quan','Quân Media','lead','production'],['huy','Huy Video','producer','production'],['mai','Mai Design','producer','production'],['an','An Dựng','producer','production']]
   .map(([id,full_name,role,department]) => ({id,full_name,role,department,is_active:true}));
 const DB = {profiles:NGUOI, products:[], orders:[], deliverables:[], comments:[], attachments:[], activity_log:[], performance_snapshots:[]};
 let AI = sessionStorage.getItem('demo_ai') || 'ad'; let n = 0; const khoa = p => p + (++n);
@@ -359,7 +368,8 @@ const BRIEF = 'Khách chính là thợ tóc tại Mỹ, 25 đến 45 tuổi. Qua
  ['Video retargeting: 5 lý do thợ tóc chọn Macsara','ads','video','in_progress','lan','huy',1,'high',{platform:'Facebook',aspect_ratio:'1:1',duration_sec:30,style:'Motion graphic',effort:'L'},
    {bl:[['lan','Nhắm tệp đã xem sản phẩm 14 ngày. Nhớ đưa số 2.000 salon đang dùng vào lý do số 1.',2],['huy','Ok chị, em xong storyboard rồi, mai có bản dựng đầu.',1]]}],
  ['Video unboxing bộ mẫu màu 2027','ads','video','in_progress','lan','huy',3,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:25,style:'Unboxing',effort:'L'}],
- ['Carousel 6 ảnh hướng dẫn chọn độ dài','ads','image','in_progress','ngoc','mai',4,'normal',{platform:'Instagram',size:'1080x1350',variants:6,effort:'M'}],
+ ['Carousel 6 ảnh hướng dẫn chọn độ dài','ads','image','internal_review','ngoc','mai',4,'normal',{platform:'Instagram',size:'1080x1350',variants:6,effort:'M'},
+   {tp:[{title:'6 ảnh bản 1', file_url:'https://example.com/carousel-v1', notes:'Ảnh 1 là bìa, ảnh 6 là CTA. Font theo brand guide.'}], bl:[['mai','Em nộp bản 1, anh Quân xem giúp trước khi gửi chị Ngọc.',0]]}],
  ['Video 3 hook cho K-tip, quay tại studio','ads','video','in_review','lan','huy',0,'normal',{platform:'Facebook',aspect_ratio:'9:16',duration_sec:30,variants:3,effort:'L'},
    {tp:[{title:'Bản dựng đầu, đủ 3 hook', file_url:'https://example.com/ktip-v1', notes:'Hook A: cận chân tóc. Hook B: trước/sau. Hook C: thợ tóc nói. Có phụ đề tiếng Anh.'}],
     bl:[['huy','Em nộp bản 1 rồi chị xem giúp. Hook C em chưa chắc về nhạc nền.',0]]}],
@@ -370,12 +380,12 @@ const BRIEF = 'Khách chính là thợ tóc tại Mỹ, 25 đến 45 tuổi. Qua
    {tp:[{title:'2 ảnh final', file_url:'https://example.com/60-613-final', notes:'Đã chỉnh màu theo mẫu thật'}], bl:[['lan','Đẹp, đúng màu. Chị nhận, tuần sau lên camp.',1]]}],
  // ----- Ads: đã đăng, đang đo -----
  ['Unboxing hộp quà Black Friday','ads','video','measuring','lan','huy',-22,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:28,variants:2,effort:'L'},
-   {tp:[{title:'Hook A: mở hộp cận tay', file_url:'https://example.com/bf-a', external_url:'https://example.com/ad-bf-a', utm_campaign:'bf26_unbox_a', meta_ad_ids:['120210884451230'], so:[[14,2180.5],[22,3412],[17,2590.4]]},
-        {title:'Hook B: "What $300 of hair looks like"', file_url:'https://example.com/bf-b', external_url:'https://example.com/ad-bf-b', utm_campaign:'bf26_unbox_b', meta_ad_ids:['120210884451231'], so:[[6,840],[5,712.3]]}]}],
+   {tp:[{title:'Hook A: mở hộp cận tay', file_url:'https://example.com/bf-a', external_url:'https://example.com/ad-bf-a', utm_campaign:'bf26_unbox_a', meta_ad_ids:['120210884451230'], so:[[14,2180.5],[22,3412],[17,2590.4]], tay:{views:184200,impressions:265000,likes:9120,comments:486,shares:1310,clicks:5240,spend:2150,currency:'USD'}},
+        {title:'Hook B: "What $300 of hair looks like"', file_url:'https://example.com/bf-b', external_url:'https://example.com/ad-bf-b', utm_campaign:'bf26_unbox_b', meta_ad_ids:['120210884451231'], so:[[6,840],[5,712.3]], tay:{views:61800,impressions:98000,likes:1830,comments:92,shares:140,clicks:1210,spend:980,currency:'USD'}}]}],
  ['Video hậu trường nhà máy','ads','video','measuring','lan','huy',-17,'normal',{platform:'YouTube',aspect_ratio:'16:9',duration_sec:60,effort:'L'},
-   {sua:1, tp:[{title:'Bản final 60s', file_url:'https://example.com/bts', external_url:'https://example.com/ad-bts', utm_campaign:'factory_bts', meta_ad_ids:['120210990013377'], so:[[4,612.5],[7,1034],[2,248]]}]}],
+   {sua:1, tp:[{title:'Bản final 60s', file_url:'https://example.com/bts', external_url:'https://example.com/ad-bts', utm_campaign:'factory_bts', meta_ad_ids:['120210990013377'], so:[[4,612.5],[7,1034],[2,248]], tay:{views:42300,impressions:71000,likes:2210,comments:318,shares:95,clicks:860,spend:640,currency:'USD'}}]}],
  ['Ảnh quảng cáo flash sale 11.11','ads','image','measuring','ngoc','mai',-40,'normal',{platform:'Facebook',size:'1080x1350',variants:3,effort:'M'},
-   {tp:[{title:'3 ảnh final', file_url:'https://example.com/1111', external_url:'https://example.com/ad-1111', utm_campaign:'sale1111', meta_ad_ids:['120210771200418','120210771200419'], so:[[11,1490],[9,1203.7]]}]}],
+   {tp:[{title:'3 ảnh final', file_url:'https://example.com/1111', external_url:'https://example.com/ad-1111', utm_campaign:'sale1111', meta_ad_ids:['120210771200418','120210771200419'], so:[[11,1490],[9,1203.7]], tay:{impressions:152000,clicks:3890,spend:1120,currency:'USD'}}]}],
  ['Video so sánh 3 loại keo tape','ads','video','published','lan','huy',-4,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:35,effort:'L'},
    {tre:true, tp:[{title:'Bản final', file_url:'https://example.com/keo', external_url:'https://example.com/ad-keo', utm_campaign:'tape_glue_test', meta_ad_ids:['120211003345001']}]}],
  // ----- Ads: đã đóng (lịch sử) -----
@@ -394,7 +404,7 @@ const BRIEF = 'Khách chính là thợ tóc tại Mỹ, 25 đến 45 tuổi. Qua
    {tp:[{title:'Bản cắt 30s từ video gốc của Jess', file_url:'https://example.com/jess-cut', notes:'Giữ nguyên giọng Jess, thêm phụ đề và logo cuối video.'}], bl:[['an','Em cắt xong bản 30 giây, chị Tú xem giúp trước khi gửi Jess đăng.',0]]}],
  ['Bài đăng Instagram cho màu balayage mới','booking','kol_post','draft','tu',null,9,'normal',{platform:'Instagram',scheduled_date:hd(12)}],
  ['KOL Hannah Lee: video before/after','booking','kol_video','measuring','tu','huy',-15,'normal',{platform:'TikTok',kol_name:'Hannah Lee',booking_price:18000000,kpi_views:100000,kpi_orders:25,discount_code:'HANNAH15',effort:'L'},
-   {tp:[{title:'Video đã đăng trên kênh Hannah', file_url:'https://example.com/hannah', external_url:'https://example.com/tiktok-hannah', discount_code:'HANNAH15', so:[[12,1764],[15,2231.5],[8,1190]]}]}],
+   {tp:[{title:'Video đã đăng trên kênh Hannah', file_url:'https://example.com/hannah', external_url:'https://example.com/tiktok-hannah', discount_code:'HANNAH15', so:[[12,1764],[15,2231.5],[8,1190]], tay:{views:131500,likes:11240,comments:731,shares:1620}}]}],
  ['Livestream tư vấn chọn màu','booking','kol_livestream','closed','tu','huy',-30,'normal',{platform:'TikTok',effort:'L'}],
  // ----- Amazon -----
  ['A+ Content cho genius weft','amazon','a_plus','pending_approval','kha',null,8,'normal',{asin:'B0CX1WEFT20',modules:5,keywords:'genius weft hair extensions',effort:'L'},
@@ -414,12 +424,14 @@ const BRIEF = 'Khách chính là thợ tóc tại Mỹ, 25 đến 45 tuổi. Qua
   if(!['draft','pending_approval'].includes(status)) nk(duyet, 'approved', tao + 1);
   for(let k = 0; k < (them.sua || 0); k++) nk(requester_id, 'revision', xong ? han - 2 - k : -1);
   if(status === 'in_review') nk(assignee_id, 'in_review', 0);
+  if(status === 'internal_review') nk(assignee_id, 'internal_review', 0);
   if(xong) nk(requester_id, 'completed', han + (them.tre ? 1 : -1));
   DB.orders.push({id, code:'ORD-26-'+String(i+11).padStart(4,'0'), title, department, work_type, status, requester_id, assignee_id, deadline:hd(han), priority, spec, budget:null,
     brief:them.brief || BRIEF, created_at:ng(tao).toISOString(), updated_at:ng(Math.min(0, han)).toISOString(), completed_at:xong ? ng(han + (them.tre ? 1 : -1)).toISOString() : null,
     approved_by:['draft','pending_approval'].includes(status) ? null : duyet, approved_at:ng(tao + 1).toISOString(), published_at:['published','measuring','closed'].includes(status) ? ng(han + 2).toISOString() : null});
   (them.tp || []).forEach((t, j) => { const did = khoa('d');
     DB.deliverables.push({id:did, order_id:id, version:j + 1, title:t.title, file_url:t.file_url || null, external_url:t.external_url || null, notes:t.notes || null, discount_code:t.discount_code || null, utm_campaign:t.utm_campaign || null, meta_ad_ids:t.meta_ad_ids || []});
+    if(t.tay) DB.performance_snapshots.push({id:khoa('s'), deliverable_id:did, source:'manual', snapshot_date:hd(-1), metrics:t.tay});
     (t.so || []).forEach(([orders, revenue], k) => DB.performance_snapshots.push({id:khoa('s'), deliverable_id:did, source:'shopify', snapshot_date:hd(-3 + k), metrics:{orders, revenue, currency:'USD'}})); });
   (them.bl || []).forEach(([ai, body, luc]) => DB.comments.push({id:khoa('c'), order_id:id, author_id:ai, body, created_at:ng(-luc).toISOString()}));
 });
@@ -427,11 +439,11 @@ const nhung = (b, r) => b === 'orders' ? {...r, requester:ten(r.requester_id), a
 const nk = (id, o) => DB.activity_log.unshift({id:khoa('l'), order_id:id, actor_id:AI, created_at:new Date().toISOString(), ...o});
 class Q { constructor(b){ this.b=b; this.w=[]; this.op='select'; }
   select(){ return this; } order(){ return this; } limit(){ return this; } eq(k,v){ this.w.push([k,v]); return this; } maybeSingle(){ this.mot=true; return this; }
-  insert(r){ this.op='insert'; this.r=r; return this; } update(r){ this.op='update'; this.r=r; return this; } delete(){ this.op='delete'; return this; }
+  insert(r){ this.op='insert'; this.r=r; return this; } upsert(r){ const cu = DB[this.b].find(x => x.deliverable_id === r.deliverable_id && x.source === r.source && x.snapshot_date === r.snapshot_date); if(cu){ Object.assign(cu, r); this.op='co'; this.r=cu; } else { this.op='insert'; this.r=r; } return this; } update(r){ this.op='update'; this.r=r; return this; } delete(){ this.op='delete'; return this; }
   then(ok, ko){ return Promise.resolve(this.chay()).then(ok, ko); }
-  chay(){ const t = DB[this.b], khop = r => this.w.every(([k,v]) => r[k] === v);
+  chay(){ if(this.op === 'co') return {data:[this.r], error:null}; const t = DB[this.b], khop = r => this.w.every(([k,v]) => r[k] === v);
     if(this.op === 'insert'){ const r = {id:khoa('m'), created_at:new Date().toISOString(), ...this.r}; if(this.b === 'orders'){ Object.assign(r, {code:'ORD-26-'+String(t.length+11).padStart(4,'0'), assignee_id:null, approved_by:null, completed_at:null, updated_at:r.created_at}); nk(r.id, {action:'created'}); t.unshift(r); } else t.push(r); return {data:[r], error:null}; }
-    const toi = ten(AI), d = t.filter(r => khop(r) && (this.b !== 'orders' || ['admin','manager'].includes(toi.role) || r.requester_id === AI || r.assignee_id === AI || (toi.role === 'producer' ? r.status !== 'draft' : r.department === toi.department)));
+    const toi = ten(AI), d = t.filter(r => khop(r) && (this.b !== 'orders' || ['admin','manager'].includes(toi.role) || r.requester_id === AI || r.assignee_id === AI || (toi.role === 'producer' || toi.department === 'production' ? r.status !== 'draft' : r.department === toi.department)));
     if(this.op === 'update') d.forEach(r => { if(this.b === 'orders'){ const luc = new Date().toISOString(); if(this.r.status && this.r.status !== r.status){ nk(r.id, {action:'status_changed', to_status:this.r.status}); if(this.r.status === 'approved') Object.assign(r, {approved_by:AI, approved_at:luc}); if(this.r.status === 'completed') r.completed_at = luc; if(this.r.status === 'published') r.published_at = luc; } if('assignee_id' in this.r && (this.r.assignee_id || null) !== (r.assignee_id || null)) nk(r.id, {action:'assigned', details:{assignee_id:this.r.assignee_id}}); r.updated_at = luc; } Object.assign(r, this.r); });
     if(this.op === 'delete') DB[this.b] = t.filter(r => !d.includes(r));
     let kq = d.map(r => nhung(this.b, r)); if(this.b === 'deliverables' && this.op === 'select') kq.sort((a,b) => b.version - a.version);
@@ -487,9 +499,11 @@ const SUC_CHUA = 8;      // điểm việc đang mở mà một người gánh �
 const diem = o => (KL[o.spec?.effort] || KL.M)[1];
 // [tên, màu]
 const TT = {draft:['Nháp',''], pending_approval:['Chờ duyệt','cho'], approved:['Đã duyệt, chờ nhận','lam'], in_progress:['Đang làm','lam'],
-  in_review:['Chờ review','xem'], revision:['Cần sửa','sua'], completed:['Hoàn thành','xong'], published:['Đã đăng','xong'],
+  internal_review:['Chờ lead media duyệt','xem'], in_review:['Chờ review','xem'], revision:['Cần sửa','sua'], completed:['Hoàn thành','xong'], published:['Đã đăng','xong'],
   measuring:['Đang đo lường','xong'], closed:['Đã đóng',''], cancelled:['Đã hủy','']};
-const DANG_MO = ['pending_approval','approved','in_progress','in_review','revision'];
+const DANG_MO = ['pending_approval','approved','in_progress','internal_review','in_review','revision'];
+// Bước lead media duyệt bài trước khi gửi người đặt. Chỉ bật sau khi database đã có trạng thái internal_review (supabase/nhap-lead-media-duyet.sql).
+const DUYET_MEDIA = true;
 
 const NEN = ['TikTok','Facebook','Instagram','YouTube','Shopee','Khác'];
 const f = (k, ten, kieu = 'text', them) => ({k, ten, kieu, ...(Array.isArray(them) ? {chon: them} : {goi: them})});
@@ -514,12 +528,13 @@ const SPEC = {
 };
 
 /* ---------- Luồng trạng thái: ai được chuyển sang đâu ---------- */
-const DAT = ['requester','lead','manager'], LAM = ['assignee','producer','manager'], SEP = ['lead','manager'];
+const DAT = ['requester','lead','manager'], LAM = ['assignee','producer','manager'], SEP = ['lead','manager'], MEDIA = ['media_lead','manager'];
 const CHUYEN = {
   draft:[['pending_approval','Gửi duyệt',DAT],['cancelled','Hủy',DAT]],
   pending_approval:[['approved','Duyệt',SEP],['draft','Trả lại nháp',SEP],['cancelled','Hủy',DAT]],
   approved:[['in_progress','Nhận việc, bắt đầu làm',LAM],['cancelled','Hủy',DAT]],
-  in_progress:[['in_review','Gửi review',LAM],['cancelled','Hủy',SEP]],
+  in_progress:[DUYET_MEDIA ? ['internal_review','Gửi lead media duyệt',LAM] : ['in_review','Gửi review',LAM],['cancelled','Hủy',SEP]],
+  internal_review:[['in_review','Duyệt, gửi người đặt review',MEDIA],['in_progress','Trả lại làm tiếp',MEDIA]],
   in_review:[['completed','Chấp nhận, hoàn thành',DAT],['revision','Yêu cầu sửa',DAT]],
   revision:[['in_progress','Sửa lại',LAM]],
   completed:[['published','Đã đăng / đã chạy',DAT],['revision','Cần sửa thêm',DAT]],
@@ -529,20 +544,22 @@ const CHUYEN = {
 let ME = null;
 const laQL = () => ME.role === 'admin' || ME.role === 'manager';
 const laLead = o => ME.role === 'lead' && ME.department === o.department;
+const laLeadMedia = () => ME.role === 'lead' && ME.department === 'production';
 const duocTao = () => ['admin','manager'].includes(ME.role) || (['lead','member'].includes(ME.role) && LOAI_THEO_BP[ME.department].length > 0);
 function vaiVoi(o){
   const v = [];
   if(laQL()) v.push('manager');
   if(laLead(o)) v.push('lead');
+  if(laLeadMedia()) v.push('media_lead');
   if(o.requester_id === ME.id) v.push('requester');
   if(o.assignee_id === ME.id) v.push('assignee');
   if(ME.role === 'producer' && !o.assignee_id) v.push('producer');
   return v;
 }
 const buocDuoc = o => { const v = vaiVoi(o); return CHUYEN[o.status].filter(t => t[2].some(x => v.includes(x))); };
-const trongTay = o => ['approved','in_progress','in_review','revision'].includes(o.status);       // producer chỉ sửa được ở các bước này
-const duocGhi = o => laQL() || laLead(o) || o.requester_id === ME.id || o.assignee_id === ME.id || (ME.role === 'producer' && trongTay(o));
-const duocGiao = o => laQL() || laLead(o) || (ME.role === 'producer' && (trongTay(o) || o.assignee_id === ME.id));
+const trongTay = o => ['approved','in_progress','internal_review','in_review','revision'].includes(o.status);       // producer chỉ sửa được ở các bước này
+const duocGhi = o => laQL() || laLead(o) || o.requester_id === ME.id || o.assignee_id === ME.id || ((ME.role === 'producer' || laLeadMedia()) && trongTay(o));
+const duocGiao = o => laQL() || laLead(o) || (laLeadMedia() && trongTay(o)) || (ME.role === 'producer' && (trongTay(o) || o.assignee_id === ME.id));
 const duocSua = o => (laQL() || laLead(o) || o.requester_id === ME.id) && ['draft','pending_approval','approved','revision'].includes(o.status);
 const duocXoa = o => ME.role === 'admin' || (o.requester_id === ME.id && o.status === 'draft');
 
@@ -586,7 +603,7 @@ async function napNK(){
 const nkChu = a => a.action === 'created' ? 'tạo order' : a.action === 'status_changed' && TT[a.to_status] ? 'chuyển sang ' + TT[a.to_status][0]
   : a.action === 'assigned' ? (a.details?.assignee_id ? 'giao việc' : 'bỏ giao việc') : esc(a.action);
 // quản lý có quyền bấm thay người làm, nhưng đó không phải việc đang chờ quản lý: chỉ làm được trong trang chi tiết
-const buocCuaToi = o => buocDuoc(o).filter(t => t[0] !== 'cancelled' && (t[2] !== LAM || o.assignee_id === ME.id || (ME.role === 'producer' && !o.assignee_id)));
+const buocCuaToi = o => buocDuoc(o).filter(t => t[0] !== 'cancelled' && (t[2] !== LAM || o.assignee_id === ME.id || (ME.role === 'producer' && !o.assignee_id)) && (t[2] !== MEDIA || laLeadMedia()));
 const canToi = o => DANG_MO.includes(o.status) && buocCuaToi(o).length > 0;
 const conNgay = d => Math.round((Date.parse(d) - Date.parse(homNay())) / 864e5);
 function hanChu(o){
@@ -603,8 +620,25 @@ function dungHan(ds){
   const x = ds.filter(o => o.completed_at && o.deadline);
   return x.length ? Math.round(x.filter(o => ngayCua(o.completed_at) <= o.deadline).length / x.length * 100) : null;
 }
+// Số liệu của một thành phẩm. Shopify ghi theo từng ngày nên cộng lại; số nhập tay là số cộng dồn trên nền tảng nên lấy lần nhập mới nhất.
+function gopSo(snaps){
+  const x = {don:0, tien:{}};
+  let tay = null;
+  snaps.forEach(s => { const k = s.metrics || {};
+    if(s.source === 'manual'){ if(!tay || String(s.snapshot_date) > String(tay.snapshot_date)) tay = s; }
+    else { x.don += +k.orders || 0; if(k.revenue) x.tien[k.currency || '?'] = (x.tien[k.currency || '?'] || 0) + +k.revenue; } });
+  if(tay){ const k = tay.metrics || {}, t = k.currency || '?'; x.ngay = tay.snapshot_date;
+    ['views','impressions','likes','comments','shares','clicks'].forEach(f => { if(k[f] != null) x[f] = +k[f]; });
+    x.don += +k.orders || 0; if(k.revenue) x.tien[t] = (x.tien[t] || 0) + +k.revenue;
+    const cp = k.spend ?? k.cost; if(cp != null){ x.chi = +cp; x.chiTien = t; } }
+  if(x.views && (x.likes != null || x.comments != null || x.shares != null)) x.tuongTac = ((x.likes || 0) + (x.comments || 0) + (x.shares || 0)) / x.views * 100;
+  if(x.chi && x.tien[x.chiTien]) x.roas = x.tien[x.chiTien] / x.chi;      // chỉ chia khi chi phí và doanh thu cùng tiền tệ
+  return x;
+}
+const soLe = v => new Intl.NumberFormat('vi-VN', {maximumFractionDigits:2}).format(v);
+const tienChu = t => Object.entries(t).map(([k, v]) => `${soLe(v)}${k === '?' ? '' : ' ' + esc(k)}`).join(' + ');
 const nutNhanh = o => {
-  const b = o.status === 'draft' ? null : buocCuaToi(o).find(t => BUOC_NHANH.includes(t[0]));
+  const b = ['draft','internal_review'].includes(o.status) ? null : buocCuaToi(o).find(t => BUOC_NHANH.includes(t[0]));
   return b ? `<button class="nut nho" data-viec="nhanh" data-id="${o.id}" data-to="${b[0]}">${b[0] === 'in_progress' && o.status === 'approved' ? 'Nhận việc' : b[1]}</button>` : '';
 };
 
@@ -644,7 +678,7 @@ async function veTongQuan(luot){
     <div class="ba">
       <a class="oso chinh" href="#/viec"><div class="tr"><span class="bieu">${ic('check')}</span><div><b>Chờ tôi xử lý</b><small>Order đang đợi bạn bấm bước tiếp theo</small></div></div>
         <div class="lon">${can.length}</div><div class="chan">Mở việc của tôi${ic('arrow')}</div></a>
-      <a class="oso" href="#/order"><div class="tr"><span class="bieu">${ic('board')}</span><div><b>Order đang mở</b><small>${dem(['pending_approval'])} chờ duyệt · ${dem(['in_progress','revision'])} đang làm · ${dem(['in_review'])} chờ review</small></div></div>
+      <a class="oso" href="#/order"><div class="tr"><span class="bieu">${ic('board')}</span><div><b>Order đang mở</b><small>${dem(['pending_approval'])} chờ duyệt · ${dem(['in_progress','revision'])} đang làm · ${dem(['in_review','internal_review'])} chờ review</small></div></div>
         <div class="lon">${mo.length}</div><div class="chan">Mở bảng order${ic('arrow')}</div></a>
       <a class="oso" href="#/hieu-qua"><div class="tr"><span class="bieu">${ic('clock')}</span><div><b>Xong đúng hạn</b><small>${thang.length} order hoàn thành trong 30 ngày · ${tre.length} đang trễ</small></div></div>
         <div class="lon">${dh == null ? 'Chưa có' : dh + '%'}</div><div class="chan">Xem hiệu quả${ic('arrow')}</div></a>
@@ -677,10 +711,10 @@ const LOC = {nhanh:'het', q:'', tt:'', bp:'', nl:''};
 let XEM = 'bang'; try{ if(localStorage.getItem('nd_xem') === 'ds') XEM = 'ds'; }catch(e){}
 // [tên cột, các trạng thái, màu]. Trạng thái đầu là trạng thái chính; cái khác hiện nhãn trên thẻ.
 const COT = [['Chờ duyệt',['pending_approval','draft'],'var(--warn)'], ['Chờ nhận việc',['approved'],'var(--info)'], ['Đang làm',['in_progress','revision'],'var(--accent)'],
-  ['Chờ review',['in_review'],'var(--tim)'], ['Hoàn thành',['completed','published','measuring'],'var(--ok)']];
+  ['Chờ review',['in_review','internal_review'],'var(--tim)'], ['Hoàn thành',['completed','published','measuring'],'var(--ok)']];
 const XONG_TOI_DA = 10;
 // bước bấm được ngay trên thẻ; riêng "Chờ review" phải mở ra xem thành phẩm rồi mới duyệt
-const BUOC_NHANH = ['approved','in_progress','in_review'];
+const BUOC_NHANH = ['approved','in_progress','in_review','internal_review'];
 const NHANH = {
   het:['Tất cả', () => true],
   can:['Chờ tôi xử lý', canToi],
@@ -799,7 +833,7 @@ let HQ = 30;
 async function veHieuQua(luot){
   const [, , tp, snap] = await Promise.all([napDS(), napNK(),
     doc(sb.from('deliverables').select('id, order_id, title, version, discount_code, utm_campaign, external_url')),
-    doc(sb.from('performance_snapshots').select('deliverable_id, source, metrics'))]);
+    doc(sb.from('performance_snapshots').select('deliverable_id, source, snapshot_date, metrics'))]);
   if(luot !== LUOT) return;
   const tu = HQ ? cachNgay(-HQ) : '', sua = {};
   NK.forEach(a => { if(a.to_status === 'revision' && (!tu || ngayCua(a.created_at) >= tu)) sua[a.order_id] = (sua[a.order_id] || 0) + 1; });
@@ -808,14 +842,12 @@ async function veHieuQua(luot){
   DS.forEach(o => { if(o.assignee_id) ng[o.assignee_id] ??= o.assignee?.full_name || '?'; });
   const hang = Object.entries(ng).map(([id, ten]) => { const x = xong.filter(o => o.assignee_id === id), cua = DS.filter(o => o.assignee_id === id);
     return {ten, mo:cua.filter(trongTay).length, xong:x.length, dh:dungHan(x), sua:cua.reduce((s,o) => s + (sua[o.id] || 0), 0), tre:cua.filter(treHan).length}; }).sort((a,b) => b.xong - a.xong || b.mo - a.mo);
-  // số bán theo thành phẩm: cộng các lần chụp số, tách theo tiền tệ, không trộn USD với VND
-  const so_ = {};
-  snap.forEach(s => { const x = so_[s.deliverable_id] ||= {don:0, tien:{}, view:0}, k = s.metrics || {};
-    x.don += +k.orders || 0; x.view += +k.views || 0; if(k.revenue) x.tien[k.currency || '?'] = (x.tien[k.currency || '?'] || 0) + +k.revenue; });
-  const bai = tp.filter(d => so_[d.id]).map(d => ({...d, ...so_[d.id], o: DS.find(o => o.id === d.order_id)})).sort((a,b) => b.don - a.don);
-  const tong = {};
+  // hiệu suất theo thành phẩm: không trộn USD với VND
+  const theoBai = {};
+  snap.forEach(s => (theoBai[s.deliverable_id] ||= []).push(s));
+  const bai = tp.filter(d => theoBai[d.id]).map(d => ({...d, ...gopSo(theoBai[d.id]), o: DS.find(o => o.id === d.order_id)})).sort((a,b) => b.don - a.don || (b.views || 0) - (a.views || 0));
+  const tong = {}, tien = tienChu;
   bai.forEach(b => Object.entries(b.tien).forEach(([t, v]) => { tong[t] = (tong[t] || 0) + v; }));
-  const tien = t => Object.entries(t).map(([k, v]) => `${new Intl.NumberFormat('vi-VN', {maximumFractionDigits:2}).format(v)} ${esc(k)}`).join(' + ') || '';
   const dh = dungHan(xong), tongSua = Object.values(sua).reduce((s,n) => s + n, 0);
   app.innerHTML = dauTrang('Hiệu quả', 'Tốc độ, chất lượng của team và số bán theo từng bài',
     `<div class="doi" role="group" aria-label="Khoảng thời gian">${[[30,'30 ngày'],[90,'90 ngày'],[0,'Tất cả']].map(([n, c]) => `<button data-hq="${n}" aria-pressed="${HQ === n}">${c}</button>`).join('')}</div>`) + `
@@ -828,11 +860,12 @@ async function veHieuQua(luot){
       ${hang.length ? `<div class="cuon"><table><thead><tr><th>Người làm</th><th class="sp">Đang làm</th><th class="sp">Hoàn thành</th><th class="sp">Đúng hạn</th><th class="sp">Lượt sửa</th><th class="sp">Đang trễ</th></tr></thead>
         <tbody>${hang.map(h => `<tr><td><span class="ng">${avt(h.ten)}<span>${esc(h.ten)}</span></span></td><td class="sp">${h.mo}</td><td class="sp">${h.xong}</td><td class="sp">${h.dh == null ? '<span class="mo">Chưa có</span>' : h.dh + '%'}</td><td class="sp">${h.sua}</td><td class="sp ${h.tre ? 'tre' : ''}">${h.tre}</td></tr>`).join('')}</tbody></table></div>`
         : '<p class="mo">Chưa có order nào được giao.</p>'}</section>
-    <section class="the" style="margin-top:16px"><div class="dauthe"><div><h2>Số bán theo bài</h2><p>${bai.length ? `${bai.length} thành phẩm có số liệu · tổng ${tien(tong) || '0'} · xếp theo số đơn` : 'Khớp theo mã giảm giá và UTM của thành phẩm'}</p></div></div>
-      ${bai.length ? `<div class="cuon"><table><thead><tr><th>Thành phẩm</th><th>Mã / UTM</th><th>Người làm</th><th class="sp">Đơn</th><th class="sp">Doanh thu</th></tr></thead>
-        <tbody>${bai.map(b => `<tr><td class="td">${b.o ? `<a href="#/don/${b.o.id}">${esc(b.o.title)}</a>` : esc(b.title)}<div class="mo be">v${b.version}. ${esc(b.title)}${b.external_url ? ' · ' + lienKet(b.external_url, 'Link đã đăng') : ''}</div></td>
-          <td class="ma">${esc(b.discount_code || b.utm_campaign || '')}</td><td>${b.o ? nguoiLam(b.o) : ''}</td><td class="sp">${so(b.don)}</td><td class="sp">${tien(b.tien)}</td></tr>`).join('')}</tbody></table></div>`
-        : '<p class="mo">Chưa có số liệu. Số bán sẽ hiện ở đây khi thành phẩm đã đăng có mã giảm giá hoặc UTM campaign và có đơn khớp.</p>'}</section>`;
+    <section class="the" style="margin-top:16px"><div class="dauthe"><div><h2>Hiệu suất theo bài đã đăng</h2><p>${bai.length ? `${bai.length} thành phẩm có số liệu · ${so(bai.reduce((s,b) => s + (b.views || 0), 0))} lượt xem · ${so(bai.reduce((s,b) => s + b.don, 0))} đơn · ${tien(tong) || '0'} · xếp theo số đơn` : 'Số trên nền tảng nhập ở trang chi tiết order; đơn website tự khớp theo mã giảm giá và UTM'}</p></div></div>
+      ${bai.length ? `<div class="cuon"><table><thead><tr><th>Bài</th><th>Nền tảng</th><th class="sp">Lượt xem</th><th class="sp">Tương tác</th><th class="sp">Lượt bấm</th><th class="sp">Chi phí</th><th class="sp">Đơn</th><th class="sp">Doanh thu</th><th class="sp">ROAS</th></tr></thead>
+        <tbody>${bai.map(b => `<tr><td class="td">${b.o ? `<a href="#/don/${b.o.id}">${esc(b.o.title)}</a>` : esc(b.title)}<div class="mo be">${esc(b.title)}${b.discount_code || b.utm_campaign ? ' · ' + esc(b.discount_code || b.utm_campaign) : ''}${b.external_url ? ' · ' + lienKet(b.external_url, 'Link đã đăng') : ''}</div></td>
+          <td>${esc(b.o?.spec?.platform || (b.o ? BO_PHAN[b.o.department] : ''))}</td><td class="sp">${so(b.views)}</td><td class="sp">${b.tuongTac == null ? '' : soLe(b.tuongTac) + '%'}</td><td class="sp">${so(b.clicks)}</td>
+          <td class="sp">${b.chi == null ? '' : tien({[b.chiTien]: b.chi})}</td><td class="sp">${so(b.don)}</td><td class="sp">${tien(b.tien)}</td><td class="sp">${b.roas == null ? '' : soLe(b.roas)}</td></tr>`).join('')}</tbody></table></div>`
+        : '<p class="mo">Chưa có số liệu. Khi bài đã đăng, mở order và nhập số ở mục Đo lường; đơn từ website sẽ tự hiện khi thành phẩm có mã giảm giá hoặc UTM campaign.</p>'}</section>`;
 }
 
 /* ============================================================
@@ -943,7 +976,7 @@ async function veChiTiet(id, luot){
     const {data} = await sb.storage.from('attachments').createSignedUrls(fl.map(x => x.path), 3600);
     (data || []).forEach(x => { if(x.signedUrl) url[x.path] = x.signedUrl; });
   }
-  await Promise.all(tp.map(async d => { const s = await doc(sb.from('performance_snapshots').select('metrics').eq('deliverable_id', d.id)); if(s.length) soBai[d.id] = s; }));
+  await Promise.all(tp.map(async d => { const s = await doc(sb.from('performance_snapshots').select('source, snapshot_date, metrics').eq('deliverable_id', d.id)); if(s.length) soBai[d.id] = gopSo(s); }));
   if(luot !== LUOT) return;
   DON = o;
   const buoc = buocDuoc(o), dong = (a, b, c = '') => b ? `<div><dt>${a}</dt><dd class="${c}">${esc(b)}</dd></div>` : '';
@@ -952,9 +985,13 @@ async function veChiTiet(id, luot){
   ls.sort((a,b) => String(b.created_at).localeCompare(String(a.created_at)));
   const soSua = ls.filter(a => a.to_status === 'revision').length, doiCuoi = ls.find(a => a.action === 'status_changed') || ls[ls.length - 1];
   const oBuoc = doiCuoi ? -conNgay(ngayCua(doiCuoi.created_at)) : 0;
-  const soLieu = d => { const s = soBai[d.id]; if(!s) return ''; const don = s.reduce((t,x) => t + (+x.metrics?.orders || 0), 0), tien = {};
-    s.forEach(x => { if(x.metrics?.revenue) tien[x.metrics.currency || '?'] = (tien[x.metrics.currency || '?'] || 0) + +x.metrics.revenue; });
-    return `<span class="tt xong">${so(don)} đơn${Object.entries(tien).map(([k,v]) => ` · ${new Intl.NumberFormat('vi-VN', {maximumFractionDigits:2}).format(v)} ${esc(k)}`).join('')}</span>`; };
+  const soLieu = d => { const x = soBai[d.id]; return x && (x.don || x.views) ? `<span class="tt xong">${x.views ? so(x.views) + ' lượt xem' : ''}${x.views && x.don ? ' · ' : ''}${x.don ? so(x.don) + ' đơn' : ''}</span>` : ''; };
+  const daDang = ['completed','published','measuring','closed'].includes(o.status) || Object.keys(soBai).length > 0;
+  const kpi = (co, muc) => co && muc ? ` <span class="${co >= muc ? '' : 'mo'}" style="${co >= muc ? 'color:var(--ok)' : ''}">${Math.round(co / muc * 100)}% KPI</span>` : '';
+  const chiSo = x => [['Lượt xem', x.views, so, kpi(x.views, o.spec?.kpi_views)], ['Hiển thị', x.impressions, so], ['Tương tác', x.tuongTac, v => soLe(v) + '%'], ['Lượt bấm', x.clicks, so],
+    ['Chi phí', x.chi, v => tienChu({[x.chiTien]: v})], ['Đơn', x.don || null, so, kpi(x.don, o.spec?.kpi_orders)], ['Doanh thu', Object.keys(x.tien).length ? x.tien : null, tienChu], ['ROAS', x.roas, soLe]]
+    .filter(c => c[1] != null).map(c => `<div><small>${c[0]}</small><b>${c[2](c[1])}</b>${c[3] || ''}</div>`).join('');
+  const oDo = (k, ten) => `<div><label class="nhan" for="do_${k}">${ten}</label><input class="o" id="do_${k}" name="${k}" type="number" min="0" step="any"></div>`;
   app.innerHTML = `
     <div class="hang"><a class="nut nho" href="#/order">Bảng order</a><span class="ma">${esc(o.code)}</span><div class="gian"></div>
       ${duocTao() ? `<a class="nut nho" href="#/moi/${o.id}">Nhân bản</a>` : ''}${duocSua(o) ? `<a class="nut nho" href="#/sua/${o.id}">Sửa</a>` : ''}${duocXoa(o) ? '<button class="nut nho do" data-viec="xoaDon">Xóa</button>' : ''}</div>
@@ -965,8 +1002,8 @@ async function veChiTiet(id, luot){
     ${tienDo(o)}
     <div class="hai"><div class="cot">
       ${buoc.length ? `<section class="the"><h2 style="margin-bottom:10px">Bước tiếp theo</h2>
-        <textarea class="o" id="ghiChu" rows="2" aria-label="Ghi chú kèm theo" placeholder="${buoc.some(t => t[0] === 'revision') ? 'Yêu cầu sửa thì ghi rõ cần sửa gì, ở đâu (bắt buộc). Bước khác thì không bắt buộc.' : 'Ghi chú kèm theo (không bắt buộc)'}"></textarea>
-        <div class="hang" style="margin-top:10px">${buoc.map((t,i) => `<button class="nut ${['cancelled','revision'].includes(t[0]) ? 'do' : i ? '' : 'chinh'}" data-viec="chuyen" data-to="${t[0]}">${t[1]}</button>`).join('')}</div></section>` : ''}
+        <textarea class="o" id="ghiChu" rows="2" aria-label="Ghi chú kèm theo" placeholder="${buoc.some(t => t[0] === 'revision' || o.status === 'internal_review') ? 'Trả bài lại thì ghi rõ cần sửa gì, ở đâu (bắt buộc). Bước khác thì không bắt buộc.' : 'Ghi chú kèm theo (không bắt buộc)'}"></textarea>
+        <div class="hang" style="margin-top:10px">${buoc.map((t,i) => `<button class="nut ${['cancelled','revision'].includes(t[0]) || (o.status === 'internal_review' && t[0] === 'in_progress') ? 'do' : i ? '' : 'chinh'}" data-viec="chuyen" data-to="${t[0]}">${t[1]}</button>`).join('')}</div></section>` : ''}
       <section class="the"><h2>Yêu cầu</h2><dl>
         ${dong('Người đặt', o.requester?.full_name)}${dong('Người làm', o.assignee_id ? o.assignee?.full_name : 'Chưa giao')}
         ${dong('Deadline', o.deadline ? ngay(o.deadline) + (treHan(o) ? ' (trễ)' : '') : 'Chưa có', treHan(o) ? 'tre' : '')}${dong('Khối lượng', (KL[o.spec?.effort] || [])[0])}
@@ -980,6 +1017,16 @@ async function veChiTiet(id, luot){
           <div class="hang be">${lienKet(d.file_url,'Mở file')}${lienKet(d.external_url,'Link đã đăng')}${d.discount_code ? `<span>Mã: <b>${esc(d.discount_code)}</b></span>` : ''}${d.utm_campaign ? `<span>UTM: ${esc(d.utm_campaign)}</span>` : ''}${d.meta_ad_ids?.length ? `<span>Meta ad: ${esc(d.meta_ad_ids.join(', '))}</span>` : ''}</div>
           ${d.notes ? `<p class="be mo">${esc(d.notes)}</p>` : ''}</div>`).join('') || '<p class="mo" style="margin-top:8px">Chưa có thành phẩm.</p>'}
         ${duocGhi(o) && !['draft','pending_approval','cancelled','closed'].includes(o.status) ? formTp(o) : ''}</section>
+      ${daDang && tp.length ? `<section class="the"><div class="dauthe"><div><h2>Đo lường</h2><p>Số trên nền tảng là số cộng dồn tính đến ngày nhập. Đơn từ website tự khớp theo mã giảm giá và UTM.</p></div></div>
+        ${tp.map(d => { const x = soBai[d.id]; return `<div class="muc"><div class="hang"><b>v${d.version}. ${esc(d.title)}</b>${lienKet(d.external_url, 'Link đã đăng')}<div class="gian"></div>${x?.ngay ? `<span class="mo be">Nhập ngày ${ngay(x.ngay)}</span>` : ''}</div>
+          ${x && chiSo(x) ? `<div class="chiso">${chiSo(x)}</div>` : '<p class="mo be">Chưa có số liệu.</p>'}</div>`; }).join('')}
+        ${duocGhi(o) ? `<details><summary>Cập nhật số liệu</summary><form id="fDo"><div class="luoi ba3">
+          <div><label class="nhan" for="do_tp">Thành phẩm</label><select class="o" id="do_tp" name="tp">${tp.map(d => `<option value="${d.id}">v${d.version}. ${esc(d.title)}</option>`).join('')}</select></div>
+          <div><label class="nhan" for="do_ngay">Số tính đến ngày</label><input class="o" type="date" id="do_ngay" name="ngay" value="${homNay()}" max="${homNay()}"></div><div></div>
+          ${oDo('views','Lượt xem')}${oDo('impressions','Lượt hiển thị')}${oDo('clicks','Lượt bấm link')}${oDo('likes','Lượt thích')}${oDo('comments','Bình luận')}${oDo('shares','Chia sẻ')}
+          ${oDo('spend','Chi phí quảng cáo / booking')}${oDo('orders','Đơn ngoài website')}${oDo('revenue','Doanh thu ngoài website')}
+          <div><label class="nhan" for="do_currency">Tiền tệ của chi phí, doanh thu</label><select class="o" id="do_currency" name="currency"><option>USD</option><option>VND</option></select></div>
+          </div><p class="mo be" style="margin-top:8px">Ô nào chưa có số thì để trống. Nhập lại cùng ngày sẽ ghi đè lần trước.</p><button class="nut chinh" style="margin-top:10px">Lưu số liệu</button></form></details>` : ''}</section>` : ''}
       <section class="the"><h2>Trao đổi (${bl.length})</h2>
         ${bl.map(c => `<div class="muc"><div class="be mo"><b>${esc(c.author?.full_name)}</b>, ${gio(c.created_at)}</div><p>${esc(c.body)}</p></div>`).join('') || '<p class="mo" style="margin-top:8px">Chưa có trao đổi.</p>'}
         <form id="fBl" class="hang" style="margin-top:12px;flex-wrap:nowrap"><input class="o" name="body" required aria-label="Bình luận" placeholder="Viết bình luận"><button class="nut">Gửi</button></form></section>
@@ -993,7 +1040,7 @@ async function veChiTiet(id, luot){
         <div class="mo">${gio(a.created_at)}</div></div>`).join('')}</section>
     </div></div>`;
 }
-const BUOC = [['Chờ duyệt',['draft','pending_approval']],['Chờ nhận việc',['approved']],['Đang làm',['in_progress','revision']],['Chờ review',['in_review']],['Hoàn thành',['completed']],['Đã đăng',['published','measuring']],['Đã đóng',['closed']]];
+const BUOC = [['Chờ duyệt',['draft','pending_approval']],['Chờ nhận việc',['approved']],['Đang làm',['in_progress','revision']],...(DUYET_MEDIA ? [['Lead media duyệt',['internal_review']]] : []),['Chờ review',['in_review']],['Hoàn thành',['completed']],['Đã đăng',['published','measuring']],['Đã đóng',['closed']]];
 function tienDo(o){
   const i = BUOC.findIndex(b => b[1].includes(o.status));
   return i < 0 ? '' : `<ol class="td6" aria-label="Tiến độ">${BUOC.map((b,j) => `<li class="${j < i ? 'qua' : j === i ? 'nay' + (o.status === 'revision' ? ' sua' : '') : ''}"${j === i ? ' aria-current="step"' : ''}>${j === i ? TT[o.status][0] : b[0]}</li>`).join('')}</ol>`;
@@ -1015,7 +1062,7 @@ const VIEC = {
   async chuyen(b){
     const to = b.dataset.to, gc = $('#ghiChu').value.trim();
     // người làm phải biết sửa gì: yêu cầu sửa mà không ghi lý do là nguồn gốc của vòng sửa thứ hai
-    if(to === 'revision' && !gc){ $('#ghiChu').focus(); bao('Ghi rõ cần sửa gì trước khi yêu cầu sửa.'); return false; }
+    if((to === 'revision' || (to === 'in_progress' && DON.status === 'internal_review')) && !gc){ $('#ghiChu').focus(); bao('Ghi rõ cần sửa gì trước khi trả bài lại.'); return false; }
     if(to === 'cancelled' && !confirm('Hủy order này?')) return false;
     const patch = {status: to};
     if(to === 'in_progress' && !DON.assignee_id && ME.role === 'producer') patch.assignee_id = ME.id;   // tự nhận việc
@@ -1050,6 +1097,15 @@ async function themTp(form){
     external_url:v('external_url') || null, notes:v('notes') || null, discount_code:v('discount_code') || null, utm_campaign:v('utm_campaign') || null,
     meta_ad_ids:v('meta_ad_ids').split(/[,\s]+/).filter(Boolean), created_by:ME.id}).select('id'));
   bao('Đã thêm thành phẩm');
+}
+async function luuDo(form){
+  const m = {};
+  ['views','impressions','clicks','likes','comments','shares','spend','orders','revenue'].forEach(k => { const v = form.elements[k].value; if(v !== '') m[k] = Number(v); });
+  if(!Object.keys(m).length) throw new Error('Nhập ít nhất một con số.');
+  if(m.spend != null || m.revenue != null) m.currency = form.elements.currency.value;
+  await ghi(sb.from('performance_snapshots').upsert({deliverable_id:form.elements.tp.value, source:'manual', snapshot_date:form.elements.ngay.value || homNay(), metrics:m, created_by:ME.id},
+    {onConflict:'deliverable_id,source,snapshot_date'}).select('id'));
+  bao('Đã lưu số liệu');
 }
 async function taiFile(files){
   for(const t of files){
@@ -1148,6 +1204,7 @@ document.addEventListener('submit', e => {
   if(fm.id === 'fVao'){ dangNhap(fm, nut); return; }
   if(fm.id === 'fOrder') chay(() => luuOrder(fm, nut?.value), nut, false);
   if(fm.id === 'fTp') chay(() => themTp(fm), nut);
+  if(fm.id === 'fDo') chay(() => luuDo(fm), nut);
   if(fm.id === 'fGiao') chay(async () => { await ghi(sb.from('orders').update({assignee_id: fm.elements.nl.value || null}).eq('id', DON.id).select('id')); bao('Đã cập nhật người làm'); }, nut);
   if(fm.id === 'fBl') chay(async () => { await ghi(sb.from('comments').insert({order_id:DON.id, author_id:ME.id, body:fm.elements.body.value.trim()}).select('id')); }, nut);
 });
