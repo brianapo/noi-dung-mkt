@@ -1,41 +1,90 @@
 <script>
 const ng = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; }, hd = n => ng(n).toLocaleDateString('en-CA');
-const NGUOI = [['ad','Mạnh','admin','management'],['lan','Lan Phạm','member','ads'],['tu','Tú Trần','member','booking'],['huy','Huy Video','producer','production'],['mai','Mai Design','producer','production']]
+const NGUOI = [['ad','Mạnh','admin','management'],['ngoc','Ngọc Lê','lead','ads'],['lan','Lan Phạm','member','ads'],['tu','Tú Trần','member','booking'],['kha','Kha Nguyễn','member','amazon'],['huy','Huy Video','producer','production'],['mai','Mai Design','producer','production'],['an','An Dựng','producer','production']]
   .map(([id,full_name,role,department]) => ({id,full_name,role,department,is_active:true}));
 const DB = {profiles:NGUOI, products:[], orders:[], deliverables:[], comments:[], attachments:[], activity_log:[], performance_snapshots:[]};
-const AI = sessionStorage.getItem('demo_ai') || 'ad'; let n = 0; const khoa = p => p + (++n);
+let AI = sessionStorage.getItem('demo_ai') || 'ad'; let n = 0; const khoa = p => p + (++n);
 const ten = id => NGUOI.find(p => p.id === id) || null;
-[['Video UGC so sánh tape-in trước và sau khi gắn','ads','video','pending_approval','lan',null,4,'high',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:30,variants:3,hook:'Tóc mỏng vẫn dày lên trong 40 phút'}],
- ['Bộ ảnh quảng cáo Giáng sinh, 4 màu blonde','ads','image','pending_approval','lan',null,2,'urgent',{size:'1080x1350',variants:4}],
- ['Bài đăng Instagram cho màu balayage mới','booking','kol_post','draft','tu',null,9,'normal',{platform:'Instagram'}],
- ['Video hướng dẫn gắn bulk hair tại salon','ads','video','approved','lan',null,5,'normal',{platform:'YouTube',aspect_ratio:'16:9'}],
- ['Banner trang chủ Boxing Day','ads','design','approved','lan','mai',3,'high',{size:'1920x800',format:'JPG'}],
- ['KOL review genius weft 20 inch','booking','kol_video','in_progress','tu','huy',1,'high',{platform:'TikTok',kol_name:'Jess Carter',booking_price:12000000,kpi_views:80000,discount_code:'JESS10'}],
- ['Ảnh listing Amazon cho tape-in 50g','amazon','listing_image','revision','ad','mai',-2,'normal',{size:'2000x2000',count:7}],
- ['Video 3 hook cho K-tip, quay tại studio','ads','video','in_review','lan','huy',0,'normal',{platform:'Facebook',variants:3}],
- ['Nội dung email chăm sóc sau mua','ads','copy','completed','lan','mai',-1,'normal',{length:'200 từ'}],
- ['Unboxing hộp quà Black Friday','ads','video','published','lan','huy',-12,'normal',{platform:'TikTok'}],
- ['Livestream tư vấn chọn màu','booking','kol_livestream','closed','tu','huy',-30,'normal',{platform:'TikTok'}],
- ['Video so sánh 3 loại keo tape','ads','video','closed','lan','huy',-4,'normal',{platform:'TikTok'}],
- ['Bộ ảnh lifestyle salon mùa thu','ads','image','closed','lan','mai',-9,'normal',{}],
- ['Infographic bảng màu 2027','amazon','infographic','closed','ad','mai',-10,'normal',{}],
- ['Video hậu trường nhà máy','ads','video','measuring','lan','huy',-17,'normal',{platform:'YouTube'}],
- ['Email ra mắt màu ash brown','ads','copy','closed','lan','mai',-23,'normal',{}],
- ['KOL review weft 22 inch','booking','kol_video','closed','tu','huy',-24,'normal',{platform:'TikTok'}],
- ['A+ Content cho clip-in','amazon','a_plus','closed','ad','mai',-37,'normal',{}],
- ['Banner sale 11.11','ads','design','closed','lan','mai',-44,'normal',{}]]
-.forEach(([title,department,work_type,status,requester_id,assignee_id,han,priority,spec],i) => { const id = khoa('o'), xong = ['completed','published','measuring','closed'].includes(status);
-  if(xong || status === 'revision') DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:requester_id, action:'status_changed', to_status:xong ? 'completed' : 'revision', created_at:ng(xong ? han : -1).toISOString()});
-  if(xong && i % 3 === 0) DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:requester_id, action:'status_changed', to_status:'revision', created_at:ng(han - 2).toISOString()});
+const BRIEF = 'Khách chính là thợ tóc tại Mỹ, 25 đến 45 tuổi. Quay ánh sáng tự nhiên, thấy rõ chân tóc.\nTránh lọc màu quá tay vì khách so màu trước khi mua.';
+// [tiêu đề, bộ phận, loại, trạng thái, người đặt, người làm, hạn (số ngày so với hôm nay), ưu tiên, spec, thêm]
+// thêm: brief, tp (thành phẩm, mỗi cái có thể kèm so = [[đơn, doanh thu USD]]), bl (trao đổi: [ai, nội dung, cách đây mấy ngày]), sua (số lần bị yêu cầu sửa), tre (xong trễ)
+[
+ // ----- Ads: đang chạy -----
+ ['Video UGC so sánh tape-in trước và sau khi gắn','ads','video','pending_approval','lan',null,4,'high',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:30,variants:3,style:'UGC',hook:'Tóc mỏng vẫn dày lên trong 40 phút',cta:'Shop now',language:'English',effort:'L'},
+   {brief:'Mục tiêu: chạy prospecting TikTok tuần Giáng sinh, ngân sách test 300 USD/ngày.\nCần 3 hook khác nhau trên cùng một thân video để test hook rate.\nTham khảo: video top 1 tháng 11 (Unboxing hộp quà Black Friday).\nTránh: nhạc có bản quyền, chữ che mặt người mẫu.'}],
+ ['Bộ ảnh quảng cáo Giáng sinh, 4 màu blonde','ads','image','pending_approval','lan',null,2,'urgent',{platform:'Facebook',size:'1080x1350',variants:4,text_overlay:'Holiday Blonde Edit, up to 25% off',effort:'M'},
+   {brief:'Chạy từ 21/12, cần gấp vì đối thủ đã lên ads Giáng sinh.\n4 ảnh, mỗi ảnh một màu: 60, 613, 18/22, balayage 8/60.\nNền đỏ rượu hoặc xanh thông, giữ đúng màu tóc.'}],
+ ['Copy 5 tiêu đề quảng cáo cho genius weft','ads','copy','draft','lan',null,6,'normal',{platform:'Facebook',length:'Mỗi tiêu đề dưới 40 ký tự',tone:'Chuyên nghiệp',effort:'S'}, {brief:'Đang gom ý, chưa gửi.'}],
+ ['Video testimonial thợ tóc Texas, 3 hook','ads','video','approved','lan',null,5,'normal',{platform:'Facebook',aspect_ratio:'4:5',duration_sec:45,variants:3,style:'Talking head',language:'English',effort:'L'},
+   {brief:'Đã có footage thợ tóc gửi về (link Drive trong file đính kèm).\nDựng 1 thân 45 giây, 3 hook mở đầu khác nhau.\nPhụ đề tiếng Anh, chữ to, đọc được khi tắt tiếng.'}],
+ ['Banner trang chủ Boxing Day','ads','design','approved','lan','mai',3,'high',{size:'1920x800',format:'JPG',variants:2,effort:'M'}],
+ ['Video retargeting: 5 lý do thợ tóc chọn Macsara','ads','video','in_progress','lan','huy',1,'high',{platform:'Facebook',aspect_ratio:'1:1',duration_sec:30,style:'Motion graphic',effort:'L'},
+   {bl:[['lan','Nhắm tệp đã xem sản phẩm 14 ngày. Nhớ đưa số 2.000 salon đang dùng vào lý do số 1.',2],['huy','Ok chị, em xong storyboard rồi, mai có bản dựng đầu.',1]]}],
+ ['Video unboxing bộ mẫu màu 2027','ads','video','in_progress','lan','huy',3,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:25,style:'Unboxing',effort:'L'}],
+ ['Carousel 6 ảnh hướng dẫn chọn độ dài','ads','image','in_progress','ngoc','mai',4,'normal',{platform:'Instagram',size:'1080x1350',variants:6,effort:'M'}],
+ ['Video 3 hook cho K-tip, quay tại studio','ads','video','in_review','lan','huy',0,'normal',{platform:'Facebook',aspect_ratio:'9:16',duration_sec:30,variants:3,effort:'L'},
+   {tp:[{title:'Bản dựng đầu, đủ 3 hook', file_url:'https://example.com/ktip-v1', notes:'Hook A: cận chân tóc. Hook B: trước/sau. Hook C: thợ tóc nói. Có phụ đề tiếng Anh.'}],
+    bl:[['huy','Em nộp bản 1 rồi chị xem giúp. Hook C em chưa chắc về nhạc nền.',0]]}],
+ ['Video quảng cáo sale cuối năm 15s','ads','video','revision','lan','huy',-1,'high',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:15,effort:'M'},
+   {sua:1, tp:[{title:'Bản 1', file_url:'https://example.com/sale-v1', notes:'15 giây, 1 hook'}],
+    bl:[['lan','Giây 4 đến giây 6 chữ "25% OFF" bị che bởi nút TikTok bên phải, dời vào giữa. Đổi nhạc nền vì bản này bị tắt tiếng khi chạy ads. Màu tóc ở cảnh cuối bị ám vàng.',1]]}],
+ ['Bộ ảnh tĩnh so sánh màu 60 và 613','ads','image','completed','lan','mai',-1,'normal',{platform:'Facebook',size:'1080x1080',variants:2,effort:'S'},
+   {tp:[{title:'2 ảnh final', file_url:'https://example.com/60-613-final', notes:'Đã chỉnh màu theo mẫu thật'}], bl:[['lan','Đẹp, đúng màu. Chị nhận, tuần sau lên camp.',1]]}],
+ // ----- Ads: đã đăng, đang đo -----
+ ['Unboxing hộp quà Black Friday','ads','video','measuring','lan','huy',-22,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:28,variants:2,effort:'L'},
+   {tp:[{title:'Hook A: mở hộp cận tay', file_url:'https://example.com/bf-a', external_url:'https://example.com/ad-bf-a', utm_campaign:'bf26_unbox_a', meta_ad_ids:['120210884451230'], so:[[14,2180.5],[22,3412],[17,2590.4]]},
+        {title:'Hook B: "What $300 of hair looks like"', file_url:'https://example.com/bf-b', external_url:'https://example.com/ad-bf-b', utm_campaign:'bf26_unbox_b', meta_ad_ids:['120210884451231'], so:[[6,840],[5,712.3]]}]}],
+ ['Video hậu trường nhà máy','ads','video','measuring','lan','huy',-17,'normal',{platform:'YouTube',aspect_ratio:'16:9',duration_sec:60,effort:'L'},
+   {sua:1, tp:[{title:'Bản final 60s', file_url:'https://example.com/bts', external_url:'https://example.com/ad-bts', utm_campaign:'factory_bts', meta_ad_ids:['120210990013377'], so:[[4,612.5],[7,1034],[2,248]]}]}],
+ ['Ảnh quảng cáo flash sale 11.11','ads','image','measuring','ngoc','mai',-40,'normal',{platform:'Facebook',size:'1080x1350',variants:3,effort:'M'},
+   {tp:[{title:'3 ảnh final', file_url:'https://example.com/1111', external_url:'https://example.com/ad-1111', utm_campaign:'sale1111', meta_ad_ids:['120210771200418','120210771200419'], so:[[11,1490],[9,1203.7]]}]}],
+ ['Video so sánh 3 loại keo tape','ads','video','published','lan','huy',-4,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:35,effort:'L'},
+   {tre:true, tp:[{title:'Bản final', file_url:'https://example.com/keo', external_url:'https://example.com/ad-keo', utm_campaign:'tape_glue_test', meta_ad_ids:['120211003345001']}]}],
+ // ----- Ads: đã đóng (lịch sử) -----
+ ['Bộ ảnh lifestyle salon mùa thu','ads','image','closed','lan','mai',-9,'normal',{effort:'M'}],
+ ['Email ra mắt màu ash brown','ads','copy','closed','lan','mai',-23,'normal',{effort:'S'}, {sua:1}],
+ ['Video hướng dẫn gắn bulk hair tại salon','ads','video','closed','ngoc','huy',-30,'normal',{platform:'YouTube',effort:'L'}, {tre:true, sua:2}],
+ ['Banner sale 11.11','ads','design','closed','lan','mai',-44,'normal',{effort:'M'}],
+ ['Video hook "Stop buying cheap tape-ins"','ads','video','closed','lan','huy',-36,'normal',{platform:'TikTok',effort:'L'}],
+ // ----- Booking KOL/KOC -----
+ ['KOC unboxing tape-in, 5 bạn micro','booking','kol_video','pending_approval','tu',null,7,'normal',{platform:'TikTok',kol_name:'5 KOC 10k-50k follower',booking_price:15000000,scheduled_date:hd(12),kpi_views:120000,kpi_orders:30,effort:'L'},
+   {brief:'Đợt seeding cho tape-in 50g. 5 KOC mỗi bạn quay 1 clip unboxing 30 đến 45 giây.\nTeam sản xuất cắt lại thành 1 video tổng hợp 30 giây để Ads chạy lại.\nMỗi bạn một mã giảm giá riêng để đếm đơn.'}],
+ ['KOL review genius weft 20 inch','booking','kol_video','approved','tu',null,6,'high',{platform:'TikTok',kol_name:'Jess Carter',booking_price:12000000,scheduled_date:hd(9),kpi_views:80000,discount_code:'JESS10',effort:'L'}],
+ ['Livestream sale cuối năm cùng Mia Tran','booking','kol_livestream','in_progress','tu','an',5,'high',{platform:'TikTok',kol_name:'Mia Tran',booking_price:25000000,scheduled_date:hd(8),duration_min:90,kpi_orders:60,discount_code:'MIA20',effort:'L'},
+   {bl:[['tu','Cần 1 banner chờ live, 1 video teaser 15 giây và bảng giá hiện trên màn hình. Mia chốt live 20h.',2],['an','Banner xong rồi, teaser mai em gửi.',1]]}],
+ ['KOL video review weft, cắt lại cho Ads','booking','kol_video','in_review','tu','an',1,'normal',{platform:'Instagram',kol_name:'Jess Carter',booking_price:9000000,scheduled_date:hd(3),kpi_views:50000,discount_code:'JESS10',effort:'M'},
+   {tp:[{title:'Bản cắt 30s từ video gốc của Jess', file_url:'https://example.com/jess-cut', notes:'Giữ nguyên giọng Jess, thêm phụ đề và logo cuối video.'}], bl:[['an','Em cắt xong bản 30 giây, chị Tú xem giúp trước khi gửi Jess đăng.',0]]}],
+ ['Bài đăng Instagram cho màu balayage mới','booking','kol_post','draft','tu',null,9,'normal',{platform:'Instagram',scheduled_date:hd(12)}],
+ ['KOL Hannah Lee: video before/after','booking','kol_video','measuring','tu','huy',-15,'normal',{platform:'TikTok',kol_name:'Hannah Lee',booking_price:18000000,kpi_views:100000,kpi_orders:25,discount_code:'HANNAH15',effort:'L'},
+   {tp:[{title:'Video đã đăng trên kênh Hannah', file_url:'https://example.com/hannah', external_url:'https://example.com/tiktok-hannah', discount_code:'HANNAH15', so:[[12,1764],[15,2231.5],[8,1190]]}]}],
+ ['Livestream tư vấn chọn màu','booking','kol_livestream','closed','tu','huy',-30,'normal',{platform:'TikTok',effort:'L'}],
+ // ----- Amazon -----
+ ['A+ Content cho genius weft','amazon','a_plus','pending_approval','kha',null,8,'normal',{asin:'B0CX1WEFT20',modules:5,keywords:'genius weft hair extensions',effort:'L'},
+   {brief:'Listing genius weft đang có tỉ lệ chuyển đổi thấp hơn tape-in.\n5 module: ảnh hero, so sánh với weft thường, cách gắn, bảng màu, cam kết đổi trả.\nChữ tiếng Anh, không dùng từ "best", "No.1" vì Amazon chặn.'}],
+ ['Video listing clip-in 45s','amazon','listing_video','approved','kha',null,10,'normal',{asin:'B0CLIPIN18',duration_sec:45,aspect_ratio:'16:9',effort:'L'}],
+ ['Infographic so sánh độ dài 16 đến 24 inch','amazon','infographic','in_progress','kha','an',5,'normal',{asin:'B0CTAPE50G',size:'2000x2000',count:3,effort:'S'}],
+ ['Ảnh listing Amazon cho tape-in 50g','amazon','listing_image','revision','kha','mai',-2,'normal',{asin:'B0CTAPE50G',size:'2000x2000',count:7,background:'Trắng (ảnh chính)',keywords:'tape in hair extensions human hair',effort:'M'},
+   {sua:1, tp:[{title:'7 ảnh bản 1', file_url:'https://example.com/listing-v1'}], bl:[['kha','Ảnh số 3 bị ám vàng, chỉnh lại cho đúng màu 60. Ảnh chính phải nền trắng tuyệt đối (RGB 255), bản này còn bóng xám dưới sản phẩm nên Amazon sẽ từ chối.',1]]}],
+ ['Bộ 7 ảnh listing K-tip','amazon','listing_image','completed','kha','mai',-3,'normal',{asin:'B0CKTIP100',size:'2000x2000',count:7,effort:'M'},
+   {tp:[{title:'7 ảnh final', file_url:'https://example.com/ktip-listing', notes:'Ảnh 1 nền trắng, ảnh 2 đến 7 lifestyle và infographic'}]}],
+ ['Infographic bảng màu 2027','amazon','infographic','closed','kha','mai',-10,'normal',{effort:'M'}]
+].forEach(([title,department,work_type,status,requester_id,assignee_id,han,priority,spec,them = {}],i) => {
+  const id = khoa('o'), xong = ['completed','published','measuring','closed'].includes(status), tao = Math.min(-1, han - 7);
+  const nk = (ai, to_status, luc) => DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:ai, action:to_status ? 'status_changed' : 'created', to_status, created_at:ng(luc).toISOString()});
+  const duyet = department === 'ads' && requester_id === 'lan' ? 'ngoc' : 'ad';
+  nk(requester_id, null, tao);
+  if(!['draft','pending_approval'].includes(status)) nk(duyet, 'approved', tao + 1);
+  for(let k = 0; k < (them.sua || 0); k++) nk(requester_id, 'revision', xong ? han - 2 - k : -1);
+  if(status === 'in_review') nk(assignee_id, 'in_review', 0);
+  if(xong) nk(requester_id, 'completed', han + (them.tre ? 1 : -1));
   DB.orders.push({id, code:'ORD-26-'+String(i+11).padStart(4,'0'), title, department, work_type, status, requester_id, assignee_id, deadline:hd(han), priority, spec, budget:null,
-    updated_at:ng(-2).toISOString(), completed_at:xong ? ng(han + (i % 3 === 0 ? 1 : -1)).toISOString() : null,
-    brief:'Khách chính là thợ tóc tại Mỹ, 25 đến 45 tuổi. Quay ánh sáng tự nhiên, thấy rõ chân tóc.\nTránh lọc màu quá tay vì khách so màu trước khi mua.', created_at:ng(-6).toISOString(), approved_by:['draft','pending_approval'].includes(status)?null:'ad', approved_at:ng(-5).toISOString()});
-  DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:requester_id, action:'created', created_at:ng(-6).toISOString()});
-  if(['in_review','completed','published','closed','revision'].includes(status)) DB.deliverables.push({id:khoa('d'), order_id:id, version:1, title:'Bản dựng đầu tiên', file_url:'https://example.com/ban-1', external_url:null, notes:'Có phụ đề tiếng Anh', discount_code:null, utm_campaign:null, meta_ad_ids:[]});
-  if(['published','measuring'].includes(status)){ const d = DB.deliverables[DB.deliverables.length - 1] || DB.deliverables[DB.deliverables.push({id:khoa('d'), order_id:id, version:1, title:'Bản final', file_url:'https://example.com/final', external_url:'https://example.com/bai-dang', notes:null, discount_code:null, utm_campaign:null, meta_ad_ids:[]}) - 1];
-    d.discount_code = status === 'published' ? 'BF26' : null; d.utm_campaign = status === 'measuring' ? 'factory_bts' : null;
-    [[4,612.5],[7,1034],[status === 'published' ? 9 : 2, status === 'published' ? 1290.4 : 248]].forEach(([orders,revenue],j) => DB.performance_snapshots.push({id:khoa('s'), deliverable_id:d.id, source:'shopify', snapshot_date:hd(-3 + j), metrics:{orders, revenue, currency:'USD'}})); }
-  if(status === 'revision') DB.comments.push({id:khoa('c'), order_id:id, author_id:'ad', body:'Ảnh số 3 bị ám vàng, chỉnh lại cho đúng màu 60 nhé.', created_at:ng(-1).toISOString()}); });
+    brief:them.brief || BRIEF, created_at:ng(tao).toISOString(), updated_at:ng(Math.min(0, han)).toISOString(), completed_at:xong ? ng(han + (them.tre ? 1 : -1)).toISOString() : null,
+    approved_by:['draft','pending_approval'].includes(status) ? null : duyet, approved_at:ng(tao + 1).toISOString(), published_at:['published','measuring','closed'].includes(status) ? ng(han + 2).toISOString() : null});
+  (them.tp || []).forEach((t, j) => { const did = khoa('d');
+    DB.deliverables.push({id:did, order_id:id, version:j + 1, title:t.title, file_url:t.file_url || null, external_url:t.external_url || null, notes:t.notes || null, discount_code:t.discount_code || null, utm_campaign:t.utm_campaign || null, meta_ad_ids:t.meta_ad_ids || []});
+    (t.so || []).forEach(([orders, revenue], k) => DB.performance_snapshots.push({id:khoa('s'), deliverable_id:did, source:'shopify', snapshot_date:hd(-3 + k), metrics:{orders, revenue, currency:'USD'}})); });
+  (them.bl || []).forEach(([ai, body, luc]) => DB.comments.push({id:khoa('c'), order_id:id, author_id:ai, body, created_at:ng(-luc).toISOString()}));
+});
 const nhung = (b, r) => b === 'orders' ? {...r, requester:ten(r.requester_id), assignee:ten(r.assignee_id), approver:ten(r.approved_by), product:null} : b === 'comments' ? {...r, author:ten(r.author_id)} : b === 'activity_log' ? {...r, actor:ten(r.actor_id)} : {...r};
 const nk = (id, o) => DB.activity_log.unshift({id:khoa('l'), order_id:id, actor_id:AI, created_at:new Date().toISOString(), ...o});
 class Q { constructor(b){ this.b=b; this.w=[]; this.op='select'; }
@@ -43,9 +92,9 @@ class Q { constructor(b){ this.b=b; this.w=[]; this.op='select'; }
   insert(r){ this.op='insert'; this.r=r; return this; } update(r){ this.op='update'; this.r=r; return this; } delete(){ this.op='delete'; return this; }
   then(ok, ko){ return Promise.resolve(this.chay()).then(ok, ko); }
   chay(){ const t = DB[this.b], khop = r => this.w.every(([k,v]) => r[k] === v);
-    if(this.op === 'insert'){ const r = {id:khoa('m'), created_at:new Date().toISOString(), ...this.r}; if(this.b === 'orders'){ r.code = 'ORD-26-'+String(t.length+11).padStart(4,'0'); nk(r.id, {action:'created'}); t.unshift(r); } else t.push(r); return {data:[r], error:null}; }
+    if(this.op === 'insert'){ const r = {id:khoa('m'), created_at:new Date().toISOString(), ...this.r}; if(this.b === 'orders'){ Object.assign(r, {code:'ORD-26-'+String(t.length+11).padStart(4,'0'), assignee_id:null, approved_by:null, completed_at:null, updated_at:r.created_at}); nk(r.id, {action:'created'}); t.unshift(r); } else t.push(r); return {data:[r], error:null}; }
     const toi = ten(AI), d = t.filter(r => khop(r) && (this.b !== 'orders' || ['admin','manager'].includes(toi.role) || r.requester_id === AI || r.assignee_id === AI || (toi.role === 'producer' ? r.status !== 'draft' : r.department === toi.department)));
-    if(this.op === 'update') d.forEach(r => { if(this.b === 'orders'){ if(this.r.status && this.r.status !== r.status){ nk(r.id, {action:'status_changed', to_status:this.r.status}); if(this.r.status === 'approved') Object.assign(r, {approved_by:AI, approved_at:new Date().toISOString()}); } if('assignee_id' in this.r && this.r.assignee_id !== r.assignee_id) nk(r.id, {action:'assigned', details:{assignee_id:this.r.assignee_id}}); } Object.assign(r, this.r); });
+    if(this.op === 'update') d.forEach(r => { if(this.b === 'orders'){ const luc = new Date().toISOString(); if(this.r.status && this.r.status !== r.status){ nk(r.id, {action:'status_changed', to_status:this.r.status}); if(this.r.status === 'approved') Object.assign(r, {approved_by:AI, approved_at:luc}); if(this.r.status === 'completed') r.completed_at = luc; if(this.r.status === 'published') r.published_at = luc; } if('assignee_id' in this.r && (this.r.assignee_id || null) !== (r.assignee_id || null)) nk(r.id, {action:'assigned', details:{assignee_id:this.r.assignee_id}}); r.updated_at = luc; } Object.assign(r, this.r); });
     if(this.op === 'delete') DB[this.b] = t.filter(r => !d.includes(r));
     let kq = d.map(r => nhung(this.b, r)); if(this.b === 'deliverables' && this.op === 'select') kq.sort((a,b) => b.version - a.version);
     return {data:this.mot ? (kq[0] || null) : kq, error:null}; } }

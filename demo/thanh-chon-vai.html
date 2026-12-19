@@ -1,5 +1,52 @@
 <div style="background:var(--ink);color:var(--ground);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;font-weight:600">
-<label for="demoAi">Bản demo, dữ liệu giả. Đang xem với vai</label>
-<select id="demoAi" style="background:var(--ground);color:var(--ink);border:0;border-radius:8px;padding:5px 8px" onchange="sessionStorage.setItem('demo_ai',this.value);location.hash='';location.reload()">
-<option value="ad">Mạnh (quản lý)</option><option value="lan">Lan (bộ phận Ads, đặt order)</option><option value="huy">Huy (team sản xuất, làm video)</option></select></div>
-<script>document.getElementById('demoAi').value=sessionStorage.getItem('demo_ai')||'ad'</script>
+<label for="demoTh">Bản demo, dữ liệu giả. Tình huống</label>
+<select id="demoTh" style="background:var(--ground);color:var(--ink);border:0;border-radius:8px;padding:5px 8px;max-width:100%" onchange="demoChon(this.value)"></select>
+<label for="demoAi">Vai</label>
+<select id="demoAi" style="background:var(--ground);color:var(--ink);border:0;border-radius:8px;padding:5px 8px" onchange="demoVai(this.value)">
+<option value="ad">Mạnh (quản lý)</option><option value="ngoc">Ngọc (lead Ads)</option><option value="lan">Lan (nhân viên Ads)</option><option value="huy">Huy (sản xuất, video)</option><option value="mai">Mai (sản xuất, thiết kế)</option><option value="an">An (sản xuất, dựng)</option><option value="tu">Tú (nhân viên Booking)</option><option value="kha">Kha (nhân viên Amazon)</option></select>
+<button type="button" onclick="sessionStorage.removeItem('demo_th');location.hash='';location.reload()" style="background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer">Đặt lại dữ liệu</button>
+</div>
+<div id="demoGoi" hidden style="background:var(--accent-soft);color:var(--ink);padding:10px 16px;font-weight:500;line-height:1.5"></div>
+<script>
+// [tên, vai, nơi đến: trang hoặc tiêu đề order cần mở, các bước gợi ý]
+const TINH_HUONG = [
+  ['Tự xem, không theo tình huống', '', '', ''],
+  ['1. Ads: Lan đặt một order video mới', 'lan', 'moi', 'Lan cần video cho camp Giáng sinh. Điền tiêu đề, chọn loại Video, khối lượng, bấm "3 ngày" để đặt deadline, viết brief, rồi bấm "Tạo và gửi duyệt". Thử bấm gửi khi chưa có deadline để thấy bị chặn.'],
+  ['2. Ads: Ngọc (lead Ads) duyệt order của nhân viên', 'ngoc', 'viec', 'Ngọc thấy 2 order của Lan đang chờ duyệt, cái gấp nằm trên. Bấm "Duyệt" ngay trên dòng, hoặc mở order đọc brief rồi "Trả lại nháp" nếu brief thiếu.'],
+  ['3. Ads: Mạnh (quản lý) giao việc theo tải của từng người', 'ad', '', 'Ở Tổng quan, Huy đang quá tải (11/8 điểm), Mai còn sức. Mở order "Video unboxing bộ mẫu màu 2027" từ bảng Order, đổi Người làm sang Mai, bấm "Cập nhật người làm", rồi quay lại Tổng quan xem tải thay đổi.'],
+  ['4. Ads: Huy (sản xuất) tự nhận việc đã duyệt', 'huy', 'viec', 'Huy thấy order đã duyệt mà chưa ai nhận. Bấm "Nhận việc" trên dòng "Video testimonial thợ tóc Texas": order chuyển sang Đang làm và gắn tên Huy.'],
+  ['5. Ads: Huy nộp thành phẩm và gửi review', 'huy', 'Video retargeting', 'Huy làm xong bản dựng. Mở "Thêm thành phẩm", điền tên và link file, bấm thêm. Sau đó bấm "Gửi review" ở ô Bước tiếp theo.'],
+  ['6. Ads: Lan review, yêu cầu sửa có lý do', 'lan', 'Video 3 hook cho K-tip', 'Lan xem bản 1 của Huy. Thử bấm "Yêu cầu sửa" khi chưa ghi gì: bị chặn. Ghi rõ cần sửa gì (ví dụ: hook C đổi nhạc, giây 12 chữ bị che) rồi bấm lại. Lý do được lưu vào Trao đổi.'],
+  ['7. Ads: Huy sửa theo góp ý, nộp bản 2', 'huy', 'Video quảng cáo sale cuối năm', 'Order đang Cần sửa và đã trễ 1 ngày. Đọc góp ý của Lan ở Trao đổi, bấm "Sửa lại", thêm thành phẩm bản 2, rồi "Gửi review".'],
+  ['8. Ads: Lan nhận bài, gắn Meta ad ID và báo đã đăng', 'lan', 'Bộ ảnh tĩnh so sánh màu 60', 'Bài đã Hoàn thành. Thêm thành phẩm có "Link đã đăng", "UTM campaign" và "Meta ad ID" của quảng cáo vừa lên, rồi bấm "Đã đăng / đã chạy", sau đó "Bắt đầu đo lường".'],
+  ['9. Ads: Việc gấp chen ngang: tạo và giao thẳng', 'ad', 'moi', 'Sếp cần gấp 1 banner. Mạnh điền order, đặt Độ ưu tiên "Khẩn", deadline "Ngày mai", chọn Người làm là Mai, bấm "Tạo và giao việc": order bỏ qua bước chờ duyệt.'],
+  ['10. Ads: Rà order trễ hạn đầu ngày', 'ad', 'order', 'Bấm bộ lọc "Trễ hạn" phía trên bảng. Mở từng order để xem đang kẹt ở bước nào, đã bị yêu cầu sửa mấy lần và ở bước đó bao nhiêu ngày.'],
+  ['11. Ads: Nhân bản order cũ cho đợt chạy mới', 'lan', 'Unboxing hộp quà Black Friday', 'Video này bán tốt nhất tháng trước. Bấm "Nhân bản" ở góc trên: brief và thông số được chép sẵn, Lan chỉ đổi tiêu đề, deadline rồi gửi duyệt.'],
+  ['12. Ads: Xem bài nào ra đơn, ai làm đúng hạn', 'ad', 'hieu-qua', 'Bảng "Theo người làm" cho thấy số order xong, tỉ lệ đúng hạn, lượt bị yêu cầu sửa. Bảng "Số bán theo bài" xếp thành phẩm theo số đơn, khớp qua UTM. Đổi 30 ngày / 90 ngày / Tất cả để so.'],
+  ['13. Ads: xem lịch deadline cả tháng', 'ngoc', 'lich', 'Mỗi ô là một ngày, màu vạch theo bước của order, đỏ là đang trễ. Bấm "Của tôi" để chỉ xem order mình đặt.'],
+  ['14. Booking: Tú đặt video KOL', 'tu', 'moi', 'Tú vừa chốt được một KOL. Chọn loại "KOL: Video review": form hiện các ô riêng của booking gồm KOL dự kiến, giá booking, ngày đăng dự kiến, KPI view, KPI đơn và mã giảm giá riêng. Điền xong bấm "Tạo và gửi duyệt".'],
+  ['15. Booking: Mạnh duyệt và giao người cắt dựng', 'ad', 'KOC unboxing tape-in', 'Booking chưa có lead nên quản lý duyệt. Đọc brief, bấm "Duyệt", rồi chọn Người làm ở cột phải. Giá booking và KPI nằm ngay trong mục Yêu cầu để cân nhắc.'],
+  ['16. Booking: Tú duyệt bản cắt, gắn mã KOL và báo đã đăng', 'tu', 'KOL video review weft', 'An đã nộp bản cắt 30 giây. Bấm "Chấp nhận, hoàn thành". Khi KOL đăng xong, thêm thành phẩm có "Link đã đăng" và "Mã giảm giá riêng" (JESS10), rồi bấm "Đã đăng / đã chạy".'],
+  ['17. Booking: mã của KOL ra bao nhiêu đơn', 'tu', 'KOL Hannah Lee', 'Order đang đo lường. Cạnh tên thành phẩm có nhãn xanh ghi số đơn và doanh thu khớp theo mã HANNAH15. So với KPI đơn và giá booking ở mục Yêu cầu để biết KOL này có đáng book lại không.'],
+  ['18. Booking: lịch ngày đăng của KOL', 'tu', 'lich', 'Ngoài deadline, lịch còn hiện ngày đăng dự kiến của KOL (dòng bắt đầu bằng "Đăng:"). Tú nhìn một chỗ là biết bài nào phải xong trước ngày KOL lên sóng.'],
+  ['19. Amazon: Kha đặt bộ ảnh listing', 'kha', 'moi', 'Chọn loại "Amazon: Ảnh listing": form hỏi ASIN, kích thước, số ảnh, kiểu nền và từ khóa chính. Ghi yêu cầu riêng của Amazon vào brief (ảnh chính nền trắng, không chữ quảng cáo).'],
+  ['20. Amazon: Mai sửa ảnh listing theo góp ý', 'mai', 'Ảnh listing Amazon cho tape-in 50g', 'Order đang Cần sửa, trễ 2 ngày. Đọc góp ý của Kha ở Trao đổi (ám vàng, nền chưa trắng tuyệt đối), bấm "Sửa lại", thêm thành phẩm bản 2 rồi "Gửi review".'],
+  ['21. Amazon: Kha nhận ảnh, báo đã lên listing rồi đóng', 'kha', 'Bộ 7 ảnh listing K-tip', 'Bộ ảnh đã Hoàn thành. Sau khi tải lên Seller Central, bấm "Đã đăng / đã chạy", rồi "Đóng" để order rời khỏi bảng.'],
+  ['22. Sản xuất: An xem việc của mình từ cả ba bộ phận', 'an', 'viec', 'An đang làm việc cho Booking và Amazon cùng lúc. Bấm "Tôi đang làm" để thấy tất cả xếp theo hạn, bất kể bộ phận nào đặt.']
+];
+const TRANG_DEMO = ['moi','viec','order','lich','hieu-qua','hoat-dong'];
+document.getElementById('demoTh').innerHTML = TINH_HUONG.map((t, i) => '<option value="' + i + '">' + t[0] + '</option>').join('');
+function demoGoi(i){ const g = document.getElementById('demoGoi'), t = TINH_HUONG[i]; g.hidden = !t[3]; g.textContent = t[3] ? 'Tình huống ' + t[0] + '. ' + t[3] : ''; }
+function demoVai(ai){ AI = ai; sessionStorage.setItem('demo_ai', ai); document.getElementById('demoAi').value = ai; vao(); }
+// đổi vai không tải lại trang, nên thay đổi của tình huống trước vẫn còn cho tình huống sau
+function demoChon(i){
+  const t = TINH_HUONG[i]; sessionStorage.setItem('demo_th', i); document.getElementById('demoTh').value = i; demoGoi(i);
+  if(!t[1]) return;
+  const o = TRANG_DEMO.includes(t[2]) || !t[2] ? null : DB.orders.find(x => x.title.includes(t[2]));
+  location.hash = o ? '#/don/' + o.id : '#/' + t[2];
+  demoVai(t[1]); scrollTo(0, 0);
+}
+document.getElementById('demoAi').value = sessionStorage.getItem('demo_ai') || 'ad';
+document.getElementById('demoTh').value = sessionStorage.getItem('demo_th') || 0;
+demoGoi(+document.getElementById('demoTh').value);
+</script>
