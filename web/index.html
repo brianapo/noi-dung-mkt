@@ -1335,7 +1335,7 @@ document.addEventListener('click', e => {
   if(t('#nutMenu')){ $('#ben').classList.add('mo'); return; }
   if(t('#nutTb')){ const mo = $('#tb').hidden; $('#tb').hidden = !mo; $('#nutTb').setAttribute('aria-expanded', mo); if(mo){ veTb(); capNhatTb(); } return; }
   if(t('[data-dochet]')){ luuTb({...docTb(), tu: Date.now(), ids: []}); veTb(); return; }
-  if(t('[data-battb]')){ Notification.requestPermission().then(async k => { veTb(); if(k !== 'granted') return bao('Chưa bật được thông báo'); await noiMay(); bao('Đã bật thông báo trên máy này'); }).catch(e => bao('Chưa bật được thông báo: ' + e.message)); return; }
+  if(t('[data-battb]')){ Notification.requestPermission().then(async k => { veTb(); if(k !== 'granted') return bao('Chưa bật được thông báo'); await noiMay(); bao(VAPID_CONG_KHAI ? 'Đã bật thông báo trên máy này' : 'Đã bật cho bản demo: chỉ báo khi trang đang mở. Muốn nhận cả khi tắt, bật ở trang thật.'); }).catch(e => bao('Chưa bật được thông báo: ' + e.message)); return; }
   if(x = t('[data-tb]')){ const d = docTb(); luuTb({...d, ids: [...d.ids.slice(-200), x.dataset.tb]}); dongTb(); veTb(); return; }
   if(!$('#tb').hidden && !t('#tb')) dongTb();
   if(t('[data-them]')){ $('#ben').classList.add('mo'); return; }
