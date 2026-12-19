@@ -43,7 +43,8 @@ const TINH_HUONG = [
   ['Phân quyền: nhân viên Sale thấy gì', 'dat', 'order', 'Đạt chỉ thấy order của Sale, không thấy order của Ads và Amazon, không có Tổng quan và Nhân sự.'],
   ['Thông báo: chuông và thông báo trên máy', 'vy', 'viec', 'Bấm hình chuông để xem thông báo, rồi bấm "Bật thông báo trên máy này" và cho phép. Sau đó bấm "Giả lập thông báo" ở thanh trên cùng: số trên chuông tăng và máy hiện thông báo.'],
   ['Quản trị: Mạnh thêm một nhân viên mới', 'ad', 'tai-khoan', 'Điền họ tên, email, chọn bộ phận và vai trò rồi bấm "Thêm nhân sự". Người mới có ngay trong danh sách, trong ô Người làm khi giao việc và trong ô Vai ở thanh trên cùng để bạn xem thử bằng mắt của họ.'],
-  ['Quản trị: sửa, khóa, xóa nhân sự', 'ad', 'tai-khoan', 'Bấm "Sửa" để đổi bộ phận hoặc lên Leader. Xóa người chưa có order thì mất hẳn; người đã có order thì chuyển sang "Đã khóa" để giữ lịch sử và KPI, cần thì bấm "Mở lại".']
+  ['Quản trị: sửa, khóa, xóa nhân sự', 'ad', 'tai-khoan', 'Bấm "Sửa" để đổi bộ phận hoặc lên Leader. Xóa người chưa có order thì mất hẳn; người đã có order thì chuyển sang "Đã khóa" để giữ lịch sử và KPI, cần thì bấm "Mở lại".'],
+  ['Cài đặt: hồ sơ, thông báo, giao diện', 'vy', 'cai-dat', 'Sửa họ tên, chức danh ở Hồ sơ. Mục Giao diện đổi nền sáng, tối và chọn giảm chuyển động nếu máy yếu.']
 ];
 // tạo một thay đổi như thể người khác vừa làm, để thấy chuông và thông báo trên máy
 function demoBao(){
@@ -60,7 +61,7 @@ function demoDsVai(){
   [...s.options].forEach(o => { if(!DB.profiles.some(p => p.id === o.value && p.is_active)) o.remove(); });
 }
 ['click', 'submit'].forEach(k => document.addEventListener(k, () => setTimeout(demoDsVai, 500)));
-const TRANG_DEMO = ['tai-khoan','nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
+const TRANG_DEMO = ['cai-dat','tai-khoan','nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
 document.getElementById('demoTh').innerHTML = TINH_HUONG.map((t, i) => '<option value="' + i + '">' + (i ? i + '. ' : '') + t[0] + '</option>').join('');
 function demoGoi(i){ const g = document.getElementById('demoGoi'), t = TINH_HUONG[i]; g.hidden = !t[3]; g.textContent = t[3] ? 'Tình huống ' + i + '. ' + t[0] + '. ' + t[3] : ''; }
 function demoVai(ai){ AI = ai; NS.nhom = null; NS.ngay = homNay(); sessionStorage.setItem('demo_ai', ai); document.getElementById('demoAi').value = ai; vao(); }
