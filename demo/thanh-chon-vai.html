@@ -47,6 +47,12 @@ const TINH_HUONG = [
   ['Brand: Nam nhận việc của CrownMane, Vy không thấy', 'nam', 'Caption ra mắt CrownMane Lux', 'Nam thuộc CrownMane nên có nút nhận việc. Đổi Vai sang Vy (Macsara): order này không hiện trong danh sách và mở thẳng cũng không được.'],
   ['Brand: Quân điều Mai của Macsara sang làm CrownMane', 'quan', 'Banner trang chủ CrownMane Lux', 'Ô Người làm chia hai nhóm: người CrownMane ở trên, "Điều từ brand khác" ở dưới. Chọn Mai rồi cập nhật: order vẫn là CrownMane, có nhãn "Điều từ Macsara", Mai nhận thông báo. Chọn lại "Chưa giao" là trả về cho CrownMane.'],
   ['Brand: Mạnh chia người theo brand', 'ad', 'tai-khoan', 'Danh sách có nhãn brand của từng người và nút lọc theo brand. Bấm "Sửa" một người rồi chọn ở "Brand phụ trách": chọn được nhiều brand, không chọn là làm mọi brand.'],
+  ['AI: Hà tìm ý tưởng từ quảng cáo đối thủ', 'ha', 'y-tuong', 'Mở "Chạy research", chọn tìm theo đối thủ, từ khóa hoặc sản phẩm rồi chạy. Khoảng 10 giây sau có 2 ý mới. Ý nào hay thì bấm "Chọn cho Ads làm".'],
+  ['AI: Lan tạo order từ một ý tưởng', 'lan', 'y-tuong', 'Bấm "Tạo order từ ý này": hook, CTA, brief đã điền sẵn. Chọn deadline, xem ô Cách làm rồi gửi. Thử đổi khung sang 1:1 hoặc brand sang CrownMane để thấy lúc nào AI không làm được.'],
+  ['AI: Quân duyệt, chốt AI hay người làm', 'quan', 'Video giấu mối nối trong 15 giây', 'Khung Bước tiếp theo có chi phí ước tính và hai nút. Bấm "Duyệt, cho AI làm nháp": tiến trình chạy ngay bên trên, xong thì bản nháp tự vào Thành phẩm.'],
+  ['AI: Huy kiểm bản nháp rồi nộp', 'huy', 'Video buổi sáng bận rộn', 'Nhận việc, xem bản nháp ở Thành phẩm. Cảnh nào lỗi thì mở "Bảo AI làm lại", chọn cảnh và ghi cần sửa gì. Ổn thì "Gửi leader duyệt", các bước sau như order thường.'],
+  ['AI: Quân xử lý lượt chạy bị lỗi', 'quan', 'Video chọn màu theo tông da', 'Bấm "Chạy tiếp từ bước lỗi" để giữ các cảnh đã xong, hoặc "Chuyển sang người làm".'],
+  ['AI: Mạnh so video AI với người làm', 'ad', 'hieu-qua', 'Kéo tới bảng "Video AI so với video người làm": CTR, chi phí, doanh thu, ROAS của hai bên. Bảng bài bên dưới có nhãn "AI làm".'],
   ['Phân quyền: nhân viên content thấy gì', 'vy', 'order', 'Vy chỉ thấy việc của mình và order chữ đã duyệt chưa ai nhận. Menu còn Việc của tôi, Order, Lịch, Giờ và KPI của tôi. Không thấy việc hay điểm của Nam. Đổi sang vai Huy (video) hoặc Mai (design) để so.'],
   ['Phân quyền: leader content thấy gì', 'ha', '', 'Tổng quan, Nhân sự, Hiệu quả của Hà chỉ tính order và người của nhóm content. Đổi sang vai Quân để thấy phần của media.'],
   ['Phân quyền: nhân viên Sale thấy gì', 'dat', 'order', 'Đạt chỉ thấy order do Đạt đặt. Menu còn Order của tôi, Lịch, Cài đặt; không có Hiệu quả, KPI, Nhân sự. Mở một order ra cũng không thấy đồng hồ và điểm của người làm.'],
@@ -71,7 +77,7 @@ function demoDsVai(){
   [...s.options].forEach(o => { if(!DB.profiles.some(p => p.id === o.value && p.is_active)) o.remove(); });
 }
 ['click', 'submit'].forEach(k => document.addEventListener(k, () => setTimeout(demoDsVai, 500)));
-const TRANG_DEMO = ['cai-dat','tai-khoan','nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
+const TRANG_DEMO = ['y-tuong','cai-dat','tai-khoan','nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
 document.getElementById('demoTh').innerHTML = TINH_HUONG.map((t, i) => '<option value="' + i + '">' + (i ? i + '. ' : '') + t[0] + '</option>').join('');
 function demoGoi(i){ const g = document.getElementById('demoGoi'), t = TINH_HUONG[i]; g.hidden = !t[3]; g.textContent = t[3] ? 'Tình huống ' + i + '. ' + t[0] + '. ' + t[3] : ''; }
 function demoVai(ai){ AI = ai; NS.nhom = null; NS.ngay = homNay(); sessionStorage.setItem('demo_ai', ai); document.getElementById('demoAi').value = ai; vao(); }
