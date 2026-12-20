@@ -1,9 +1,9 @@
 <script>
 const ng = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; }, hd = n => ng(n).toLocaleDateString('en-CA');
 const NGUOI = [['ad','Mạnh','admin','management'],['ngoc','Ngọc Lê','lead','ads'],['lan','Lan Phạm','member','ads'],['dat','Đạt Võ','member','sale'],['kha','Kha Nguyễn','member','amazon'],
-  ['ha','Hà Content','lead','production','content'],['vy','Vy Content','producer','production','content'],['nam','Nam Content','producer','production','content'],
-  ['quan','Quân Media','lead','production','media'],['huy','Huy Video','producer','production','media'],['mai','Mai Design','producer','production','media'],['an','An Dựng','producer','production','media']]
-  .map(([id,full_name,role,department,nhom]) => ({id,full_name,role,department,skills:nhom ? [nhom] : [],is_active:true,email:id + '@macsara.demo'}));
+  ['ha','Hà Content','lead','production','copy'],['vy','Vy Content','producer','production','copy'],['nam','Nam Content','producer','production','copy'],
+  ['quan','Quân Media','lead','production','video','design'],['huy','Huy Video','producer','production','video'],['mai','Mai Design','producer','production','design'],['an','An Dựng','producer','production','video']]
+  .map(([id,full_name,role,department,...skills]) => ({id,full_name,role,department,skills,is_active:true,email:id + '@macsara.demo'}));
 const PHUT = {copy:30, image:60, design:90, infographic:90, listing_image:120, video:180, listing_video:180, a_plus:240};
 const DB = {profiles:NGUOI, products:[], orders:[], deliverables:[], comments:[], attachments:[], activity_log:[], performance_snapshots:[], work_logs:[]};
 // giờ trong ngày làm, tính bằng phút từ 8h sáng (0 đến 540). Hôm nay thì co lại cho vừa tới lúc này, để không có mốc ở tương lai.

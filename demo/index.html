@@ -447,9 +447,9 @@ demoGoi(+document.getElementById('demoTh').value);
 <script>
 const ng = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; }, hd = n => ng(n).toLocaleDateString('en-CA');
 const NGUOI = [['ad','Mạnh','admin','management'],['ngoc','Ngọc Lê','lead','ads'],['lan','Lan Phạm','member','ads'],['dat','Đạt Võ','member','sale'],['kha','Kha Nguyễn','member','amazon'],
-  ['ha','Hà Content','lead','production','content'],['vy','Vy Content','producer','production','content'],['nam','Nam Content','producer','production','content'],
-  ['quan','Quân Media','lead','production','media'],['huy','Huy Video','producer','production','media'],['mai','Mai Design','producer','production','media'],['an','An Dựng','producer','production','media']]
-  .map(([id,full_name,role,department,nhom]) => ({id,full_name,role,department,skills:nhom ? [nhom] : [],is_active:true,email:id + '@macsara.demo'}));
+  ['ha','Hà Content','lead','production','copy'],['vy','Vy Content','producer','production','copy'],['nam','Nam Content','producer','production','copy'],
+  ['quan','Quân Media','lead','production','video','design'],['huy','Huy Video','producer','production','video'],['mai','Mai Design','producer','production','design'],['an','An Dựng','producer','production','video']]
+  .map(([id,full_name,role,department,...skills]) => ({id,full_name,role,department,skills,is_active:true,email:id + '@macsara.demo'}));
 const PHUT = {copy:30, image:60, design:90, infographic:90, listing_image:120, video:180, listing_video:180, a_plus:240};
 const DB = {profiles:NGUOI, products:[], orders:[], deliverables:[], comments:[], attachments:[], activity_log:[], performance_snapshots:[], work_logs:[]};
 // giờ trong ngày làm, tính bằng phút từ 8h sáng (0 đến 540). Hôm nay thì co lại cho vừa tới lúc này, để không có mốc ở tương lai.
@@ -633,7 +633,7 @@ const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${HINH[k
 const NHAN_SU = true;
 const BO_PHAN = {ads:'Ads', sale:'Sale', booking:'Booking KOL/KOC', amazon:'Amazon', production:'Sản xuất nội dung', management:'Quản lý'};
 const BP_DAT = {ads:BO_PHAN.ads, ...(NHAN_SU ? {sale:BO_PHAN.sale} : {booking:BO_PHAN.booking}), amazon:BO_PHAN.amazon};      // bộ phận được đặt order
-const VAI_TRO = {admin:'Admin', manager:'Trưởng phòng MKT', lead:'Lead bộ phận', member:'Nhân viên', producer:'Content creator', viewer:'Chỉ xem'};
+const VAI_TRO = {admin:'Admin', manager:'Trưởng phòng MKT', lead:'Lead bộ phận', member:'Nhân viên', producer:'Sản xuất', viewer:'Chỉ xem'};
 const LOAI = {video:'Video', image:'Ảnh / Hình quảng cáo', design:'Thiết kế', copy:'Nội dung chữ (copy)',
   kol_video:'KOL: Video review', kol_livestream:'KOL: Livestream', kol_post:'KOL: Bài đăng',
   listing_image:'Amazon: Ảnh listing', a_plus:'Amazon: A+ Content', listing_video:'Amazon: Video listing', infographic:'Amazon: Infographic'};
@@ -720,7 +720,11 @@ const xepLoai = pt => XEP_LOAI.find(x => pt >= x[0]);
 const NHOM = {content:'Content', media:'Media'};
 // order chưa giao thì suy ra nhóm từ loại nội dung
 const nhomDon = o => o.assignee_id && o.assignee ? nhomCua(o.assignee) : ['copy','kol_post'].includes(o.work_type) ? 'content' : 'media';
-const nhomCua = p => (p.skills || []).includes('media') ? 'media' : 'content';
+// profiles.skills là mảng work_type trong database nên chỉ nhận đúng các giá trị copy, design, video...
+const CHUC = {copy:'Content', design:'Design', video:'Video Editor'};
+const nhomCua = p => (p.skills || []).some(k => ['design','video','image'].includes(k)) ? 'media' : 'content';
+const chucCua = p => p.department && p.department !== 'production' ? '' : p.role === 'lead' ? 'Leader ' + NHOM[nhomCua(p)] : CHUC[(p.skills || []).find(k => CHUC[k])] || '';
+const tenChuc = p => p.full_name + (chucCua(p) ? ` (${chucCua(p)})` : '');
 const phutCua = o => +o.spec?.est_min || phutChuan(o);
 const gioChu = p => { p = Math.round(p); const a = Math.abs(p); return (p < 0 ? '-' : '') + (a >= 60 ? `${Math.floor(a / 60)}h${a % 60 ? String(a % 60).padStart(2, '0') : ''}` : `${a}p`); };
 const doiNgay = (d, n) => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return ngayCua(x); };
@@ -1126,7 +1130,7 @@ async function veNhanSu(luot){
   if(luot !== LUOT) return;
   const sep = laQL() || laLeadMedia();
   if(!laQL()) NS.nhom = sep ? nhomCua(ME) : ''; else NS.nhom ??= '';      // leader chỉ xem nhóm mình
-  const nguoi = ng.filter(p => p.role === 'producer' && (sep ? !NS.nhom || nhomCua(p) === NS.nhom : p.id === ME.id));
+  const nguoi = ng.filter(p => p.role === 'producer' && (sep ? !NS.nhom || (NHOM[NS.nhom] ? nhomCua(p) === NS.nhom : (p.skills || []).includes(NS.nhom)) : p.id === ME.id));
   const logs = gomNK(), soTp = {};
   tp.forEach(d => { soTp[d.order_id] = (soTp[d.order_id] || 0) + 1; });
   const t2 = doiNgay(NS.ngay, -((new Date(NS.ngay + 'T00:00:00').getDay() + 6) % 7)), th = NS.ngay.slice(0,7);
@@ -1135,7 +1139,7 @@ async function veNhanSu(luot){
   app.innerHTML = dauTrang('Nhân sự', `${nhan} · quỹ ${gioChu(PHUT_NGAY)} mỗi người mỗi ngày`,
     `<div class="doi" role="group" aria-label="Khoảng xem">${nut('nskieu','ngay','Ngày',NS.kieu)}${nut('nskieu','tuan','Tuần',NS.kieu)}${nut('nskieu','thang','KPI tháng',NS.kieu)}</div>
      <div class="hang" style="gap:6px"><button class="nut nho" data-ns="-1">Trước</button><button class="nut nho" data-ns="0">Hiện tại</button><button class="nut nho" data-ns="1">Sau</button></div>`) +
-    (laQL() ? `<div class="loc" style="margin-bottom:16px">${nut('nsnhom','','Cả team',NS.nhom)}${Object.entries(NHOM).map(([k,c]) => nut('nsnhom',k,c,NS.nhom)).join('')}</div>` : '') +
+    (laQL() ? `<div class="loc" style="margin-bottom:16px">${nut('nsnhom','','Cả team',NS.nhom)}${Object.entries({...NHOM, design:CHUC.design, video:CHUC.video}).map(([k,c]) => nut('nsnhom',k,c,NS.nhom)).join('')}</div>` : '') +
     (!nguoi.length ? '<div class="the trong">Chưa có nhân sự nào trong nhóm này.</div>' : {ngay:nsNgay, tuan:nsTuan, thang:nsThang}[NS.kieu]({nguoi, logs, khac, soTp, sep, t2, th}));
 }
 function nsNgay({nguoi, logs, khac, sep}){
@@ -1143,7 +1147,7 @@ function nsNgay({nguoi, logs, khac, sep}){
   const tong = f => ds.reduce((s,i) => s + f(i.x), 0), choDuyet = nguoi.flatMap(p => DS.filter(o => o.assignee_id === p.id && o.spec?.est_min && !o.spec.est_ok && trongTay(o)));
   const viec = i => `<div class="dong"><div class="giua"><a href="#/don/${i.o.id}">${esc(i.o.title)}</a><div class="mo be">${BO_PHAN[i.o.department]} đặt · ${LOAI[i.o.work_type]}${i.sua ? ' · sửa lại' : ''}${i.kieu === 'ton' ? ` · <span class="tre">tồn từ ${ngay(i.tu).slice(0,5)}</span>` : ''}${i.o.deadline && i.o.deadline < d && i.kieu !== 'xong' ? ' · <span class="tre">quá deadline</span>' : ''}</div><div class="hang" style="gap:8px;margin-top:3px">${chuLam(i.o)}${chuNhan(i.o)}</div></div>
     <span class="tt ${i.kieu === 'xong' ? 'xong' : i.kieu === 'ton' ? 'sua' : 'lam'}">${i.kieu === 'xong' ? 'Đã nộp' : i.kieu === 'ton' ? 'Tồn đọng' : 'Đang làm'}</span><b class="so">${gioChu(i.phut)}</b></div>`;
-  NS_BC = `BÁO CÁO NGÀY ${ngay(d)}${NS.nhom ? ' - ' + NHOM[NS.nhom] : ''}\n` + ds.map(({p, x}) => `\n${p.full_name}: nộp ${x.xong.length} việc (${gioChu(x.pXong)}), còn làm ${x.lam.length}, tồn ${x.ton.length}` +
+  NS_BC = `BÁO CÁO NGÀY ${ngay(d)}${NS.nhom ? ' - ' + (NHOM[NS.nhom] || CHUC[NS.nhom]) : ''}\n` + ds.map(({p, x}) => `\n${p.full_name}: nộp ${x.xong.length} việc (${gioChu(x.pXong)}), còn làm ${x.lam.length}, tồn ${x.ton.length}` +
     x.ton.map(i => `\n  - Tồn từ ${ngay(i.tu).slice(0,5)}: ${i.o.code} ${i.o.title}`).join('') + x.khac.map(w => `\n  - Việc khác: ${w.description} (${gioChu(w.hours * 60)})`).join('') +
     (x.trong > 0 ? `\n  - Còn trống ${gioChu(x.trong)}${x.khac.length ? '' : ', chưa ghi việc khác'}` : x.trong < 0 ? `\n  - Vượt quỹ giờ ${gioChu(-x.trong)}` : '')).join('\n');
   return `<div class="ba">
@@ -1153,7 +1157,7 @@ function nsNgay({nguoi, logs, khac, sep}){
     </div>
     ${sep && choDuyet.length ? `<section class="the" style="margin-top:16px"><div class="dauthe"><div><h2>Chờ duyệt số phút</h2><p>Người làm đề ra khi nhận order</p></div></div>${choDuyet.map(o => `<div class="dong"><div class="giua"><a href="#/don/${o.id}">${esc(o.title)}</a><div class="mo be">${esc(o.assignee?.full_name)} · mức chuẩn ${gioChu(phutChuan(o))}</div></div><b class="so">${gioChu(o.spec.est_min)}</b><button class="nut nho" data-viec="suaTg" data-id="${o.id}">Sửa</button><button class="nut nho chinh" data-viec="duyetTg" data-id="${o.id}">Duyệt</button></div>`).join('')}</section>` : ''}
     <div class="luoi ns">${ds.map(({p, x}) => { const pc = v => Math.max(0, v) / Math.max(PHUT_NGAY, PHUT_NGAY - x.trong) * 100, cho = d === homNay() ? DS.filter(o => o.assignee_id === p.id && o.status === 'approved') : [];
-      return `<section class="the"><div class="dauthe" style="align-items:center">${avt(p.full_name)}<div><h2>${esc(p.full_name)}</h2><p>${NHOM[nhomCua(p)]}</p></div><div class="gian"></div><span class="tt ${x.trong < 0 ? 'sua' : x.trong > 120 ? 'cho' : 'xong'}">${x.trong < 0 ? 'Vượt ' + gioChu(-x.trong) : 'Trống ' + gioChu(x.trong)}</span></div>
+      return `<section class="the"><div class="dauthe" style="align-items:center">${avt(p.full_name)}<div><h2>${esc(p.full_name)}</h2><p>${chucCua(p) || NHOM[nhomCua(p)]}</p></div><div class="gian"></div><span class="tt ${x.trong < 0 ? 'sua' : x.trong > 120 ? 'cho' : 'xong'}">${x.trong < 0 ? 'Vượt ' + gioChu(-x.trong) : 'Trống ' + gioChu(x.trong)}</span></div>
         <div class="quy" role="img" aria-label="Đã nộp ${gioChu(x.pXong)}, đang làm và tồn ${gioChu(x.pLam)}, việc khác ${gioChu(x.pKhac)}"><i style="width:${pc(x.pXong)}%;background:var(--ok)"></i><i style="width:${pc(x.pLam)}%;background:var(--accent)"></i><i style="width:${pc(x.pKhac)}%;background:var(--tim)"></i></div>
         <div class="hang be mo" style="margin:8px 0 6px;gap:4px 14px"><span><i class="cg" style="background:var(--ok)"></i>Đã nộp ${gioChu(x.pXong)}</span><span><i class="cg" style="background:var(--accent)"></i>Đang làm, tồn ${gioChu(x.pLam)}</span><span><i class="cg" style="background:var(--tim)"></i>Việc khác ${gioChu(x.pKhac)}</span></div>
         ${[...x.ton, ...x.lam, ...x.xong].map(viec).join('') || '<p class="mo" style="padding:10px 0">Không có order nào trong ngày này.</p>'}
@@ -1178,7 +1182,7 @@ function nsThang({nguoi, logs, soTp, sep, th}){
     const tong = don.reduce((s,x) => s + x.tong, 0); const muc = MUC_TIEU_KPI[nhomCua(p)], pt = Math.round(tong / muc * 100);
     return {p, don, tong, muc, pt, dk:nhip ? Math.round(tong / muc * lam.length / qua * 100) : 0, tp:don.reduce((s,x) => s + x.tp, 0), dh:dungHan(don.map(x => x.o)), chua:don.filter(x => !x.o.spec?.chat).length}; }).sort((a,b) => b.pt - a.pt);
   const het = nhip === 100;
-  return `<div class="luoi ns" style="margin-top:0">${ds.map(x => { const xl = xepLoai(het ? x.pt : x.dk); return `<section class="the"><div class="dauthe" style="align-items:center">${avt(x.p.full_name)}<div><h2>${esc(x.p.full_name)}</h2><p>${NHOM[nhomCua(x.p)]}</p></div><div class="gian"></div><span class="tt ${xl[2]}">${het ? xl[1] : nhip ? 'Dự kiến: ' + xl[1].toLowerCase() : 'Chưa tới tháng này'}</span></div>
+  return `<div class="luoi ns" style="margin-top:0">${ds.map(x => { const xl = xepLoai(het ? x.pt : x.dk); return `<section class="the"><div class="dauthe" style="align-items:center">${avt(x.p.full_name)}<div><h2>${esc(x.p.full_name)}</h2><p>${chucCua(x.p) || NHOM[nhomCua(x.p)]}</p></div><div class="gian"></div><span class="tt ${xl[2]}">${het ? xl[1] : nhip ? 'Dự kiến: ' + xl[1].toLowerCase() : 'Chưa tới tháng này'}</span></div>
       <div class="hang"><span style="font-size:26px;font-weight:600" class="so">${x.pt}%</span><span class="mo">${d1(x.tong)} / ${x.muc} điểm</span>${het || !nhip ? '' : `<span class="gian"></span><span class="mo be">Theo nhịp này, cuối tháng ${x.dk}%</span>`}</div>
       <div class="vach moc" style="margin:8px 0"><i class="${{xong:'ok', cho:'canh', sua:'qua'}[xl[2]]}" style="width:${Math.min(100, x.pt)}%"></i><u style="left:${nhip}%" title="Tiến độ cần có đến hôm nay"></u></div>
       <div class="mo be">${x.don.length} order xong · đúng hạn ${x.dh == null ? 'chưa có' : x.dh + '%'}${x.tp ? ` · +${x.tp} điểm thành phẩm` : ''}${x.chua ? ` · ${x.chua} bài chưa chấm chất lượng` : ''}</div>
@@ -1234,14 +1238,16 @@ async function veHieuQua(luot){
 /* ============================================================
    QUẢN TRỊ NHÂN SỰ: admin thêm, sửa, khóa, xóa người trong phòng
    ============================================================ */
-// [tên nhóm, bộ phận trong database, {vai trò: tên hiển thị}]
+// [tên nhóm, bộ phận trong database, {vai trò: tên hiển thị}, skills]
 const CAP = {member:'Nhân viên', lead:'Leader'};
-const NHOM_TK = !NHAN_SU ? {ads:['Ads','ads',CAP], booking:['Booking KOL/KOC','booking',CAP], amazon:['Amazon','amazon',CAP], production:['Sản xuất nội dung','production',{producer:'Nhân viên'}], management:['Quản lý','management',{manager:'Trưởng phòng MKT'}]} : {
-  content:['Content','production',{producer:'Nhân viên', lead:'Leader'}], media:['Media','production',{producer:'Nhân viên', lead:'Leader'}],
+const NHOM_TK = !NHAN_SU ? {ads:['Ads','ads',CAP], booking:['Booking KOL/KOC','booking',CAP], amazon:['Amazon','amazon',CAP], content:['Content','production',{producer:'Nhân viên'},['copy']], design:['Design','production',{producer:'Nhân viên'},['design']], video:['Video Editor','production',{producer:'Nhân viên'},['video']],
+  production:['Sản xuất chung, chưa rõ chức danh','production',{producer:'Nhân viên'}], management:['Quản lý','management',{manager:'Trưởng phòng MKT'}]} : {
+  content:['Content','production',{producer:'Nhân viên', lead:'Leader'},['copy']], media:['Leader Media (Design, Video)','production',{lead:'Leader'},['video','design']],
+  design:['Design','production',{producer:'Nhân viên'},['design']], video:['Video Editor','production',{producer:'Nhân viên'},['video']],
   ads:['Ads','ads',{member:'Nhân viên', lead:'Leader'}], sale:['Sale','sale',{member:'Nhân viên', lead:'Leader'}], amazon:['Amazon','amazon',{member:'Nhân viên', lead:'Leader'}],
   management:['Quản lý','management',{manager:'Trưởng phòng MKT', admin:'Admin'}]
 };
-const nhomTk = p => NHAN_SU && p.department === 'production' ? nhomCua(p) : p.department;
+const nhomTk = p => p.department !== 'production' ? p.department : NHAN_SU && p.role === 'lead' ? nhomCua(p) : {copy:'content', design:'design', video:'video'}[(p.skills || []).find(k => CHUC[k])] || (NHAN_SU ? 'content' : 'production');
 const TK = {sua:null, khoa:false, ds:[], oh:{}, quyen:true};
 /* Trang thật: tài khoản dùng chung với Order Hub, nên tạo, khóa, đổi mật khẩu, xóa đều đi qua edge function admin-users của Order Hub
    (tự kiểm tra người gọi là admin), rồi nv_dat_mkt đặt bộ phận; trigger sync_mkt_profile chép sang public.profiles.
@@ -1255,7 +1261,7 @@ async function oh(act, body){
   return x;
 }
 const datBoPhan = async (id, bp) => { const {error} = await sb.schema('shopify').rpc('nv_dat_mkt', {p_id:id, p_bo_phan:bp}); if(error) throw new Error(error.message); };
-const datVai = (id, vai) => ghi(sb.from('profiles').update({role:vai}).eq('id', id).select('id'));
+const datVai = (id, vai, skills) => ghi(sb.from('profiles').update({role:vai, ...(skills ? {skills} : {})}).eq('id', id).select('id'));
 async function datHoatDong(p, bat){
   if(!THAT() || !TK.oh[p.id]) return ghi(sb.from('profiles').update({is_active:bat}).eq('id', p.id).select('id'));
   await oh('update', {id:p.id, hoat_dong:bat});
@@ -1267,7 +1273,7 @@ async function taoTk(row, matKhau){
   // chưa đặt được bộ phận thì gỡ luôn, không để lại tài khoản mang quyền của Order Hub
   try{ await datBoPhan(id, row.department); }
   catch(e){ await oh('delete', {id}).catch(() => { throw new Error(`${e.message}. Tài khoản ${row.email} đã tạo dở, vào Order Hub xóa giúp.`); }); throw e; }
-  if(row.role === 'lead') await datVai(id, 'lead');
+  if(row.role === 'lead' || row.skills.length) await datVai(id, row.role, row.skills);
 }
 async function suaTk(cu, row, matKhau){
   if(matKhau) await oh('password', {id:cu.id, mat_khau:matKhau});
@@ -1275,7 +1281,7 @@ async function suaTk(cu, row, matKhau){
   if(row.full_name !== cu.full_name) await oh('update', {id:cu.id, ho_ten:row.full_name});
   if(!row.role) return;
   if(row.department !== cu.department) await datBoPhan(cu.id, row.department);
-  await datVai(cu.id, row.role);
+  await datVai(cu.id, row.role, row.skills);
 }
 const matKhauMoi = () => { const c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint32Array(12))].map(n => c[n % c.length]).join(''); };
 const soDon = id => DS.filter(o => o.assignee_id === id || o.requester_id === id).length;
@@ -1316,7 +1322,7 @@ async function luuTk(form){
   if(trung) throw new Error(`Email này đang dùng cho ${trung.full_name}${trung.is_active ? '' : ' (đã khóa, bấm Mở lại để dùng tiếp)'}.`);
   if(mk && mk.length < 8) throw new Error('Mật khẩu từ 8 ký tự trở lên.');
   const row = {full_name:v('ten'), email};
-  if(id !== ME.id) Object.assign(row, {department:NHOM_TK[v('nhom')][1], role:v('vai')}, NHAN_SU ? {skills:['content','media'].includes(v('nhom')) ? [v('nhom')] : []} : {});
+  if(id !== ME.id) Object.assign(row, {department:NHOM_TK[v('nhom')][1], role:v('vai'), skills:NHOM_TK[v('nhom')][3] || []});
   if(id) await suaTk(cu, row, mk); else await taoTk(row, mk);
   TK.sua = null; bao(id ? 'Đã lưu ' + row.full_name : 'Đã thêm ' + row.full_name);
 }
@@ -1352,7 +1358,7 @@ async function veForm(id, luot, tu){
     id ? doc(sb.from('orders').select('*').eq('id', id).maybeSingle()) : null,
     tu ? doc(sb.from('orders').select('*').eq('id', tu).maybeSingle()) : null,
     doc(sb.from('products').select('id, name, sku').eq('is_active', true).order('name')),
-    !id && laQL() ? doc(sb.from('profiles').select('id, full_name').eq('role', 'producer').eq('is_active', true).order('full_name')) : []
+    !id && laQL() ? doc(sb.from('profiles').select('id, full_name, skills').eq('role', 'producer').eq('is_active', true).order('full_name')) : []
   ]);
   if(luot !== LUOT) return;
   if(id && (!o || !duocSua(o))) return khongThay('Order này không sửa được ở trạng thái hiện tại, hoặc bạn không có quyền.');
@@ -1374,7 +1380,7 @@ async function veForm(id, luot, tu){
         <div><label class="nhan" for="s_effort">Khối lượng việc</label><select class="o" id="s_effort" data-spec="effort">${opt(Object.fromEntries(Object.entries(KL).map(([k,v]) => [k, v[0]])), g.spec?.effort || KL_MAC_DINH[loai] || 'M')}</select></div>
         <div><label class="nhan" for="deadline">Deadline mong muốn${o ? '' : ' *'}</label><input class="o" type="date" id="deadline" name="deadline" value="${esc(o?.deadline)}">
           <div class="hang" style="gap:6px;margin-top:6px">${[[1,'Ngày mai'],[3,'3 ngày'],[7,'1 tuần']].map(([n,c]) => `<button type="button" class="nut nho" data-han="${n}">${c}</button>`).join('')}</div></div>
-        ${!o && laQL() ? `<div><label class="nhan" for="nguoi">Người làm</label><select class="o" id="nguoi" name="nguoi"><option value="">Để team sản xuất tự nhận</option>${opt(Object.fromEntries(nl.map(p => [p.id, p.full_name])))}</select></div>` : ''}
+        ${!o && laQL() ? `<div><label class="nhan" for="nguoi">Người làm</label><select class="o" id="nguoi" name="nguoi"><option value="">Để team sản xuất tự nhận</option>${opt(Object.fromEntries(nl.map(p => [p.id, tenChuc(p)])))}</select></div>` : ''}
         <div><label class="nhan" for="budget">Ngân sách (VND)</label><input class="o" type="number" min="0" step="1" id="budget" name="budget" value="${esc(g.budget)}"></div>
         ${sp.length ? `<div><label class="nhan" for="product_id">Sản phẩm</label><select class="o" id="product_id" name="product_id"><option value="">Không chọn</option>${opt(dsSp, g.product_id)}</select></div>` : ''}
       </div></section>
@@ -1438,13 +1444,13 @@ async function veChiTiet(id, luot){
   if(luot !== LUOT) return;
   DON = o; DON_LS = ls;
   const buoc = buocDuoc(o), dong = (a, b, c = '') => b ? `<div><dt>${a}</dt><dd class="${c}">${esc(b)}</dd></div>` : '';
-  const nguoi = Object.fromEntries(nl.map(p => [p.id, p.full_name]));
+  const nguoi = Object.fromEntries(nl.map(p => [p.id, tenChuc(p)]));
   if(NHAN_SU && duocGiao(o)){      // kèm giờ còn trống hôm nay để người giao biết ai đang rảnh
     const [, , kh] = await Promise.all([napDS(), napNK(), doc(sb.from('work_logs').select('id, user_id, log_date, description, hours').eq('log_date', homNay()))]);
     if(luot !== LUOT) return;
     const logs = gomNK();
     nl.forEach(p => { if(!laQL() && nhomCua(p) !== nhomCua(ME)){ delete nguoi[p.id]; return; }
-      const x = ngayCuaNguoi(p, homNay(), logs, kh); nguoi[p.id] = `${p.full_name} (${NHOM[nhomCua(p)]}, ${x.trong < 0 ? 'vượt ' + gioChu(-x.trong) : 'trống ' + gioChu(x.trong)})`; });
+      const x = ngayCuaNguoi(p, homNay(), logs, kh); nguoi[p.id] = `${p.full_name} (${chucCua(p) || NHOM[nhomCua(p)]}, ${x.trong < 0 ? 'vượt ' + gioChu(-x.trong) : 'trống ' + gioChu(x.trong)})`; });
   }
   if(o.assignee_id && !nguoi[o.assignee_id]) nguoi[o.assignee_id] = o.assignee?.full_name || '?';
   ls.sort((a,b) => String(b.created_at).localeCompare(String(a.created_at)));
@@ -1498,7 +1504,7 @@ async function veChiTiet(id, luot){
         <form id="fBl" class="hang" style="margin-top:12px;flex-wrap:nowrap"><input class="o" name="body" required aria-label="Bình luận" placeholder="Viết bình luận"><button class="nut">Gửi</button></form></section>
     </div><div class="cot">
       <section class="the"><h2 style="margin-bottom:10px">Người làm</h2>${duocGiao(o) ? `<form id="fGiao"><select class="o" name="nl" aria-label="Người làm"><option value="">Chưa giao</option>${opt(nguoi, o.assignee_id)}</select>
-        ${nl.length ? '' : '<p class="mo be">Chưa có ai thuộc bộ phận Sản xuất nội dung. Admin thêm ở Order Hub, mục Nhân viên.</p>'}<button class="nut" style="margin-top:8px;width:100%">Cập nhật người làm</button></form>` : esc(o.assignee_id ? o.assignee?.full_name : 'Chưa giao')}</section>
+        ${nl.length ? '' : '<p class="mo be">Chưa có ai thuộc bộ phận Sản xuất nội dung. Admin thêm ở mục Quản trị nhân sự.</p>'}<button class="nut" style="margin-top:8px;width:100%">Cập nhật người làm</button></form>` : esc(o.assignee_id ? o.assignee?.full_name : 'Chưa giao')}</section>
       ${NHAN_SU && o.assignee_id && !['draft','pending_approval','approved','cancelled'].includes(o.status) ? `<section class="the"><h2 style="margin-bottom:10px">Thời gian và chấm điểm</h2>
         <div class="hang"><span style="font-size:22px;font-weight:600" class="so">${gioChu(phutCua(o))}</span>${o.spec?.est_min ? (o.spec.est_ok ? '<span class="tt xong">Leader đã duyệt</span>' : '<span class="tt cho">Chờ leader duyệt</span>') : '<span class="tt">Mức gợi ý theo loại</span>'}</div>
         <p class="mo be" style="margin-top:4px">Người làm đề ra khi nhận việc${o.spec?.ngay_lam ? `, tính vào ngày ${ngay(o.spec.ngay_lam)}` : ''}.</p>
@@ -1839,7 +1845,7 @@ async function veCaiDat(luot){
       <section class="the" style="margin-top:16px"><h2 style="margin-bottom:8px">Bạn sẽ được báo khi</h2>${['Được giao việc, hoặc có order chờ bạn duyệt','Bài chờ nghiệm thu, hoặc bị yêu cầu sửa','Có bình luận trong order của bạn','Việc sắp đến hạn hoặc trễ hạn'].map(c => `<div class="dong"><span class="av">${ic('check')}</span><div class="giua">${c}</div></div>`).join('')}</section>`,
     'giao-dien': () => `<section class="the"><h2>Nền</h2><div class="chon">${chon('nen','dark','Tối','Nền đen, dễ nhìn buổi tối',nen === 'dark')}${chon('nen','light','Sáng','Nền sáng, rõ khi ngoài trời',nen === 'light')}${chon('nen','','Theo máy','Đổi theo cài đặt của máy',!nen)}</div></section>
       <section class="the" style="margin-top:16px"><h2>Chuyển động</h2><div class="chon">${chon('cd','','Đầy đủ','Thẻ, số và biểu đồ chạy khi mở trang',!it)}${chon('cd','it','Giảm bớt','Hiện ngay, hợp với máy yếu',it)}</div></section>`
-  }[tab] || (() => `<section class="the"><div class="hang" style="gap:16px;margin-bottom:18px">${avt(p.full_name).replace('class="av"', 'class="av to"')}<div><div style="font-size:19px;font-weight:700">${esc(p.full_name)}</div><div class="mo">${VAI_TRO[p.role]}, ${p.department === 'production' && NHAN_SU ? NHOM[nhomCua(p)] : BO_PHAN[p.department]}${p.job_title ? ' · ' + esc(p.job_title) : ''}</div></div></div>
+  }[tab] || (() => `<section class="the"><div class="hang" style="gap:16px;margin-bottom:18px">${avt(p.full_name).replace('class="av"', 'class="av to"')}<div><div style="font-size:19px;font-weight:700">${esc(p.full_name)}</div><div class="mo">${chucCua(p) || VAI_TRO[p.role]}, ${BO_PHAN[p.department]}${p.job_title ? ' · ' + esc(p.job_title) : ''}</div></div></div>
       <form id="fHoSo"><div class="luoi"><div><label class="nhan" for="hs_ten">Họ tên</label><input class="o" id="hs_ten" name="ten" required maxlength="80" autocomplete="name" value="${esc(p.full_name)}"></div>
         <div><label class="nhan" for="hs_cd">Chức danh</label><input class="o" id="hs_cd" name="cd" maxlength="80" value="${esc(p.job_title)}" placeholder="VD: Content Creator"></div>
         <div class="rong"><label class="nhan" for="hs_email">Email đăng nhập</label><input class="o" id="hs_email" value="${esc(p.email)}" disabled></div></div>
@@ -1999,7 +2005,7 @@ async function vao(){
     ME = p;
     LOC.nhanh = p.role === 'producer' ? 'can' : 'het';
     $('#toiTen').textContent = p.full_name;
-    $('#toi').textContent = `${VAI_TRO[p.role]}, ${BO_PHAN[p.department]}`;
+    $('#toi').textContent = `${chucCua(p) || VAI_TRO[p.role]}, ${BO_PHAN[p.department]}`;
     TRUOC = {}; MENU_CU = '';
     $('#nutTao').hidden = !duocTao(); $('#duoi').hidden = false; TB = []; TB_BL = []; dongTb(); veTb();
     $('#cua').hidden = true; $('#khung').hidden = false;
