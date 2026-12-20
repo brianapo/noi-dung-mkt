@@ -164,5 +164,25 @@ class Q { constructor(b){ this.b=b; this.w=[]; this.op='select'; }
     if(this.op === 'delete') DB[this.b] = t.filter(r => !d.includes(r));
     let kq = d.map(r => nhung(this.b, r)); if(this.b === 'deliverables' && this.op === 'select') kq.sort((a,b) => b.version - a.version);
     return {data:this.mot ? (kq[0] || null) : kq, error:null}; } }
-window.supabase = {createClient:() => ({from:b => new Q(b), auth:{getSession:async()=>({data:{session:{user:{id:AI}}}}), signOut:async()=>({error:null}), onAuthStateChange(){}, signInWithPassword:async()=>({error:null})}, storage:{from:()=>({createSignedUrls:async()=>({data:[]}), upload:async()=>({error:null}), remove:async()=>({error:null})})}})};
+// bản giả của hàm chuyen_tiep trong supabase/nhan-su-phan-quyen.sql
+const RPC = {async chuyen_tiep({p_order, p_loai, p_ghi, p_han, p_spec}){
+  const loi = m => ({data:null, error:{message:m}}), o = DB.orders.find(x => x.id === p_order), chu = ['copy','kol_post'].includes(p_loai);
+  const ten = chu ? 'Content' : ['video','listing_video','kol_video','kol_livestream'].includes(p_loai) ? 'Video Editor' : 'Design';
+  if(DB.orders.some(x => x.spec?.cha === o.id && x.status !== 'cancelled')) return loi('Order này đã chuyển tiếp rồi.');
+  const spec = {...p_spec, ...(o.spec.brand ? {brand:o.spec.brand} : {}), nhom:chu ? 'content' : 'media'};
+  let g = o; while(g.spec.cha) g = DB.orders.find(x => x.id === g.spec.cha); const goc = g.id;
+  if(['pending_approval','approved'].includes(o.status)){
+    await new Q('comments').insert({order_id:o.id, author_id:AI, body:`Chuyển cho ${ten}: ${p_ghi}`});
+    if(o.spec.cha) Object.assign(spec, {cha:o.spec.cha, cho:o.spec.cho, goc});
+    await new Q('orders').update({work_type:p_loai, assignee_id:null, spec}).eq('id', o.id);
+    return {data:o.id, error:null};
+  }
+  if(o.status === 'in_progress' && !DB.deliverables.some(d => d.order_id === o.id)) return loi('Thêm bài của bạn ở mục Thành phẩm trước, để nhóm nhận có cái làm tiếp.');
+  const r = await new Q('orders').insert({title:`${DB.orders.find(x => x.id === goc).title} (${ten.toLowerCase()})`, department:o.department, requester_id:o.requester_id, work_type:p_loai, status:'pending_approval', priority:o.priority, deadline:p_han, budget:null,
+    brief:[`${ten_(AI)} chuyển: ${p_ghi}`, o.brief].filter(Boolean).join('\n\n'), platform:o.platform || null, product_id:o.product_id || null, spec:{...spec, cha:o.id, cho:true, goc}});
+  if(o.status === 'in_progress') await new Q('orders').update({status:'internal_review'}).eq('id', o.id);
+  return {data:r.data[0].id, error:null};
+}};
+const ten_ = id => NGUOI.find(p => p.id === id)?.full_name || '';
+window.supabase = {createClient:() => ({rpc:(f, x) => RPC[f] ? RPC[f](x) : Promise.resolve({data:null, error:null}), from:b => new Q(b), auth:{getSession:async()=>({data:{session:{user:{id:AI}}}}), signOut:async()=>({error:null}), onAuthStateChange(){}, signInWithPassword:async()=>({error:null})}, storage:{from:()=>({createSignedUrls:async()=>({data:[]}), upload:async()=>({error:null}), remove:async()=>({error:null})})}})};
 </script>

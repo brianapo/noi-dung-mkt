@@ -623,7 +623,27 @@ class Q { constructor(b){ this.b=b; this.w=[]; this.op='select'; }
     if(this.op === 'delete') DB[this.b] = t.filter(r => !d.includes(r));
     let kq = d.map(r => nhung(this.b, r)); if(this.b === 'deliverables' && this.op === 'select') kq.sort((a,b) => b.version - a.version);
     return {data:this.mot ? (kq[0] || null) : kq, error:null}; } }
-window.supabase = {createClient:() => ({from:b => new Q(b), auth:{getSession:async()=>({data:{session:{user:{id:AI}}}}), signOut:async()=>({error:null}), onAuthStateChange(){}, signInWithPassword:async()=>({error:null})}, storage:{from:()=>({createSignedUrls:async()=>({data:[]}), upload:async()=>({error:null}), remove:async()=>({error:null})})}})};
+// bản giả của hàm chuyen_tiep trong supabase/nhan-su-phan-quyen.sql
+const RPC = {async chuyen_tiep({p_order, p_loai, p_ghi, p_han, p_spec}){
+  const loi = m => ({data:null, error:{message:m}}), o = DB.orders.find(x => x.id === p_order), chu = ['copy','kol_post'].includes(p_loai);
+  const ten = chu ? 'Content' : ['video','listing_video','kol_video','kol_livestream'].includes(p_loai) ? 'Video Editor' : 'Design';
+  if(DB.orders.some(x => x.spec?.cha === o.id && x.status !== 'cancelled')) return loi('Order này đã chuyển tiếp rồi.');
+  const spec = {...p_spec, ...(o.spec.brand ? {brand:o.spec.brand} : {}), nhom:chu ? 'content' : 'media'};
+  let g = o; while(g.spec.cha) g = DB.orders.find(x => x.id === g.spec.cha); const goc = g.id;
+  if(['pending_approval','approved'].includes(o.status)){
+    await new Q('comments').insert({order_id:o.id, author_id:AI, body:`Chuyển cho ${ten}: ${p_ghi}`});
+    if(o.spec.cha) Object.assign(spec, {cha:o.spec.cha, cho:o.spec.cho, goc});
+    await new Q('orders').update({work_type:p_loai, assignee_id:null, spec}).eq('id', o.id);
+    return {data:o.id, error:null};
+  }
+  if(o.status === 'in_progress' && !DB.deliverables.some(d => d.order_id === o.id)) return loi('Thêm bài của bạn ở mục Thành phẩm trước, để nhóm nhận có cái làm tiếp.');
+  const r = await new Q('orders').insert({title:`${DB.orders.find(x => x.id === goc).title} (${ten.toLowerCase()})`, department:o.department, requester_id:o.requester_id, work_type:p_loai, status:'pending_approval', priority:o.priority, deadline:p_han, budget:null,
+    brief:[`${ten_(AI)} chuyển: ${p_ghi}`, o.brief].filter(Boolean).join('\n\n'), platform:o.platform || null, product_id:o.product_id || null, spec:{...spec, cha:o.id, cho:true, goc}});
+  if(o.status === 'in_progress') await new Q('orders').update({status:'internal_review'}).eq('id', o.id);
+  return {data:r.data[0].id, error:null};
+}};
+const ten_ = id => NGUOI.find(p => p.id === id)?.full_name || '';
+window.supabase = {createClient:() => ({rpc:(f, x) => RPC[f] ? RPC[f](x) : Promise.resolve({data:null, error:null}), from:b => new Q(b), auth:{getSession:async()=>({data:{session:{user:{id:AI}}}}), signOut:async()=>({error:null}), onAuthStateChange(){}, signInWithPassword:async()=>({error:null})}, storage:{from:()=>({createSignedUrls:async()=>({data:[]}), upload:async()=>({error:null}), remove:async()=>({error:null})})}})};
 </script>
 <script>
 'use strict';
@@ -915,22 +935,16 @@ function oChuyen(o){
       <div class="rong"><label class="nhan" for="ch_ghi">Cần làm gì *</label><textarea class="o" id="ch_ghi" name="ghi" rows="3" required placeholder="VD: 2 ảnh 1080x1350, dùng đúng tiêu đề trong bài chữ"></textarea></div></div>
       <button class="nut chinh" style="margin-top:12px">${o.status === 'in_progress' ? 'Nộp phần của tôi và chuyển' : 'Chuyển'}</button></form></details></section>`;
 }
+// mọi luật (ai được chuyển, phải có bài, giữ brand, nối phần) nằm ở hàm chuyen_tiep trong DB; ở đây chỉ kiểm tra sớm để báo cho nhanh
 async function chuyenTiep(form){
-  const o = DON, v = k => (form.elements[k]?.value || '').trim(), k = v('nhom'), loai = v('loai'), ten = {copy:'Content', design:'Design', video:'Video Editor'}[k];
+  const o = DON, v = k => (form.elements[k]?.value || '').trim(), k = v('nhom'), loai = v('loai'), ten = {copy:'Content', design:'Design', video:'Video Editor'}[k], chua = CHUA_LAM.includes(o.status);
   if(!v('ghi')) throw new Error('Ghi rõ nhóm nhận cần làm gì.');
-  const nhom = k === 'copy' ? 'content' : 'media', giu = Object.fromEntries(Object.entries(o.spec || {}).filter(([x]) => x === 'effort' || x === 'brand' || SPEC[loai].some(s => s.k === x)));
-  const ghiChu = id => sb.from('comments').insert({order_id:id, author_id:ME.id, body:`Chuyển cho ${ten}: ${v('ghi')}`});
-  if(CHUA_LAM.includes(o.status)){
-    await ghiChu(o.id);      // ghi trước, vì chuyển xong có thể không còn quyền xem order này
-    await ghi(sb.from('orders').update({work_type:loai, assignee_id:null, spec:{...giu, nhom, ...(o.spec?.cha ? {cha:o.spec.cha, cho:o.spec.cho} : {})}}).eq('id', o.id).eq('status', o.status).select('id'));
-    bao(`Đã chuyển order cho ${ten}`); location.hash = '#/order'; return false;
-  }
-  if(!v('han')) throw new Error('Chọn hạn cho phần này.');
-  if(o.status === 'in_progress' && !(await doc(sb.from('deliverables').select('id').eq('order_id', o.id))).length) throw new Error('Thêm bài của bạn ở mục Thành phẩm trước, để nhóm nhận có cái làm tiếp.');
-  const goc = chuoi(o)[0];
-  await ghi(sb.from('orders').insert({title:`${goc.title} (${ten.toLowerCase()})`, department:o.department, requester_id:o.requester_id, work_type:loai, status:'pending_approval', priority:o.priority, deadline:v('han'), budget:null,
-    brief:[`${ME.full_name} chuyển: ${v('ghi')}`, o.brief].filter(Boolean).join('\n\n'), platform:o.platform || o.spec?.platform || null, ...(o.product_id ? {product_id:o.product_id} : {}), spec:{...giu, effort:KL_MAC_DINH[loai] || 'M', nhom, cha:o.id, cho:true}}).select('id'));
-  if(o.status === 'in_progress') await ghi(sb.from('orders').update({status:DUYET_MEDIA ? 'internal_review' : 'in_review'}).eq('id', o.id).eq('status', 'in_progress').select('id'));
+  if(!chua && !v('han')) throw new Error('Chọn hạn cho phần này.');
+  const spec = Object.fromEntries(Object.entries(o.spec || {}).filter(([x]) => x === 'effort' || SPEC[loai].some(s => s.k === x)));
+  if(!chua) spec.effort = KL_MAC_DINH[loai] || 'M';
+  const {error} = await sb.rpc('chuyen_tiep', {p_order:o.id, p_loai:loai, p_ghi:v('ghi'), p_han:v('han') || null, p_spec:spec});
+  if(error) throw error;
+  if(chua){ bao(`Đã chuyển order cho ${ten}`); location.hash = '#/order'; return false; }      // chuyển xong có thể không còn quyền xem order này
   bao(o.status === 'in_progress' ? `Đã nộp phần của bạn và chuyển cho ${ten}` : `Đã chuyển cho ${ten}`);
 }
 const GIOI_HAN = 1000;
