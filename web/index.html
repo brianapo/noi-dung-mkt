@@ -441,7 +441,7 @@ const LOAI_THEO_BP = {
   sale:['video','image','design','copy'],
   booking:['kol_video','kol_livestream','kol_post','video','image','copy'],
   amazon:['listing_image','a_plus','listing_video','infographic','copy'],
-  production:[], management:Object.keys(LOAI)
+  production:CO_AI ? ['video','image','design','copy'] : [], management:Object.keys(LOAI)
 };
 const UU_TIEN = {low:'Thấp', normal:'Bình thường', high:'Cao', urgent:'Khẩn'};
 // Khối lượng việc: lưu trong spec.effort, dùng để tính tải của từng người làm. [tên, điểm]
@@ -590,9 +590,11 @@ const CHUYEN = {
 };
 let ME = null;
 const laQL = () => ME.role === 'admin' || ME.role === 'manager';
-const laLead = o => ME.role === 'lead' && ME.department === o.department && hopBrand(ME, o);
+// order do content tự đặt mang bộ phận production: chỉ leader content là leader của bên đặt, leader media thì không
+const laLead = o => ME.role === 'lead' && ME.department === o.department && hopBrand(ME, o) && (o.department !== 'production' || nhomCua(ME) === 'content');
 const laLeadMedia = () => ME.role === 'lead' && ME.department === 'production';
-const duocTao = () => ['admin','manager'].includes(ME.role) || (['lead','member'].includes(ME.role) && LOAI_THEO_BP[ME.department].length > 0);
+const laContent = () => ['lead','producer'].includes(ME.role) && ME.department === 'production' && nhomCua(ME) === 'content';
+const duocTao = () => laQL() || (CO_AI && laContent()) || (['lead','member'].includes(ME.role) && ME.department !== 'production' && LOAI_THEO_BP[ME.department].length > 0);
 function vaiVoi(o){
   const v = [];
   if(laQL()) v.push('manager');
@@ -817,7 +819,7 @@ const TEN_TRANG = {moi:'Tạo order', sua:'Sửa order', don:'Chi tiết order'}
 const HOP_TAY = {copy:['copy','kol_post'], design:['image','design','listing_image','a_plus','infographic'], video:['video','listing_video','kol_video','kol_livestream']};
 const hopTay = o => { if(!hopBrand(ME, o)) return false; const k = (ME.skills || []).filter(x => HOP_TAY[x]); return !k.length || o.spec?.nhom === 'content' ? !k.length || k.includes('copy') : k.some(x => HOP_TAY[x].includes(o.work_type)); };
 const xemDuoc = o => laQL() || o.assignee_id === ME.id || o.requester_id === ME.id
-  || (laLeadMedia() ? nhomCua(ME) === nhomDon(o) && hopBrand(ME, o) : ['lead','viewer'].includes(ME.role) ? ME.department === o.department && hopBrand(ME, o) : ME.role === 'producer' && !o.assignee_id && o.status === 'approved' && hopTay(o));
+  || (laLeadMedia() ? (nhomCua(ME) === nhomDon(o) && hopBrand(ME, o)) || laLead(o) : ['lead','viewer'].includes(ME.role) ? ME.department === o.department && hopBrand(ME, o) : ME.role === 'producer' && !o.assignee_id && o.status === 'approved' && hopTay(o));
 const laDat = () => ME.role === 'member' || ME.role === 'viewer';      // nhân viên đặt order
 const noiBo = () => laQL() || ME.department === 'production';            // giờ làm, KPI là chuyện của team sản xuất và quản lý
 const coTongQuan = () => laQL() || ME.role === 'lead';
@@ -826,7 +828,7 @@ const tenTrang = t => t[0] === 'order' && laDat() ? 'Order của tôi' : t[0] ==
 const coTaiKhoan = () => ME.role === 'admin';
 // AI Content là bước đầu vào: người đặt order và team content đều tìm, lên ý tưởng được. Leader content và quản lý chọn ý nên làm.
 const chonYt = () => laQL() || (laLeadMedia() && nhomCua(ME) === 'content');
-const thayYt = () => CO_AI && (duocTao() || (ME.department === 'production' && nhomCua(ME) === 'content'));
+const thayYt = () => CO_AI && duocTao();
 const ytCuaBrand = y => !THEO_BRAND || !y.brand || brandCua(ME).includes(y.brand);
 const thayTrang = k => k === 'y-tuong' ? thayYt() : ['','hieu-qua'].includes(k) ? coTongQuan() : k === 'hoat-dong' ? laQL() : k === 'viec' ? !laDat() : k === 'nhan-su' ? coNhanSu() : k === 'tai-khoan' ? coTaiKhoan() : true;
 const coNhanSu = () => NHAN_SU && (laQL() || ME.department === 'production');
@@ -924,7 +926,7 @@ async function veOrder(luot){
     <div class="loc" id="locNhanh"></div>
     <div class="thanhloc">
       <input class="o" data-loc="q" type="search" placeholder="Tìm theo mã hoặc tiêu đề" aria-label="Tìm order" value="${esc(LOC.q)}">
-      ${laQL() || ME.department === 'production' ? `<select class="o" data-loc="bp" aria-label="Bộ phận"><option value="">Mọi bộ phận</option>${opt(BP_DAT, LOC.bp)}</select>` : ''}
+      ${laQL() || ME.department === 'production' ? `<select class="o" data-loc="bp" aria-label="Bộ phận"><option value="">Mọi bộ phận</option>${opt({...BP_DAT, ...(CO_AI ? {production:BO_PHAN.production} : {})}, LOC.bp)}</select>` : ''}
       ${THEO_BRAND && brandCua(laQL() ? null : ME).length > 1 ? `<select class="o" data-loc="br" aria-label="Brand"><option value="">Mọi brand</option>${opt(Object.fromEntries(brandCua(laQL() ? null : ME).map(b => [b, b])), LOC.br)}</select>` : ''}
       <select class="o" data-loc="nl" aria-label="Người làm"><option value="">Mọi người làm</option><option value="-"${LOC.nl === '-' ? ' selected' : ''}>Chưa giao</option>${opt(nguoi, LOC.nl)}</select>
       <select class="o" data-loc="tt" aria-label="Trạng thái"><option value="">Mọi trạng thái</option>${opt(Object.fromEntries(Object.entries(TT).map(([k,v]) => [k,v[0]])), LOC.tt)}</select>
@@ -1162,7 +1164,7 @@ async function veYTuong(luot){
   const LOC_YT = {nen:['Nên làm', y => y.nen_lam || y.de_xuat], cua:['Của tôi', y => y.nguoi === ME.id], chua:['Chưa có order', y => !soDon(y)], het:['Tất cả', () => true]}, ds = yt.filter(LOC_YT[YT.loc][1]);
   const con = chonYt() ? Infinity : Math.max(0, AI_LUOT_NGAY - rs.filter(r => r.nguoi_chay === ME.id && new Date(r.created_at).toDateString() === new Date().toDateString()).length), dsBr = brandCua(ME), k = YT.kieu; YT.con = con;
   const dangTim = chay.filter(r => r.kieu !== 'them' && (r.nguoi_chay === ME.id || chonYt()));
-  app.innerHTML = dauTrang('AI Content', duocTao() ? 'Nghĩ ý hoặc tìm ý ở đây trước, chọn được rồi thì tạo order luôn' : 'Tự tìm và nghiên cứu ý tưởng, ý hay thì đề xuất để bên đặt order dùng') + `
+  app.innerHTML = dauTrang('AI Content', 'Nghĩ ý hoặc tìm ý ở đây trước, chọn được rồi thì tạo order luôn') + `
     <section class="the"><div class="dauthe"><div><h2>Lên ý tưởng mới</h2><p>Ghi ý bạn đang có để AI phát triển, hoặc để AI tìm từ quảng cáo đang chạy lâu</p></div></div>
       <form id="fYt"><div class="luoi">
         <div><label class="nhan" for="yt_kieu">Bắt đầu từ</label><select class="o" id="yt_kieu" name="kieu">${opt(Object.fromEntries(Object.entries(YT_KIEU).map(([a, v]) => [a, v[0]])), k)}</select></div>
@@ -1179,7 +1181,7 @@ async function veYTuong(luot){
       ${y.diem ? `<p class="be" style="margin-top:12px">AI tự chấm <b>${y.diem}/10</b> <span class="mo">· điểm để tham khảo, chưa phải kết quả chạy thật</span></p>` : ''}
       ${dung[y.id] ? `<p class="be" style="margin-top:6px">Đã có order: ${dung[y.id].map(o => `${DS.some(x => x.id === o.id) ? `<a href="#/don/${o.id}">${esc(o.code)}</a>` : esc(o.code)} (${TT[o.status][0]})`).join(', ')}${soDon(y) > dung[y.id].length ? ` và ${soDon(y) - dung[y.id].length} order của bộ phận khác` : ''}</p>` : soDon(y) ? `<p class="be" style="margin-top:6px">Bộ phận khác đã đặt ${soDon(y)} order từ ý này</p>` : ''}
       <div class="hang" style="margin-top:12px">${duocTao() ? `<a class="nut nho chinh" href="#/moi/yt-${y.id}">${soDon(y) ? 'Tạo thêm order' : 'Tạo order từ ý này'}</a>` : ''}${
-        chonYt() ? `<button class="nut nho" data-viec="ytNen" data-id="${y.id}">${y.nen_lam ? 'Bỏ chọn' : 'Chọn để làm'}</button>` : !duocTao() && cua && !y.nen_lam ? `<button class="nut nho chinh" data-viec="ytDeXuat" data-id="${y.id}">${y.de_xuat ? 'Rút đề xuất' : 'Đề xuất cho bên đặt order'}</button>` : ''}${
+        chonYt() ? `<button class="nut nho" data-viec="ytNen" data-id="${y.id}">${y.nen_lam ? 'Bỏ chọn' : 'Chọn để làm'}</button>` : laContent() && cua && !y.nen_lam ? `<button class="nut nho" data-viec="ytDeXuat" data-id="${y.id}">${y.de_xuat ? 'Rút đề xuất' : 'Đề xuất cho bên đặt order'}</button>` : ''}${
         them ? '<span class="tt lam">AI đang nghiên cứu</span>' : y.them ? '' : `<button class="nut nho" data-viec="ytThem" data-id="${y.id}"${con ? '' : ' disabled title="Hết lượt AI hôm nay"'}>Nghiên cứu thêm</button>`}${
         cua && !soDon(y) && !y.nen_lam && !them ? `<button class="nut nho do" data-viec="ytXoa" data-id="${y.id}">Xóa</button>` : ''}</div></section>`; }).join('')}</div>`
       : `<div class="the trong"><p>${YT.loc === 'nen' ? 'Chưa có ý nào được chọn hay đề xuất.' : YT.loc === 'cua' ? 'Bạn chưa có ý nào. Ghi một ý ở ô phía trên để bắt đầu.' : 'Không còn ý tưởng nào ở mục này.'}</p>${YT.loc === 'het' ? '' : '<button class="nut" data-ytloc="het">Xem tất cả</button>'}</div>`}`;
@@ -1435,8 +1437,8 @@ function veCach(){
   const nh = $('#oNhom'); if(nh && loai !== 'copy'){ const ai = chon.value !== 'nguoi'; nh.hidden = ai; if(ai) $('#s_nhom').value = 'media'; else if(nh.dataset.ai) $('#s_nhom').value = 'content'; nh.dataset.ai = ai ? '1' : ''; }
 }
 const optLoai = (bp, chon) => opt(Object.fromEntries(LOAI_THEO_BP[bp].map(t => [t, LOAI[t]])), chon);
-// Amazon thường chỉ cần ảnh listing nên mặc định vào thẳng design; bộ phận khác qua content trước
-const optNhomNhan = (bp, loai) => opt({content:'Content trước', media:'Thẳng Design, Video'}, loai === 'copy' || bp !== 'amazon' ? 'content' : 'media');
+// Amazon thường chỉ cần ảnh listing, content tự đặt thì đã lo phần chữ: hai bên này mặc định vào thẳng design, video
+const optNhomNhan = (bp, loai) => opt({content:'Content trước', media:'Thẳng Design, Video'}, loai === 'copy' || !['amazon','production'].includes(bp) ? 'content' : 'media');
 const oSpec = (loai, spec) => SPEC[loai].map(x => `<div><label class="nhan" for="s_${x.k}">${x.ten}</label>${
   x.kieu === 'select' ? `<select class="o" id="s_${x.k}" data-spec="${x.k}"><option value="">Chọn</option>${opt(Object.fromEntries(x.chon.map(c => [c,c])), spec[x.k])}</select>`
   : `<input class="o" id="s_${x.k}" data-spec="${x.k}" type="${x.kieu}" ${x.kieu === 'number' ? 'min="0" step="any"' : ''} value="${esc(spec[x.k])}" placeholder="${esc(x.goi)}">`}</div>`).join('');
