@@ -1,20 +1,56 @@
 <script>
 // Dữ liệu giả cho phần Ý tưởng và AI làm video, kèm máy giả lập: mỗi nhịp xong một bước. Nạp sau du-lieu-gia.html.
+// Riêng DOI_THU là số liệu thật, công khai, lấy qua Firecrawl ngày 20/12/2026 (demo/doi-thu.json). Demo chỉ lọc trong bản chụp này, không cào trực tiếp.
+const DOI_THU = /*DOI_THU*/[];
 Object.assign(DB, {viec_ai:[], y_tuong:[], luot_research:[]});
+// lọc trong bản chụp theo đối thủ, sản phẩm hoặc từ khóa; mỗi nguồn lấy tối đa r.so
+function timThat(r){
+  const tu = r.gi.toLowerCase().split(',').map(s => s.trim().split(/\s+/).filter(w => w.length > 2 && !['hair','extensions','extension','and','the'].includes(w))).filter(c => c.length);
+  const hop = r.kieu === 'doithu' ? q => q.dt === r.gi : r.kieu === 'sanpham' ? q => q.sp === r.gi : q => { const c = (q.tu + ' ' + q.sp + ' ' + q.ten).toLowerCase(); return tu.some(ws => ws.every(w => c.includes(w))); };
+  return (r.kenh || []).flatMap(k => DOI_THU.filter(q => q.kenh === k && hop(q)).sort((a, b) => (b.xem || 0) - (a.xem || 0) || String(a.chay_tu).localeCompare(String(b.chay_tu))).slice(0, r.so)).map(({k, tu, dt, ...q}) => ({...q, qua:'Firecrawl'}));
+}
+// ý do máy giả lập viết, mỗi ý bám vào một video thật trong kết quả
+const MAU_Y = [
+  [/hỏng tóc|rụng|hói|tháo|đau đầu/, 'Trả lời thẳng câu "có hại tóc không"', 'Let me show you what is under my extensions.', 'Cho xem chân tóc thật trước, trong và sau khi đeo, không hứa quá.', 'See how it works', ['Câu hỏi khách hay nhắn hiện trên màn hình','Vén tóc, quay cận chân tóc','Cách đeo hoặc tháo đúng','Tóc thật sau khi tháo']],
+  [/mảnh|mỏng/, 'Tóc mảnh vẫn giấu được mối nối', 'My hair is thin. Try to find the clips.', 'Người tóc mảnh tự đeo trước gương, quay cả mặt sau đầu.', 'Find your match', ['Tóc thật lúc chưa đeo','Đeo từng lớp','Xoay đầu dưới nắng','Nhìn từ phía sau']],
+  [/USD|tiền|trả góp|đáng/, 'Một bộ tóc dùng được bao nhiêu lần', 'I did the math on my extensions.', 'Tính tiền cho mỗi lần đeo, so với một lần làm ở salon.', 'See the set', ['Giá một lần ở salon','Giá một bộ tóc','Đếm số lần đã đeo','Kết quả hôm nay']],
+  [/đuôi|buộc/, 'Đuôi ngựa dày lên trước khi pha xong cà phê', 'Coffee on. Ponytail done.', 'Một cú quay liền, đồng hồ chạy, không cắt cảnh.', 'Shop the look', ['Tóc buộc mỏng ban đầu','Gắn thêm tóc','Buộc lại, quay người']],
+  [/giây|nhanh|phút|10 /, 'Xong tóc trước khi bài hát hết', 'One song. Full hair.', 'Đeo trọn bộ trong một cú quay, không cắt cảnh.', 'Shop the look', ['Bấm nhạc, tóc thật','Đeo từng lớp','Chải hòa','Kết quả đúng lúc hết nhạc']],
+  [/màu|mẫu thử/, 'Chọn đúng màu ngay lần đầu', 'Stop matching your roots.', 'So lọn tóc với ngọn tóc dưới nắng, chỉ lỗi hay gặp khi chọn theo chân tóc.', 'Get a color match', ['Ba lọn gần giống nhau','So với chân tóc, bị lệch','So với ngọn tóc, hòa hẳn']],
+  [/xoăn|gợn/, 'Tóc xoăn cũng có bộ nối hợp', 'Finally, curls that match mine.', 'Làm ướt tóc để thấy kiểu xoăn thật hòa vào nhau.', 'Find your curl', ['Kiểu xoăn của người mẫu','Xịt nước lên cả hai','Kết quả khi khô']],
+  [/lần đầu|còn ngại|tự (làm|gắn)|hướng dẫn|dạy|mẹo|cần biết/i, 'Lần đầu đeo, ba lỗi ai cũng mắc', 'I did all three of these wrong.', 'Người mới tự kể lỗi rồi sửa ngay trước máy.', 'Watch the full guide', ['Lỗi 1 và cách sửa','Lỗi 2 và cách sửa','Lỗi 3 và cách sửa','Kết quả cuối']],
+  [/so |loại nào/i, 'Nên chọn loại nào, hỏi ba câu là ra', 'Three questions. One answer.', 'Hỏi độ dày tóc, đeo bao lâu, tự làm hay ra thợ, rồi chỉ ra một loại.', 'Take the quiz', ['Câu 1: tóc dày hay mỏng','Câu 2: đeo mỗi ngày hay dịp đặc biệt','Câu 3: tự làm hay ra thợ','Loại hợp nhất']],
+  [/dịp|quà|cô dâu|lễ|tiệc|Halloween/i, 'Chuẩn bị cho ngày lớn cùng mình', 'The dress was ready. My hair was not.', 'Từ tóc bình thường tới kiểu tóc đi tiệc, kết quả hiện sớm.', 'Shop before the holidays', ['Váy đã treo sẵn','Đeo tóc','Làm kiểu','Bước ra cửa']],
+  [/./, 'Trước và sau trong một cú xoay người', 'Same girl. One spin.', 'Cắt đúng lúc xoay người để tóc dài ra ngay trong cảnh.', 'Find your match', ['Tóc thật, đứng yên','Xoay người','Tóc dài, vuốt cận tay']]
+];
+function nghiY(r, chung, luc, them){
+  const cu = DB.y_tuong.filter(y => y.research_id === r.id).map(y => y.tieu_de), ds = [];
+  for(const q of [...(r.ket_qua || [])].sort((a, b) => (b.xem || 0) - (a.xem || 0))){ const m = MAU_Y.find(x => x[0].test(q.mo_ta)); if(ds.length < 2 && !ds.some(d => d[0] === m) && !cu.includes(m[1])) ds.push([m, q]); }
+  ds.forEach(([m, q], i) => { const bai = chung.loai || 'video', ngay = q.chay_tu && Math.round((Date.parse(q.luc) - Date.parse(q.chay_tu)) / 864e5);
+    DB.y_tuong.push({id:khoa('y'), research_id:r.id, ma:maYt(), tieu_de:m[1], hook:m[2], goc:m[3], cta:m[4], canh:m[5], diem:8 - i, vi_sao:(q.xem ? `Video của ${q.ten} có ${q.xem.toLocaleString('vi-VN')} lượt xem` : `Quảng cáo của ${q.ten} đã chạy ${ngay} ngày`) + ': ' + q.mo_ta[0].toLowerCase() + q.mo_ta.slice(1) + '.',
+      san_pham:r.san_pham || q.sp, loai:bai, brand:chung.brand, nguoi:chung.nguoi_chay, giay:bai === 'video' ? 15 : null, nen_lam:false, de_xuat:false, nguon:[q], created_at:luc}); });
+  return ds.length;
+}
 const maYt = () => 'YT-' + String(1 + Math.max(0, ...DB.y_tuong.map(y => +String(y.ma).slice(3) || 0))).padStart(3, '0');
 {
-  const truoc = p => new Date(Date.now() - p * 6e4).toISOString(), nguon = (...x) => x.map(([ten, ngay]) => ({ten, ngay, url:'https://example.com/quang-cao-' + ngay}));
-  const R = khoa('r'); DB.luot_research.push({id:R, kieu:'doithu', gi:'Đối thủ A', so:60, mo_ta:'Đối thủ: Đối thủ A, 60 quảng cáo', tt:'xong', nguoi_chay:'ha', created_at:truoc(1500)});
+  const vd = (...ids) => ids.map(i => DOI_THU.find(q => q.url.includes(i))).filter(Boolean);
+  const truoc = p => new Date(Date.now() - p * 6e4).toISOString();
+  const R = khoa('r'); DB.luot_research.push({id:R, kieu:'tukhoa', gi:'invisible, quick, color, damage', so:20, kenh:['tiktok','fb','fbads'], loai:'video', brand:'Macsara', mo_ta:'Từ khóa: invisible, quick, color, damage', tt:'xong', nguoi_chay:'ha', created_at:truoc(420)});
   const Y = [
-    ['Video giấu mối nối trong 15 giây','You will never find where my hair ends.','Khách sợ lộ mối nối. Mở đầu thách người xem tìm chỗ nối, cuối video mới chỉ ra.','See your shade','Ba quảng cáo chạy lâu nhất đều mở bằng một lời thách đố, sản phẩm chỉ lộ sau giây thứ 6.',9,'Tape-in',15,true,['Cận tay vuốt tóc, chữ: "Find the seam"','Xoay đầu chậm dưới nắng cửa sổ','Vén tóc, chỉ đúng chỗ dán'],nguon(['Đối thủ A',143],['Đối thủ B',97])],
-    ['Video buổi sáng bận rộn, 5 phút xong tóc','Two kids, one coffee, five minutes.','Người mẹ đi làm, tóc mỏng, không có thời gian. Đồng hồ đếm ngược chạy suốt video.','Shop clip-ins','Đồng hồ đếm ngược giữ người xem tới cảnh kết quả.',8,'Clip-in',20,true,['Bếp buổi sáng, đồng hồ 5:00','Kẹp hai lớp đầu tiên','Chải hòa vào tóc thật','Ra cửa, đồng hồ 0:12'],nguon(['Đối thủ A',88])],
-    ['Video chọn màu theo tông da','I bought the wrong blonde three times.','Nỗi sợ mua sai màu. Nhân vật kể ba lần mua hụt rồi tìm ra cách chọn đúng.','Get a color match','Kể lỗi của chính mình tạo lòng tin nhanh hơn khoe sản phẩm.',8,'Genius weft',15,true,['Ba lọn tóc sai màu trên bàn','Đặt lọn tóc cạnh cổ tay dưới nắng','Kết quả hòa màu từ chân tóc'],nguon(['Đối thủ C',61],['Đối thủ B',54])],
-    ['Video thợ tóc trả lời "có hại tóc không"','My stylist finally told me the truth.','Thợ tóc trả lời thẳng câu khách hỏi nhiều nhất, giọng bình tĩnh, không hứa quá.','Ask a stylist','Dạng hỏi đáp có thời gian chạy dài, hợp tệp khách đang cân nhắc.',6,'K-tip',25,false,['Khách hỏi trên ghế salon','Thợ tóc chỉ chân tóc','Cách tháo đúng','Tóc thật sau khi tháo','Lời mời đặt câu hỏi'],nguon(['Đối thủ B',45])],
-    ['Video một dải halo, không kẹp không keo','You would never guess this is one piece.','Người lần đầu dùng, sợ phiền. Chỉ một động tác là xong.','Try the halo','Động tác đơn giản, xem một lần là làm theo được.',7,'Halo',15,false,['Cầm dải halo trước gương','Đặt lên đầu, kéo tóc qua','Quay người, tóc dày hẳn'],nguon(['Đối thủ C',39])]
-  ].map(([tieu_de,hook,goc,cta,vi_sao,diem,san_pham,giay,nen_lam,canh,nguon], i) => ({id:khoa('y'), research_id:R, ma:'YT-' + String(i + 1).padStart(3, '0'), tieu_de, hook, goc, cta, vi_sao, diem, san_pham, giay, nen_lam, canh, nguon, loai:'video', brand:'Macsara', nguoi:'ha', created_at:truoc(1490)}));
+    ['Video giấu mối nối trong 15 giây','You will never find where my hair ends.','Khách sợ lộ mối nối. Mở đầu thách người xem tìm chỗ nối, cuối video mới chỉ ra.','See your shade','Video mẹo giấu đường dán tape của @hairbyjessicamcr có 764 nghìn lượt xem dù chỉ dài 9 giây.',9,'Tape-in',15,true,['Cận tay vuốt tóc, chữ: "Find the seam"','Xoay đầu chậm dưới nắng cửa sổ','Vén tóc, chỉ đúng chỗ dán'],vd('7700650356073614595','7705424729552801055')],
+    ['Video buổi sáng bận rộn, 5 phút xong tóc','Two kids, one coffee, five minutes.','Người mẹ đi làm, tóc mỏng, không có thời gian. Đồng hồ đếm ngược chạy suốt video.','Shop clip-ins','Đuôi tóc xong trong 10 giây của @youngsmilehair có 1,1 triệu lượt xem. Nhanh là lý do người ta dừng lại.',8,'Clip-in',20,true,['Bếp buổi sáng, đồng hồ 5:00','Kẹp hai lớp đầu tiên','Chải hòa vào tóc thật','Ra cửa, đồng hồ 0:12'],vd('7716755471377468703','1542266524330765')],
+    ['Video chọn màu theo tông da','I bought the wrong blonde three times.','Nỗi sợ mua sai màu. Nhân vật kể ba lần mua hụt rồi tìm ra cách chọn đúng.','Get a color match','Bellami đang chạy quảng cáo bộ mẫu thử màu 15 USD: khách sợ mua sai màu.',8,'Genius weft',15,true,['Ba lọn tóc sai màu trên bàn','Đặt lọn tóc cạnh cổ tay dưới nắng','Kết quả hòa màu từ chân tóc'],vd('1149804974372165','7029434392930028806')],
+    ['Video thợ tóc trả lời "có hại tóc không"','My stylist finally told me the truth.','Thợ tóc trả lời thẳng câu khách hỏi nhiều nhất, giọng bình tĩnh, không hứa quá.','Ask a stylist','Video tháo K-tip an toàn của @deliahairextensions có 1,1 triệu lượt xem, nỗi sợ hỏng tóc rất lớn.',6,'K-tip',25,false,['Khách hỏi trên ghế salon','Thợ tóc chỉ chân tóc','Cách tháo đúng','Tóc thật sau khi tháo','Lời mời đặt câu hỏi'],vd('7704877507589180703','7661065774756269326')],
+    ['Video một dải halo, không kẹp không keo','You would never guess this is one piece.','Người lần đầu dùng, sợ phiền. Chỉ một động tác là xong.','Try the halo','Video đeo halo nhanh của @yourfriendken có 483 nghìn lượt xem, động tác ít, xem là làm theo được.',7,'Halo',15,false,['Cầm dải halo trước gương','Đặt lên đầu, kéo tóc qua','Quay người, tóc dày hẳn'],vd('7673641722215238943','7655462937448025375')]
+  ].map(([tieu_de,hook,goc,cta,vi_sao,diem,san_pham,giay,nen_lam,canh,nguon], i) => ({id:khoa('y'), research_id:R, ma:'YT-' + String(i + 1).padStart(3, '0'), tieu_de, hook, goc, cta, vi_sao, diem, san_pham, giay, nen_lam, canh, nguon, loai:'video', brand:'Macsara', nguoi:'ha', created_at:truoc(410)}));
   DB.y_tuong.push(...Y);
+  DB.luot_research[0].ket_qua = timThat(DB.luot_research[0]);
   DB.y_tuong.push({id:khoa('y'), ma:'YT-006', tieu_de:'Caption "5 câu khách hay hỏi trước khi mua tape-in"', hook:'Can I wash my hair with tape-ins?', goc:'Trả lời ngắn năm câu hỏi lấy từ tin nhắn khách, mỗi câu hai dòng.', cta:'Save this for later', vi_sao:'Tin nhắn tuần này lặp lại đúng năm câu đó.', diem:7, san_pham:'Tape-in', giay:null, loai:'copy', brand:'Macsara', nguoi:'vy', nen_lam:false, de_xuat:true, canh:['Gội đầu được không','Dùng được bao lâu','Có lộ khi buộc cao không','Tháo ra có rụng tóc không','Chọn màu thế nào'], nguon:[], created_at:truoc(130)},
     {id:khoa('y'), ma:'YT-007', tieu_de:'Ảnh so sánh CrownMane Lux dưới ba loại ánh sáng', hook:'Same hair. Three lights.', goc:'Khách sợ màu ngoài đời khác ảnh. Một mái tóc chụp ở cửa sổ, đèn vàng và ngoài nắng.', cta:'Shop CrownMane Lux', vi_sao:'Câu hỏi về màu là lý do hoàn hàng hay gặp.', diem:7, san_pham:'CrownMane Lux', giay:null, loai:'image', brand:'CrownMane', nguoi:'nam', nen_lam:false, de_xuat:true, canh:['Bên cửa sổ buổi sáng','Dưới đèn vàng trong phòng','Ngoài nắng trưa'], nguon:[], created_at:truoc(90)});
+  // lịch sử có sẵn của từng người, để mở lại mà không tốn lượt
+  [['lan','sanpham','Tape-in',75], ['lan','doithu','Bellami Hair',140], ['vy','doithu','Luxy Hair',95], ['vy','tukhoa','thin hair, fine hair',160], ['ha','sanpham','K-tip',120], ['ngoc','doithu','Perfect Locks',110], ['kha','sanpham','Clip-in',60]].forEach(([ai, kieu, gi, p]) => {
+    const r = {id:khoa('r'), kieu, gi, so:20, kenh:['tiktok','fb','fbads'], loai:'video', san_pham:kieu === 'sanpham' ? gi : null, brand:'Macsara', mo_ta:gi, tt:'xong', nguoi_chay:ai, created_at:truoc(p)};
+    r.ket_qua = timThat(r); DB.luot_research.push(r); nghiY(r, r, truoc(p - 2)); });
   let so = DB.orders.length + 11;
   // moc: [người, trạng thái mới, số phút trước]
   const don = (title, o, moc, spec = {}) => {
@@ -53,12 +89,13 @@ setInterval(() => {
     if(r.kieu === 'them'){ const y = DB.y_tuong.find(x => x.id === r.y_tuong); if(!y) return;
       Object.assign(y, {hook:y.hook || 'Nobody told me this before I bought mine.', cta:y.cta || 'Find your match', diem:y.diem || 7, vi_sao:y.vi_sao || 'Câu hỏi có thật của khách nên dễ giữ người xem tới cuối.', canh:y.canh?.length ? y.canh : ['Câu mở đầu nói thẳng vào vấn đề','Cho thấy câu trả lời bằng hình','Lời mời'],
         them:{hook:['Wait until you see the back.', 'I asked three stylists. Same answer.'], luu_y:['Nên có cảnh cận chân tóc, khách xem kỹ chỗ này nhất.', 'Tránh hứa "không hại tóc", dễ bị nền tảng từ chối quảng cáo.']}});
-      y.nguon = [...(y.nguon || []), {ten:'Đối thủ C', ngay:66, url:'https://example.com/quang-cao-66'}]; return; }
+      const co = (y.nguon || []).map(q => q.url), q = timThat({kieu:'sanpham', gi:y.san_pham || 'Clip-in', so:30, kenh:['tiktok','fbads']}).find(q => !co.includes(q.url)); if(q) y.nguon = [...(y.nguon || []), q]; return; }
+    if(r.kieu === 'taoy'){ const goc = DB.luot_research.find(x => x.id === r.tu); if(goc && !nghiY(goc, {...goc, nguoi_chay:r.nguoi_chay}, nay)) goc.ghi_chu = 'Demo đã hết mẫu ý cho lượt này. Bản thật thì AI viết ý mới từ chính các video đã lưu.'; return; }
+    if(r.kieu !== 'tunghi'){ r.ket_qua = timThat(r); if(!r.ket_qua.length) r.ghi_chu = `Không thấy video nào. Demo chỉ tìm trong ${DOI_THU.length} video thật đã lấy sẵn ngày 20/12/2026, thử: thin hair, damage, ponytail, color, curly, tutorial, holiday.`; nghiY(r, r, nay); return; }
     const sp = r.san_pham || 'Tape-in', chung = {research_id:r.id, san_pham:sp, loai:r.loai || 'video', brand:r.brand, nguoi:r.nguoi_chay, giay:(r.loai || 'video') === 'video' ? 15 : null, nen_lam:false, de_xuat:false, created_at:nay};
     const ngan = r.gi.length > 48 ? r.gi.slice(0, 45).trimEnd() + '…' : r.gi;
-    const ds = r.kieu === 'tunghi' ? [['Trả lời thẳng: ' + ngan, 'You asked. Here is the honest answer.', r.gi, 'Ask us anything', 8, 'Giữ đúng ý của bạn, mở đầu bằng chính câu khách hỏi.'], ['Kể chuyện: ' + ngan, 'I was wrong about this for two years.', 'Cùng ý đó nhưng kể qua một nhân vật từng hiểu sai.', 'See how it works', 7, 'Dạng kể chuyện hợp khách chưa biết sản phẩm.']]
-      : [['Đếm số lần khách khen', 'Three strangers asked about my hair today.', 'Kể lại một ngày, mỗi lời khen là một cảnh.', 'Find your match', 7], ['Mở hộp và so màu ngay', 'Unbox it with me. Will it match?', 'Người xem chờ câu trả lời tới cuối.', 'Check your shade', 6]];
-    ds.forEach(([tieu_de, hook, goc, cta, diem, vi_sao]) => DB.y_tuong.push({...chung, id:khoa('y'), ma:maYt(), tieu_de, hook, goc, cta, diem, vi_sao:vi_sao || `Rút ra từ ${r.so} quảng cáo, tìm theo ${r.gi}.`, canh:['Câu mở đầu nói thẳng vào vấn đề','Cận cảnh tóc dưới nắng','Kết quả và lời mời'],
-      nguon:r.kieu === 'tunghi' ? [] : [{ten:r.kieu === 'doithu' ? r.gi : 'Đối thủ B', ngay:72, url:'https://example.com/quang-cao-72'}]})); });
+    const ds = [['Trả lời thẳng: ' + ngan, 'You asked. Here is the honest answer.', r.gi, 'Ask us anything', 8, 'Giữ đúng ý của bạn, mở đầu bằng chính câu khách hỏi.'], ['Kể chuyện: ' + ngan, 'I was wrong about this for two years.', 'Cùng ý đó nhưng kể qua một nhân vật từng hiểu sai.', 'See how it works', 7, 'Dạng kể chuyện hợp khách chưa biết sản phẩm.']];
+    ds.forEach(([tieu_de, hook, goc, cta, diem, vi_sao]) => DB.y_tuong.push({...chung, id:khoa('y'), ma:maYt(), tieu_de, hook, goc, cta, diem, vi_sao, canh:['Câu mở đầu nói thẳng vào vấn đề','Cận cảnh tóc dưới nắng','Kết quả và lời mời'],
+      nguon:r.san_pham ? timThat({kieu:'sanpham', gi:r.san_pham, so:2, kenh:['tiktok']}) : []})); });
 }, 3000);
 </script>

@@ -5,7 +5,7 @@ const thay = (a, b) => { const n = t.split(a).length - 1; if (n !== 1) throw new
 const logo = 'data:image/png;base64,' + fs.readFileSync(p.join(__dirname, '..', 'web', 'icon-192.png')).toString('base64');
 const cdn = t.match(/<script src="https:\/\/cdn[^>]*supabase[^>]*><\/script>/);
 if (!cdn) throw new Error('không thấy thư viện Supabase');
-thay(cdn[0], doc('du-lieu-gia.html').trim() + '\n' + doc('du-lieu-ai.html').trim());
+thay(cdn[0], doc('du-lieu-gia.html').trim() + '\n' + doc('du-lieu-ai.html').trim().replace('/*DOI_THU*/[]', () => JSON.stringify(JSON.parse(doc('doi-thu.json')))));
 t = t.replace(/const SUPA_URL = '[^']*'/, "const SUPA_URL = ''").replace(/const SUPA_KEY = '[^']*'/, "const SUPA_KEY = ''").replaceAll('icon-192.png', logo);
 thay('<body>', '<body>\n' + doc('thanh-chon-vai.html').trim());
 thay('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'">');

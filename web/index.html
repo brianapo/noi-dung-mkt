@@ -106,6 +106,8 @@ main{flex:1;overflow-x:clip;background:var(--bg);border:1px solid var(--line);bo
 .ghep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .ghep>div{border:1px solid var(--line-2);border-radius:12px;padding:12px;min-width:0;overflow-wrap:anywhere} .ghep>div.day{border-color:var(--accent);background:var(--accent-soft)} .ghep .hang{gap:6px;margin-top:6px} @media (max-width:640px){.ghep{grid-template-columns:1fr}}
 .br{display:inline-block;padding:1px 8px;border-radius:7px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid var(--line-2);color:var(--ink-2)} .br.dieu{background:var(--warn-soft);color:var(--warn);border-color:transparent} .br.ai:not(.dieu){background:var(--tim-soft);color:var(--tim);border-color:transparent}
 .chonbr{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0;min-width:0} .chonbr legend{padding:0} .chonbr label{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 13px;border:1px solid var(--line-2);border-radius:10px;cursor:pointer;font-weight:600} .chonbr input{width:18px;height:18px;accent-color:var(--accent)}
+.vid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start} .vid article{border:1px solid var(--line-2);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere;background:var(--card)} .vid iframe{display:block;width:100%;aspect-ratio:9/16;border:0;border-radius:10px;margin-top:12px;background:#000}
+.vid .so2{display:flex;flex-wrap:wrap;gap:2px 14px;margin:10px 0 0;font-size:13px;color:var(--muted)} .vid .so2 b{color:var(--ink);font-variant-numeric:tabular-nums}
 .nv{display:inline-block;padding:2px 9px;border-radius:7px;font-size:12.5px;font-weight:700;white-space:nowrap;background:var(--ok-soft);color:var(--ok)}
 .nv.cham{background:var(--warn-soft);color:var(--warn)} .nv.tre{background:var(--crit-soft);color:var(--crit)}
 .the>.dauthe{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
@@ -688,9 +690,14 @@ function oAi(o){
 }
 // order sinh ra từ trang AI Content: người làm cần thấy vì sao chọn ý này
 const YT_LOAI = {video:'Video', image:'Ảnh', copy:'Bài chữ'};
+// nguồn nghiên cứu. Mỗi video lưu: kenh, ten, url, mo_ta, xem, thich, giay, ngay_dang, hoặc chay_tu với FB Ads; luc là ngày lấy số, qua là dịch vụ đã lấy
+const KENH = {tiktok:'TikTok', fb:'Facebook', fbads:'FB Ads'};
+const soGon = v => v >= 1e6 ? soLe(Math.round(v / 1e5) / 10) + ' triệu' : v >= 1e4 ? so(Math.round(v / 1e3)) + ' nghìn' : so(v);
+const ngayChay = q => q.chay_tu ? Math.max(0, Math.round((Date.parse(q.luc || homNay()) - Date.parse(q.chay_tu)) / 864e5)) : null;
+const soVid = q => [q.xem != null && [soGon(q.xem), 'lượt xem'], q.thich != null && [soGon(q.thich), 'thích'], q.giay && [q.giay, 'giây'], q.chay_tu && ['chạy ' + so(ngayChay(q)), 'ngày'], q.dang && [esc(q.dang), '']].filter(Boolean);
 const thanYt = y => `<dl class="cach" style="margin:0">${[['Hook', y.hook && `<b>${esc(y.hook)}</b>`], ['Góc', esc(y.goc)], ['CTA', esc(y.cta)], ['Vì sao', esc(y.vi_sao)]].filter(x => x[1]).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
   ${y.them ? `<div class="be" style="margin-top:12px"><b>Nghiên cứu thêm</b><ul style="margin:4px 0 0;padding-left:20px">${y.them.hook.map(h => `<li style="padding:2px 0">Hook khác: ${esc(h)}</li>`).join('')}${y.them.luu_y.map(h => `<li style="padding:2px 0">${esc(h)}</li>`).join('')}</ul></div>` : ''}
-  ${y.canh?.length || y.nguon?.length ? `<details><summary>${[y.canh?.length ? `${y.canh.length} ${y.loai === 'video' ? 'cảnh' : 'ý chính'}` : '', y.nguon?.length ? `${y.nguon.length} quảng cáo gốc` : ''].filter(Boolean).join(' và ')}</summary><ol style="margin:6px 0 10px;padding-left:20px">${(y.canh || []).map(c => `<li style="padding:2px 0">${esc(c)}</li>`).join('')}</ol>${(y.nguon || []).map(q => `<div class="muc hang be"><b>${esc(q.ten)}</b><span class="mo">đang chạy ${so(q.ngay)} ngày</span>${lienKet(q.url, 'Xem quảng cáo')}</div>`).join('')}</details>` : ''}`;
+  ${y.canh?.length || y.nguon?.length ? `<details><summary>${[y.canh?.length ? `${y.canh.length} ${y.loai === 'video' ? 'cảnh' : 'ý chính'}` : '', y.nguon?.length ? `${y.nguon.length} video, quảng cáo gốc` : ''].filter(Boolean).join(' và ')}</summary><ol style="margin:6px 0 10px;padding-left:20px">${(y.canh || []).map(c => `<li style="padding:2px 0">${esc(c)}</li>`).join('')}</ol>${(y.nguon || []).map(q => `<div class="muc be"><div class="hang"><span class="br">${KENH[q.kenh] || 'Nguồn'}</span><b>${esc(q.ten)}</b><span class="mo">${soVid(q).map(x => x.join(' ')).join(' · ')}</span>${lienKet(q.url, 'Mở bản gốc')}</div>${q.mo_ta ? `<p class="mo" style="margin-top:4px">${esc(q.mo_ta)}</p>` : ''}</div>`).join('')}</details>` : ''}`;
 const oYt = y => !y ? '' : `<section class="the"><div class="dauthe"><div><h2>Ý tưởng gốc ${esc(y.ma)}</h2>${y.nguon?.length ? '<p>Có tham khảo quảng cáo đối thủ. Học cách làm, không chép hình hay lời.</p>' : ''}</div></div>${thanYt(y)}</section>`;
 // tiến trình chạy ở máy khác nên hỏi lại định kỳ; không vẽ lại cả trang khi người dùng đang gõ dở
 let AI_HOI = false;
@@ -700,7 +707,7 @@ async function hoiAi(){
   if(!dang) return;
   AI_HOI = true; const luot = LUOT;
   try{
-    const ban = () => document.querySelector('main details[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || [...document.querySelectorAll('main textarea')].some(e => e.value !== e.defaultValue);
+    const ban = () => document.querySelector('main details[open], main .vid iframe') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || [...document.querySelectorAll('main textarea')].some(e => e.value !== e.defaultValue);
     if(trang === 'y-tuong'){ const r = await doc(sb.from('luot_research').select('*')); if(luot !== LUOT || r.filter(x => x.tt === 'chay').length >= YT.chay) return;
       if(!ban()){ await ve(); bao('AI tìm xong, có kết quả mới'); } else if($('#ytMoi')) $('#ytMoi').hidden = false; return; }
     await napAi(); if(luot !== LUOT) return;
@@ -1143,49 +1150,89 @@ let HQ = 30;
    AI CONTENT: tìm ý, lên ý, nghiên cứu thêm, rồi bấm một nút là thành order
    ============================================================ */
 const AI_LUOT_NGAY = 5;      // mỗi lượt AI tốn tiền nên nhân viên có hạn mỗi ngày; leader và quản lý không giới hạn
-const YT = {loc:'nen', kieu:'tunghi', chay:0, ds:[]};
-const YT_KIEU = {tunghi:['Ý của tôi','Ý của bạn *'], doithu:['Quảng cáo đối thủ','Chọn đối thủ'], tukhoa:['Từ khóa','Từ khóa, cách nhau bằng dấu phẩy *'], sanpham:['Sản phẩm','Chọn sản phẩm']};
-const YT_CHON = {doithu:['Đối thủ A','Đối thủ B','Đối thủ C'], sanpham:['Clip-in','Halo','Tape-in','Genius weft','K-tip']};
+const YT = {loc:'nen', kieu:'tunghi', chay:0, ds:[], rs:[], ls:'toi', kenh:'', xep:'xem'};
+const YT_GIU_NGAY = 14;      // trong chừng này ngày mà tìm lại đúng thứ đã tìm thì mời mở kết quả cũ
+const YT_KIEU = {tunghi:['Ý của tôi','Ý của bạn *'], doithu:['Đối thủ','Chọn đối thủ'], tukhoa:['Từ khóa','Từ khóa, cách nhau bằng dấu phẩy *'], sanpham:['Sản phẩm','Chọn sản phẩm']};
+const YT_CHON = {doithu:['Bellami Hair','Luxy Hair','Perfect Locks'], sanpham:['Clip-in','Halo','Tape-in','Genius weft','K-tip']};
 const optDs = ds => opt(Object.fromEntries(ds.map(x => [x, x])));
 const oYtNhap = k => `<div class="${k === 'tunghi' ? 'rong' : ''}"><label class="nhan" for="yt_gi">${YT_KIEU[k][1]}</label>${
   k === 'tunghi' ? '<textarea class="o" id="yt_gi" name="gi" rows="3" required placeholder="VD: khách hay hỏi đeo tape-in có gội đầu được không, muốn làm một video trả lời cho vui"></textarea>'
   : k === 'tukhoa' ? '<input class="o" id="yt_gi" name="gi" required placeholder="thin hair, hair extensions before after">' : `<select class="o" id="yt_gi" name="gi">${optDs(YT_CHON[k])}</select>`}</div>
   ${k === 'tunghi' ? `<div><label class="nhan" for="yt_sp">Sản phẩm</label><select class="o" id="yt_sp" name="sp"><option value="">Chưa rõ</option>${optDs(YT_CHON.sanpham)}</select></div>`
-  : '<div><label class="nhan" for="yt_so">Số quảng cáo xem</label><select class="o" id="yt_so" name="so"><option>30</option><option>60</option><option>100</option></select></div>'}`;
+  : `<div><label class="nhan" for="yt_so">Lấy tối đa mỗi nguồn</label><select class="o" id="yt_so" name="so"><option value="10">10 video</option><option value="20">20 video</option><option value="30">30 video</option></select></div>
+  <fieldset class="chonbr rong"><legend class="nhan">Tìm ở đâu</legend>${Object.entries(KENH).map(([a, t]) => `<label><input type="checkbox" name="kenh" value="${a}" checked> ${t}</label>`).join('')}</fieldset>`}`;
 const oYtNut = (k, het) => `<button class="nut chinh" value="ai"${het ? ' disabled' : ''}>${k === 'tunghi' ? 'Nhờ AI phát triển' : 'Tìm ý tưởng'}</button>${k === 'tunghi' ? '<button class="nut" value="luu">Chỉ lưu ý này</button>' : ''}`;
 async function veYTuong(luot){
   const [, tatCa, rs, don, ng] = await Promise.all([napDS(), doc(sb.from('y_tuong').select('*')), doc(sb.from('luot_research').select('*')), doc(sb.from('orders').select('id, code, status, spec')), doc(sb.from('profiles').select('id, full_name'))]);
   if(luot !== LUOT) return;
   const moi = (a,b) => String(b.created_at).localeCompare(String(a.created_at)), chay = rs.filter(r => r.tt === 'chay'), dung = {}, ten = Object.fromEntries(ng.map(p => [p.id, p.full_name])), yt = tatCa.filter(ytCuaBrand);
   don.forEach(o => { if(o.spec?.y_tuong && o.status !== 'cancelled') (dung[o.spec.y_tuong] ||= []).push(o); });
-  yt.sort((a,b) => moi(a,b) || (b.diem || 0) - (a.diem || 0)); YT.ds = yt; YT.chay = chay.length;
+  yt.sort((a,b) => moi(a,b) || (b.diem || 0) - (a.diem || 0)); YT.ds = yt; YT.chay = chay.length; YT.rs = rs.sort(moi);
   // so_order do database đếm cả order của bộ phận khác mà người này không xem được, để khỏi đặt trùng
   const soDon = y => Math.max(y.so_order || 0, dung[y.id]?.length || 0);
   const LOC_YT = {nen:['Nên làm', y => y.nen_lam || y.de_xuat], cua:['Của tôi', y => y.nguoi === ME.id], chua:['Chưa có order', y => !soDon(y)], het:['Tất cả', () => true]}, ds = yt.filter(LOC_YT[YT.loc][1]);
   const con = chonYt() ? Infinity : Math.max(0, AI_LUOT_NGAY - rs.filter(r => r.nguoi_chay === ME.id && new Date(r.created_at).toDateString() === new Date().toDateString()).length), dsBr = brandCua(ME), k = YT.kieu; YT.con = con;
   const dangTim = chay.filter(r => r.kieu !== 'them' && (r.nguoi_chay === ME.id || chonYt()));
-  app.innerHTML = dauTrang('AI Content', 'Nghĩ ý hoặc tìm ý ở đây trước, chọn được rồi thì tạo order luôn') + `
-    <section class="the"><div class="dauthe"><div><h2>Lên ý tưởng mới</h2><p>Ghi ý bạn đang có để AI phát triển, hoặc để AI tìm từ quảng cáo đang chạy lâu</p></div></div>
+  const theY = y => { const cua = y.nguoi === ME.id, them = chay.some(r => r.kieu === 'them' && r.y_tuong === y.id), goc = y.research_id && location.hash.split('/')[2] !== y.research_id && rs.find(r => r.id === y.research_id && r.ket_qua?.length);
+      return `<section class="the" data-yt="${y.id}"><div class="dauthe"><div><h2>${esc(y.tieu_de)}</h2><p>${[y.ma, YT_LOAI[y.loai], y.giay && y.loai === 'video' ? y.giay + ' giây' : '', y.san_pham, THEO_BRAND ? y.brand : '', y.nguoi ? (cua ? 'của tôi' : 'của ' + (ten[y.nguoi] || '')) : ''].filter(Boolean).map(esc).join(' · ')}</p></div><div class="gian"></div>${y.nen_lam ? '<span class="tt xong">Leader chọn</span>' : y.de_xuat ? '<span class="tt cho">Content đề xuất</span>' : ''}</div>
+      ${thanYt(y)}
+      ${y.diem ? `<p class="be" style="margin-top:12px">AI tự chấm <b>${y.diem}/10</b> <span class="mo">· điểm để tham khảo, chưa phải kết quả chạy thật</span></p>` : ''}
+      ${dung[y.id] ? `<p class="be" style="margin-top:6px">Đã có order: ${dung[y.id].map(o => `${DS.some(x => x.id === o.id) ? `<a href="#/don/${o.id}">${esc(o.code)}</a>` : esc(o.code)} (${TT[o.status][0]})`).join(', ')}${soDon(y) > dung[y.id].length ? ` và ${soDon(y) - dung[y.id].length} order của bộ phận khác` : ''}</p>` : soDon(y) ? `<p class="be" style="margin-top:6px">Bộ phận khác đã đặt ${soDon(y)} order từ ý này</p>` : ''}
+      <div class="hang" style="margin-top:12px">${duocTao() ? `<a class="nut nho chinh" href="#/moi/yt-${y.id}">${soDon(y) ? 'Tạo thêm order' : 'Tạo order từ ý này'}</a>` : ''}${goc ? `<a class="nut nho" href="#/y-tuong/${goc.id}">Xem ${goc.ket_qua.length} video đã tìm</a>` : ''}${
+        chonYt() ? `<button class="nut nho" data-viec="ytNen" data-id="${y.id}">${y.nen_lam ? 'Bỏ chọn' : 'Chọn để làm'}</button>` : laContent() && cua && !y.nen_lam ? `<button class="nut nho" data-viec="ytDeXuat" data-id="${y.id}">${y.de_xuat ? 'Rút đề xuất' : 'Đề xuất cho bên đặt order'}</button>` : ''}${
+        them ? '<span class="tt lam">AI đang nghiên cứu</span>' : y.them ? '' : `<button class="nut nho" data-viec="ytThem" data-id="${y.id}"${con ? '' : ' disabled title="Hết lượt AI hôm nay"'}>Nghiên cứu thêm</button>`}${
+        cua && !soDon(y) && !y.nen_lam && !them ? `<button class="nut nho do" data-viec="ytXoa" data-id="${y.id}">Xóa</button>` : ''}</div></section>`; };
+  const lsu = rs.filter(r => !['them','taoy'].includes(r.kieu)), phu = location.hash.split('/')[2];
+  if(phu){ app.innerHTML = phu === 'lich-su' ? oLichSu(lsu, ten, yt) : oKetQua(lsu.find(r => r.id === phu), ten, yt.filter(y => y.research_id === phu), theY, chay.some(r => r.tu === phu)); return; }
+  const gan = lsu.filter(r => r.nguoi_chay === ME.id && r.tt === 'xong').slice(0, 4), soLs = lsu.filter(r => r.nguoi_chay === ME.id || chonYt()).length;
+  app.innerHTML = dauTrang('AI Content', 'Nghĩ ý hoặc tìm ý ở đây trước, chọn được rồi thì tạo order luôn', `<a class="nut" href="#/y-tuong/lich-su">${ic('clock')}Đã nghiên cứu (${soLs})</a>`) + `
+    <section class="the"><div class="dauthe"><div><h2>Lên ý tưởng mới</h2><p>Ghi ý bạn đang có để AI phát triển, hoặc để AI tìm từ video nhiều lượt xem và quảng cáo chạy lâu của đối thủ</p></div></div>
       <form id="fYt"><div class="luoi">
         <div><label class="nhan" for="yt_kieu">Bắt đầu từ</label><select class="o" id="yt_kieu" name="kieu">${opt(Object.fromEntries(Object.entries(YT_KIEU).map(([a, v]) => [a, v[0]])), k)}</select></div>
         <div><label class="nhan" for="yt_loai">Dạng nội dung</label><select class="o" id="yt_loai" name="loai">${opt(YT_LOAI)}</select></div>
         ${THEO_BRAND && dsBr.length > 1 ? `<div><label class="nhan" for="yt_brand">Brand</label><select class="o" id="yt_brand" name="brand">${optDs(dsBr)}</select></div>` : ''}
         <div id="yt_o" style="display:contents">${oYtNhap(k)}</div></div>
-        <div class="hang" style="margin-top:14px"><span class="hang" id="yt_nut">${oYtNut(k, !con)}</span><span class="mo be">${con === Infinity ? 'Mỗi lượt AI ước tính khoảng 0,6 USD.' : con ? `Hôm nay bạn còn ${con} lượt AI.` : 'Hết lượt AI hôm nay. Vẫn ghi và lưu ý của bạn được.'}</span></div></form>
+        <div class="hang" style="margin-top:14px"><span class="hang" id="yt_nut">${oYtNut(k, !con)}</span><span class="mo be">${con === Infinity ? 'Mỗi lượt AI ước tính khoảng 0,6 USD.' : con ? `Hôm nay bạn còn ${con} lượt AI.` : 'Hết lượt AI hôm nay. Vẫn ghi ý và mở lại kết quả cũ được.'}</span></div><div id="yt_trung" role="status"></div></form>
+      ${gan.length ? `<div style="margin-top:16px"><span class="nhan">Bạn đã nghiên cứu, mở lại không tốn lượt</span><div class="hang">${gan.map(r => `<a class="nut nho" href="#/y-tuong/${r.id}">${esc(tenLuot(r))}</a>`).join('')}</div></div>` : ''}
       ${dangTim.map(r => `<p style="margin-top:12px"><span class="tt lam">AI đang làm</span> ${esc(r.mo_ta)}${r.nguoi_chay === ME.id ? '' : `, ${esc(ten[r.nguoi_chay])} chạy`}</p>`).join('')}</section>
     <p id="ytMoi" hidden style="margin-top:16px"><button class="nut" data-ytloc="${YT.loc}">AI tìm xong, xem kết quả mới</button></p>
     <div class="loc" style="margin:16px 0">${Object.entries(LOC_YT).map(([a, [t, fn]]) => `<button data-ytloc="${a}" aria-pressed="${YT.loc === a}">${t} <b>${yt.filter(fn).length}</b></button>`).join('')}</div>
-    ${ds.length ? `<div class="luoi ns" style="margin-top:0">${ds.map(y => { const cua = y.nguoi === ME.id, them = chay.some(r => r.kieu === 'them' && r.y_tuong === y.id);
-      return `<section class="the" data-yt="${y.id}"><div class="dauthe"><div><h2>${esc(y.tieu_de)}</h2><p>${[y.ma, YT_LOAI[y.loai], y.giay && y.loai === 'video' ? y.giay + ' giây' : '', y.san_pham, THEO_BRAND ? y.brand : '', y.nguoi ? (cua ? 'của tôi' : 'của ' + (ten[y.nguoi] || '')) : ''].filter(Boolean).map(esc).join(' · ')}</p></div><div class="gian"></div>${y.nen_lam ? '<span class="tt xong">Leader chọn</span>' : y.de_xuat ? '<span class="tt cho">Content đề xuất</span>' : ''}</div>
-      ${thanYt(y)}
-      ${y.diem ? `<p class="be" style="margin-top:12px">AI tự chấm <b>${y.diem}/10</b> <span class="mo">· điểm để tham khảo, chưa phải kết quả chạy thật</span></p>` : ''}
-      ${dung[y.id] ? `<p class="be" style="margin-top:6px">Đã có order: ${dung[y.id].map(o => `${DS.some(x => x.id === o.id) ? `<a href="#/don/${o.id}">${esc(o.code)}</a>` : esc(o.code)} (${TT[o.status][0]})`).join(', ')}${soDon(y) > dung[y.id].length ? ` và ${soDon(y) - dung[y.id].length} order của bộ phận khác` : ''}</p>` : soDon(y) ? `<p class="be" style="margin-top:6px">Bộ phận khác đã đặt ${soDon(y)} order từ ý này</p>` : ''}
-      <div class="hang" style="margin-top:12px">${duocTao() ? `<a class="nut nho chinh" href="#/moi/yt-${y.id}">${soDon(y) ? 'Tạo thêm order' : 'Tạo order từ ý này'}</a>` : ''}${
-        chonYt() ? `<button class="nut nho" data-viec="ytNen" data-id="${y.id}">${y.nen_lam ? 'Bỏ chọn' : 'Chọn để làm'}</button>` : laContent() && cua && !y.nen_lam ? `<button class="nut nho" data-viec="ytDeXuat" data-id="${y.id}">${y.de_xuat ? 'Rút đề xuất' : 'Đề xuất cho bên đặt order'}</button>` : ''}${
-        them ? '<span class="tt lam">AI đang nghiên cứu</span>' : y.them ? '' : `<button class="nut nho" data-viec="ytThem" data-id="${y.id}"${con ? '' : ' disabled title="Hết lượt AI hôm nay"'}>Nghiên cứu thêm</button>`}${
-        cua && !soDon(y) && !y.nen_lam && !them ? `<button class="nut nho do" data-viec="ytXoa" data-id="${y.id}">Xóa</button>` : ''}</div></section>`; }).join('')}</div>`
+    ${ds.length ? `<div class="luoi ns" style="margin-top:0">${ds.map(theY).join('')}</div>`
       : `<div class="the trong"><p>${YT.loc === 'nen' ? 'Chưa có ý nào được chọn hay đề xuất.' : YT.loc === 'cua' ? 'Bạn chưa có ý nào. Ghi một ý ở ô phía trên để bắt đầu.' : 'Không còn ý tưởng nào ở mục này.'}</p>${YT.loc === 'het' ? '' : '<button class="nut" data-ytloc="het">Xem tất cả</button>'}</div>`}`;
 }
+const tenLuot = r => r.kieu === 'tunghi' ? (r.gi.length > 40 ? r.gi.slice(0, 38).trimEnd() + '…' : r.gi) : r.gi;
+const demKenh = ds => Object.entries(KENH).map(([k, t]) => [t, ds.filter(q => q.kenh === k).length]).filter(x => x[1]).map(x => x[0] + ' ' + x[1]).join(', ');
+// lịch sử: nhân viên thấy lượt của mình, leader content và quản lý xem được cả nhóm
+function oLichSu(rs, ten, yt){
+  const ds = rs.filter(r => r.nguoi_chay === ME.id || (chonYt() && YT.ls === 'het'));
+  return dauTrang('Đã nghiên cứu', 'Mở lại video và ý tưởng đã tìm, không tốn lượt AI', `${chonYt() ? `<div class="doi" role="group" aria-label="Lượt của ai">${[['toi','Của tôi'],['het','Cả nhóm']].map(([k, c]) => `<button data-ytls="${k}" aria-pressed="${YT.ls === k}">${c}</button>`).join('')}</div>` : ''}<a class="nut" href="#/y-tuong">Về AI Content</a>`) +
+    (ds.length ? `<section class="the">${ds.map(r => { const kq = r.ket_qua || [], n = yt.filter(y => y.research_id === r.id).length;
+      return `<div class="muc hang"><div style="flex:1 1 240px;min-width:0"><a href="#/y-tuong/${r.id}"><b>${esc(tenLuot(r))}</b></a><div class="mo be">${[YT_KIEU[r.kieu]?.[0], r.nguoi_chay === ME.id ? '' : ten[r.nguoi_chay], gio(r.created_at)].filter(Boolean).map(esc).join(' · ')}</div></div>
+        <span class="be">${r.tt === 'chay' ? '<span class="tt lam">AI đang làm</span>' : [demKenh(kq), n ? n + ' ý tưởng' : ''].filter(Boolean).join(' · ') || 'Không có kết quả'}</span><a class="nut nho" href="#/y-tuong/${r.id}">Mở lại</a></div>`; }).join('')}</section>`
+      : '<div class="the trong"><p>Chưa có lượt nghiên cứu nào. Tìm lần đầu ở AI Content, kết quả sẽ được giữ ở đây.</p><a class="nut" href="#/y-tuong">Về AI Content</a></div>');
+}
+// một lượt đã tìm: video gốc và các ý rút ra từ đó
+function oKetQua(r, ten, yt, theY, dangTao){
+  const ve = '<a class="nut" href="#/y-tuong/lich-su">Tất cả lượt đã tìm</a>';
+  if(!r) return dauTrang('Không thấy lượt này', 'Có thể đã bị xóa', ve);
+  const kq = r.ket_qua || [], co = Object.keys(KENH).filter(k => kq.some(q => q.kenh === k)), loc = co.includes(YT.kenh) ? YT.kenh : '', diem = {xem:q => q.xem ?? -1, thich:q => q.xem && q.thich ? q.thich / q.xem : -1, lau:q => ngayChay(q) ?? -1, moi:q => Date.parse(q.ngay_dang || q.chay_tu) || 0};
+  const xep = loc === 'fbads' && ['xem','thich'].includes(YT.xep) ? 'lau' : YT.xep, ds = kq.map((q, i) => [q, i]).filter(x => !loc || x[0].kenh === loc).sort((a, b) => diem[xep](b[0]) - diem[xep](a[0])), qua = [...new Set(kq.map(q => q.qua).filter(Boolean))].join(', ');
+  return dauTrang(esc(tenLuot(r)), [YT_KIEU[r.kieu]?.[0], (r.nguoi_chay === ME.id ? 'bạn' : ten[r.nguoi_chay] || '') + ' tìm ' + gio(r.created_at)].filter(Boolean).map(esc).join(' · '), ve) + `
+    <p id="ytMoi" hidden style="margin-bottom:16px"><button class="nut" data-ytloc="${YT.loc}">AI làm xong, xem kết quả mới</button></p>
+    ${r.tt === 'chay' ? '<section class="the"><p><span class="tt lam">AI đang làm</span> Xong sẽ tự hiện ở đây, bạn đi làm việc khác cũng được.</p></section>' : ''}
+    ${r.ghi_chu ? `<section class="the" style="margin-bottom:16px"><p>${esc(r.ghi_chu)}</p></section>` : ''}
+    ${kq.length ? `<section class="the"><div class="dauthe"><div><h2>${kq.length} video và quảng cáo</h2><p>${[demKenh(kq), kq[0].luc ? `số liệu ngày ${ngay(kq[0].luc)}${qua ? ', lấy qua ' + esc(qua) : ''}` : ''].filter(Boolean).join(' · ')}. Học cách làm, không chép hình hay lời.</p></div></div>
+      <div class="hang" style="margin-bottom:14px"><div class="loc">${[['', 'Tất cả'], ...co.map(k => [k, KENH[k]])].map(([k, t]) => `<button data-ytkenh="${k}" aria-pressed="${loc === k}">${t} <b>${kq.filter(q => !k || q.kenh === k).length}</b></button>`).join('')}</div><div class="gian"></div>
+        <select class="o" id="yt_xep" style="width:auto" aria-label="Xếp theo">${opt({...(loc === 'fbads' ? {} : {xem:'Nhiều lượt xem', thich:'Tỉ lệ thích cao'}), ...(kq.some(q => q.chay_tu) ? {lau:'Quảng cáo chạy lâu'} : {}), moi:'Mới nhất'}, xep)}</select></div>
+      <div class="vid">${ds.map(([q, i]) => `<article><div class="hang"><span class="br">${KENH[q.kenh]}</span>${q.qc && q.kenh !== 'fbads' ? '<span class="br">Có tài trợ</span>' : ''}<b>${esc(q.ten)}</b></div>
+        <p style="margin-top:8px">${esc(q.mo_ta)}</p>${q.hook ? `<p class="be" style="margin-top:6px"><span class="mo">Câu mở đầu:</span> "${esc(q.hook)}"</p>` : ''}
+        <p class="so2">${soVid(q).map(([a, b]) => `<span><b>${a}</b> ${b}</span>`).join('')}${q.ngay_dang ? `<span>đăng ${ngay(q.ngay_dang)}</span>` : ''}</p>
+        <div class="hang" style="margin-top:12px">${nhungVid(q) ? `<button class="nut nho" data-ytxem="${r.id}|${i}">Xem tại đây</button>` : ''}${lienKet(q.url, 'Mở bản gốc')}<button class="nut nho" data-viec="ytTu" data-id="${r.id}" data-i="${i}">Lưu thành ý</button></div></article>`).join('')}</div></section>` : ''}
+    <div class="dauthe hang" style="margin:22px 0 0"><h2 style="font-size:17px">${yt.length ? yt.length + ' ý tưởng từ lượt này' : 'Chưa có ý tưởng từ lượt này'}</h2><div class="gian"></div>${dangTao ? '<span class="tt lam">AI đang nghĩ thêm ý</span>' : kq.length ? `<button class="nut nho" data-viec="ytTao" data-id="${r.id}"${YT.con ? '' : ' disabled title="Hết lượt AI hôm nay"'}>AI nghĩ thêm ý từ các video này</button>` : ''}</div>
+    ${yt.length ? `<div class="luoi ns">${yt.map(theY).join('')}</div>` : ''}`;
+}
+// chỉ nạp trình phát khi người dùng bấm xem; FB Ads không cho nhúng nên mở ở thư viện quảng cáo
+const nhungVid = q => { const u = String(q.url || ''), m = u.match(/^https:\/\/www\.tiktok\.com\/@[\w.]+\/video\/(\d+)$/); return m ? 'https://www.tiktok.com/player/v1/' + m[1] + '?rel=0' : /^https:\/\/www\.facebook\.com\/reel\/\d+$/.test(u) ? 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(u) : ''; };
 async function taoLuotAi(x){
   if(YT.con <= 0) throw new Error(`Bạn đã dùng hết ${AI_LUOT_NGAY} lượt AI hôm nay.`);
   await ghi(sb.from('luot_research').insert({tt:'chay', nguoi_chay:ME.id, ...x}).select('id'));
@@ -1193,9 +1240,16 @@ async function taoLuotAi(x){
 async function chayResearch(f, cach){
   const v = n => (f.elements[n]?.value || '').trim(), k = v('kieu'), gi = v('gi'), dsBr = brandCua(ME), brand = v('brand') || (dsBr.length === 1 ? dsBr[0] : null);
   if(!gi) throw new Error(k === 'tunghi' ? 'Ghi ý của bạn trước.' : 'Nhập từ khóa cần tìm.');
+  const kenh = [...f.querySelectorAll('[name=kenh]:checked')].map(e => e.value), chuan = s => String(s || '').toLowerCase().split(',').map(w => w.trim().replace(/\s+/g, ' ')).filter(Boolean).sort().join(',');
+  if(k !== 'tunghi' && !kenh.length) throw new Error('Chọn ít nhất một nguồn để tìm.');
+  if(k !== 'tunghi' && cach !== 'moi'){
+    const cu = YT.rs.find(r => r.kieu === k && chuan(r.gi) === chuan(gi) && kenh.every(x => (r.kenh || []).includes(x)) && (r.so || 0) >= +v('so') && (r.tt === 'chay' || (r.tt === 'xong' && r.ket_qua?.length && Date.now() - Date.parse(r.created_at) < YT_GIU_NGAY * 864e5)));
+    if(cu){ $('#yt_trung').innerHTML = `<div class="the" style="margin-top:14px;border-color:var(--accent)"><p><b>${cu.nguoi_chay === ME.id ? 'Bạn' : 'Một người khác trong nhóm'} ${cu.tt === 'chay' ? 'đang tìm' : 'đã tìm'} "${esc(cu.gi)}"</b> lúc ${gio(cu.created_at)}${cu.tt === 'chay' ? '.' : `, có ${cu.ket_qua.length} video và quảng cáo.`}</p>
+      <div class="hang" style="margin-top:12px"><a class="nut chinh" href="#/y-tuong/${cu.id}">Mở kết quả đó, không tốn lượt</a><button class="nut" value="moi"${YT.con ? '' : ' disabled'}>Vẫn tìm mới, tốn 1 lượt</button></div></div>`; return false; }
+  }
   const ngan = gi.length > 70 ? gi.slice(0, 67).trimEnd() + '…' : gi;
   if(cach === 'luu') await ghi(sb.from('y_tuong').insert({tieu_de:ngan, goc:gi, loai:v('loai'), san_pham:v('sp') || null, brand, nguoi:ME.id, hook:null, cta:null, vi_sao:null, diem:null, giay:v('loai') === 'video' ? 15 : null, nen_lam:false, de_xuat:false, canh:[], nguon:[]}).select('id'));
-  else await taoLuotAi({kieu:k, gi, loai:v('loai'), san_pham:v('sp') || (k === 'sanpham' ? gi : null), brand, so:+v('so') || null, mo_ta:k === 'tunghi' ? 'Phát triển ý: ' + ngan : `${YT_KIEU[k][0]}: ${ngan}, ${v('so')} quảng cáo`});
+  else await taoLuotAi({kieu:k, gi, loai:v('loai'), san_pham:v('sp') || (k === 'sanpham' ? gi : null), brand, so:+v('so') || null, kenh, mo_ta:k === 'tunghi' ? 'Phát triển ý: ' + ngan : `${YT_KIEU[k][0]}: ${ngan}, ở ${kenh.map(x => KENH[x]).join(', ')}`});
   YT.loc = 'cua'; bao(cach === 'luu' ? 'Đã lưu ý của bạn' : 'AI đang làm, xong sẽ hiện ở mục Của tôi');
 }
 // so video AI với video người làm: cộng hết chi phí, doanh thu rồi mới chia, chỉ tính bài có đủ hai số cùng tiền tệ
@@ -1633,6 +1687,10 @@ const VIEC = {
     if(!confirm('Chuyển order này sang người làm? AI dừng hẳn, bản nháp đã có vẫn giữ. Điểm và giờ tính như video người làm.')) return false;
     await ghi(sb.from('orders').update({spec:{...DON.spec, cach:'nguoi'}}).eq('id', DON.id).eq('status', DON.status).select('id')); bao('Đã chuyển sang người làm'); },
   async ytThem(b){ const y = YT.ds.find(x => x.id === b.dataset.id); await taoLuotAi({kieu:'them', gi:y.tieu_de, y_tuong:y.id, brand:y.brand || null, mo_ta:'Nghiên cứu thêm: ' + y.tieu_de}); bao('AI đang nghiên cứu thêm ý này'); },
+  async ytTao(b){ const r = YT.rs.find(x => x.id === b.dataset.id); await taoLuotAi({kieu:'taoy', gi:r.gi, tu:r.id, loai:r.loai, san_pham:r.san_pham || null, brand:r.brand || null, mo_ta:'Nghĩ thêm ý từ: ' + tenLuot(r)}); bao('AI đang nghĩ thêm ý từ video đã lưu, không tìm lại'); },
+  async ytTu(b){ const r = YT.rs.find(x => x.id === b.dataset.id), q = r.ket_qua[+b.dataset.i];
+    if(YT.ds.some(y => y.nguoi === ME.id && y.research_id === r.id && !y.diem && y.nguon?.[0]?.url === q.url)){ bao('Bạn đã lưu video này thành ý rồi'); return false; }
+    await ghi(sb.from('y_tuong').insert({research_id:r.id, tieu_de:('Theo ' + q.ten + ': ' + q.mo_ta).slice(0, 110), goc:q.mo_ta, loai:r.loai || 'video', san_pham:q.sp || r.san_pham || null, brand:r.brand || null, nguoi:ME.id, hook:null, cta:null, vi_sao:null, diem:null, giay:(r.loai || 'video') === 'video' ? 15 : null, nen_lam:false, de_xuat:false, canh:[], nguon:[q]}).select('id')); bao('Đã lưu vào ý của bạn, xem ở cuối trang'); },
   async ytDeXuat(b){ const y = YT.ds.find(x => x.id === b.dataset.id), dx = !y.de_xuat; await ghi(sb.from('y_tuong').update({de_xuat:dx}).eq('id', y.id).select('id')); bao(dx ? 'Đã đề xuất, bên đặt order thấy ở mục Nên làm' : 'Đã rút đề xuất'); },
   async ytXoa(b){ if(!confirm('Xóa hẳn ý tưởng này? Không lấy lại được.')) return false; await ghi(sb.from('y_tuong').delete().eq('id', b.dataset.id).select('id')); bao('Đã xóa'); },
   async ytNen(b){ const y = YT.ds.find(x => x.id === b.dataset.id), nen = !y.nen_lam; await ghi(sb.from('y_tuong').update({nen_lam:nen}).eq('id', y.id).select('id')); bao(nen ? 'Đã chọn, bên đặt order thấy ở mục Nên làm' : 'Đã bỏ chọn'); },
@@ -1983,6 +2041,10 @@ document.addEventListener('click', e => {
   if(x = t('[data-nhanh]')){ LOC.nhanh = x.dataset.nhanh; veBang(); return; }
   if(x = t('[data-xem]')){ XEM = x.dataset.xem; try{ localStorage.setItem('nd_xem', XEM); }catch(e){} veBang(); return; }
   if(x = t('[data-han]')){ $('#deadline').value = cachNgay(+x.dataset.han); return; }
+  if(x = t('[data-ytls]')){ YT.ls = x.dataset.ytls; ve(); return; }
+  if(x = t('[data-ytkenh]')){ YT.kenh = x.dataset.ytkenh; ve(); return; }
+  if(x = t('[data-ytxem]')){ const [id, i] = x.dataset.ytxem.split('|'), q = YT.rs.find(r => r.id === id)?.ket_qua[+i], u = q && nhungVid(q); if(!u) return;
+    const f = document.createElement('iframe'); f.src = u; f.title = 'Video của ' + q.ten; f.allow = 'fullscreen; encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin'; x.closest('article').append(f); x.remove(); return; }
   if(x = t('[data-ytloc]')){ YT.loc = x.dataset.ytloc; ve(); return; }
   if(x = t('[data-nsbrand]')){ NS.brand = x.dataset.nsbrand; ve(); return; }
   if(x = t('[data-tkbrand]')){ TK.brand = x.dataset.tkbrand; ve(); return; }
@@ -2037,6 +2099,8 @@ document.addEventListener('change', e => {
   if(t.id === 'department'){ $('#work_type').innerHTML = optLoai(t.value); $('#oSpec').innerHTML = oSpec($('#work_type').value, docSpec()); }
   if(t.id === 'work_type'){ $('#oSpec').innerHTML = oSpec(t.value, docSpec()); if(!$('#fOrder').dataset.id) $('#s_effort').value = KL_MAC_DINH[t.value] || 'M'; }
   if($('#oNhom') && ['department','work_type'].includes(t.id)){ const l = $('#work_type').value, cu = $('#s_nhom').value; $('#oNhom').hidden = l === 'copy'; $('#s_nhom').innerHTML = optNhomNhan($('#department').value, l); if(t.id === 'work_type' && l !== 'copy') $('#s_nhom').value = cu; }
+  if(t.id === 'yt_xep'){ YT.xep = t.value; t.blur(); ve(); return; }
+  if(t.closest('#fYt') && $('#yt_trung')) $('#yt_trung').innerHTML = '';
   if(t.id === 'yt_kieu'){ YT.kieu = t.value; $('#yt_o').innerHTML = oYtNhap(t.value); $('#yt_nut').innerHTML = oYtNut(t.value, !YT.con); }
   if(t.closest('#fOrder')) veCach();
   if(t.id === 's_brand' && $('#nguoi')) $('#nguoi').innerHTML = optNguoiForm(t.value, $('#nguoi').value);
