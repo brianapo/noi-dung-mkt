@@ -15,6 +15,7 @@ t = t.replace(/const DUYET_MEDIA = (true|false);/, 'const DUYET_MEDIA = true;');
 t = t.replace(/const VAPID_CONG_KHAI = '[^']*'/, "const VAPID_CONG_KHAI = ''");
 t = t.replace(/const NHAN_SU = (true|false);/, 'const NHAN_SU = true;');
 t = t.replace(/const GHEP = (true|false);/, 'const GHEP = true;');
+t = t.replace(/const THEO_BRAND = (true|false);/, 'const THEO_BRAND = true;');
 thay('id="nutThoat"', 'id="nutThoat" hidden');
 if (/supabase\.co/.test(t)) throw new Error('demo còn địa chỉ Supabase thật');
 for (const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);

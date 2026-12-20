@@ -1,9 +1,12 @@
 <script>
 const ng = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; }, hd = n => ng(n).toLocaleDateString('en-CA');
+// người không có trong danh sách này thì làm cho mọi brand
+const BRAND_NG = {vy:['Macsara'], huy:['Macsara'], mai:['Macsara'], nam:['CrownMane'], an:['CrownMane'], tu:['CrownMane'], linh:['CrownMane'], lan:['Macsara','CrownMane'], dat:['Macsara','CrownMane']};
 const NGUOI = [['ad','Mạnh','admin','management'],['ngoc','Ngọc Lê','lead','ads'],['lan','Lan Phạm','member','ads'],['dat','Đạt Võ','member','sale'],['kha','Kha Nguyễn','member','amazon'],
   ['ha','Hà Content','lead','production','copy'],['vy','Vy Content','producer','production','copy'],['nam','Nam Content','producer','production','copy'],
-  ['quan','Quân Media','lead','production','video','design'],['huy','Huy Video','producer','production','video'],['mai','Mai Design','producer','production','design'],['an','An Dựng','producer','production','video']]
-  .map(([id,full_name,role,department,...skills]) => ({id,full_name,role,department,skills,is_active:true,email:id + '@macsara.demo'}));
+  ['quan','Quân Media','lead','production','video','design'],['huy','Huy Video','producer','production','video'],['mai','Mai Design','producer','production','design'],['an','An Dựng','producer','production','video'],
+  ['tu','Tú Design','producer','production','design'],['linh','Linh Đỗ','member','ads']]
+  .map(([id,full_name,role,department,...skills]) => ({id,full_name,role,department,skills,brands:BRAND_NG[id] || [],is_active:true,email:id + '@macsara.demo'}));
 const PHUT = {copy:30, image:60, design:90, infographic:90, listing_image:120, video:180, listing_video:180, a_plus:240};
 const DB = {profiles:NGUOI, products:[], orders:[], deliverables:[], comments:[], attachments:[], activity_log:[], performance_snapshots:[], work_logs:[]};
 // giờ trong ngày làm, tính bằng phút từ 8h sáng (0 đến 540). Hôm nay thì co lại cho vừa tới lúc này, để không có mốc ở tương lai.
@@ -28,6 +31,7 @@ function LICH_SU(){
     them(VD, 'video', 'huy', i, {tre:i % 7 === 0}); if(i % 2) them(VD, 'video', 'huy', i);
     if(i % 3) them(VD, 'video', 'an', i, {tre:i % 5 === 0, sua:i % 4 === 0 ? 2 : 0}); else them(ANH, 'image', 'an', i);
   }
+  for(let i = 1; i <= 20; i++) if(ng(-i).getDay() !== 0){ them(TK, 'design', 'tu', i); them(TK, 'design', 'tu', i); them(ANH, 'image', 'tu', i, {sua:i % 7 === 0 ? 1 : 0}); }
   return ra;
 }
 // [tiêu đề, bộ phận, loại, trạng thái, người đặt, người làm, hạn (số ngày so với hôm nay), ưu tiên, spec, thêm]
@@ -82,7 +86,7 @@ function LICH_SU(){
  ['Email nhắc giỏ hàng bỏ quên, 2 mẫu','ads','copy','internal_review','lan','nam',1,'normal',{length:'2 mẫu, 120 từ',effort:'S'}, {ph:60, tp:[{title:'2 mẫu email bản 1', file_url:'https://example.com/email-gio-hang'}]}],
  ['Mô tả 4 màu balayage mới cho Sale tư vấn','sale','copy','in_review','dat','nam',1,'normal',{length:'4 đoạn, 60 từ',effort:'S'}, {ph:40, tp:[{title:'4 đoạn mô tả', file_url:'https://example.com/balayage'}]}],
  ['Kịch bản livestream bán hàng thứ Sáu','sale','copy','in_progress','dat','nam',-1,'high',{length:'60 phút live',effort:'M'}, {bd:-3, ph:120}],
- ['Video giới thiệu xưởng gửi khách sỉ','sale','video','in_progress','dat','an',4,'normal',{aspect_ratio:'16:9',duration_sec:60,effort:'L'}, {bd:0, ph:240, cho:true}],
+ ['Video giới thiệu xưởng gửi khách sỉ','sale','video','in_progress','dat','an',4,'normal',{aspect_ratio:'16:9',duration_sec:60,effort:'L',brand:'Macsara'}, {bd:0, ph:240, cho:true}],
  // ----- Amazon -----
  ['A+ Content cho genius weft','amazon','a_plus','pending_approval','kha',null,8,'normal',{asin:'B0CX1WEFT20',modules:5,keywords:'genius weft hair extensions',effort:'L'},
    {brief:'Listing genius weft đang có tỉ lệ chuyển đổi thấp hơn tape-in.\n5 module: ảnh hero, so sánh với weft thường, cách gắn, bảng màu, cam kết đổi trả.\nChữ tiếng Anh, không dùng từ "best", "No.1" vì Amazon chặn.'}],
@@ -97,9 +101,13 @@ function LICH_SU(){
  // ----- Content làm trước rồi chuyển tiếp: them.cha là tiêu đề phần trước -----
  ['Bài Facebook bảng màu đông 2027','ads','image','in_progress','lan','nam',3,'high',{platform:'Facebook',size:'1080x1350',variants:2,effort:'M',nhom:'content'},
    {bd:0, ph:30, brief:'Giới thiệu 6 màu mới, nhấn màu ash brown. Cần caption và 2 ảnh. Giọng thân thiện, cuối bài mời nhắn tin nhận bảng màu.', tp:[{title:'Caption và tiêu đề ảnh', file_url:'https://example.com/caption-bang-mau', notes:'Tiêu đề trên ảnh: "6 tông mới cho mùa đông"\nCaption: Tóc nền tối vẫn lên màu đẹp. Nhắn "MÀU" để nhận bảng màu thật tại salon.'}]}],
- ['Video kể chuyện salon Houston','ads','video','internal_review','lan','vy',5,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:30,effort:'L',nhom:'content'},
+ ['Video kể chuyện salon Houston','ads','video','internal_review','lan','nam',5,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:30,effort:'L',nhom:'content'},
    {ph:60, tp:[{title:'Kịch bản 30 giây', file_url:'https://example.com/kich-ban-houston', notes:'0-3s: "Khách của tôi từng ghét nối tóc."\n3-20s: ba cảnh trước, trong và sau khi gắn.\n20-30s: giá và lời mời đặt mẫu.'}]}],
- ['Video kể chuyện salon Houston (video editor)','ads','video','approved','lan','an',5,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:30,effort:'L',nhom:'media',cho:true}, {cha:'Video kể chuyện salon Houston', brief:'Vy Content chuyển: dựng theo kịch bản, phụ đề tiếng Anh, chữ to.'}]
+ ['Video kể chuyện salon Houston (video editor)','ads','video','approved','lan','an',5,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:30,effort:'L',nhom:'media',cho:true}, {cha:'Video kể chuyện salon Houston', brief:'Nam Content chuyển: dựng theo kịch bản, phụ đề tiếng Anh, chữ to.'}],
+ // ----- CrownMane: Linh chỉ thuộc CrownMane, đặt gì cũng tới người CrownMane -----
+ ['Caption ra mắt CrownMane Lux','ads','copy','approved','linh',null,2,'high',{platform:'Instagram',length:'3 caption, 60 từ',tone:'Sang trọng',effort:'S'}],
+ ['Banner trang chủ CrownMane Lux','ads','design','approved','linh',null,4,'normal',{size:'1920x800',format:'JPG',variants:2,effort:'M'}],
+ ['Video giới thiệu CrownMane Lux 20s','ads','video','pending_approval','linh',null,6,'normal',{platform:'Instagram',aspect_ratio:'9:16',duration_sec:20,effort:'L',nhom:'media'}]
 ].forEach(([title,department,work_type,status,requester_id,assignee_id,han,priority,spec,them = {}],i) => {
   const id = khoa('o'), xong = ['completed','published','measuring','closed'].includes(status), tao = Math.min(-1, han - 7);
   const moc = (ai, to_status, ngayThu, phut = 0) => DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:ai, action:to_status ? 'status_changed' : 'created', to_status, created_at:new Date(luc(ngayThu, phut).getTime() + (++TT_NK)).toISOString()});
@@ -130,7 +138,8 @@ function LICH_SU(){
     if(status === 'internal_review') moc(assignee_id, 'internal_review', 0, 510);
     Object.assign(spec, {...(nghi.length ? {nghi} : {}), est_min:ph, est_ok:!them.cho, ngay_lam:hd(bd)});
   }
-  if(them.cha) spec.cha = DB.orders.find(o => o.title === them.cha).id;
+  if(them.cha){ const c = DB.orders.find(o => o.title === them.cha); spec.cha = c.id; spec.brand = c.spec.brand; }
+  spec.brand ||= [ten(assignee_id), ten(requester_id)].find(p => p?.brands.length === 1)?.brands[0] || 'Macsara';
   DB.orders.push({id, code:'ORD-26-'+String(i+11).padStart(4,'0'), title, department, work_type, status, requester_id, assignee_id, deadline:hd(han), priority, spec, budget:null,
     brief:them.brief || BRIEF, created_at:ng(tao).toISOString(), updated_at:ng(Math.min(0, han)).toISOString(), completed_at:xong ? ng(c).toISOString() : null,
     approved_by:['draft','pending_approval'].includes(status) ? null : duyet, approved_at:luc(status === 'approved' ? (i % 3 ? 0 : -1) : bd, status === 'approved' ? 540 - (i * 47 % 200 + 20) : giao).toISOString(), published_at:['published','measuring','closed'].includes(status) ? ng(han + 2).toISOString() : null});
