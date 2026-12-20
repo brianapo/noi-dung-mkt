@@ -52,9 +52,14 @@ const TINH_HUONG = [
   ['AI Content: xem video đối thủ thật, mở lại lượt cũ không tốn lượt AI', 'lan', 'y-tuong/lich-su', 'Bấm "Mở lại" ở Tape-in: có video TikTok, reels Facebook và FB Ads thật, bấm "Xem tại đây" để phát, "Lưu thành ý" để giữ. Sau đó về AI Content, chọn Sản phẩm, Tape-in rồi "Tìm ý tưởng": trang báo đã tìm rồi và mời mở kết quả cũ. Số liệu thật, chụp ngày 20/12/2026 qua Firecrawl; demo không cào trực tiếp và chưa nối Foreplay. Câu chữ của ý tưởng là mẫu giả lập.'],
   ['AI Content: Hà chọn ý nên làm', 'ha', 'y-tuong', 'Mục Nên làm gồm ý leader chọn và ý content đề xuất. Sang "Tất cả", bấm "Chọn để làm" ở ý Hà thấy đáng làm nhất.'],
   ['AI Content: Lan tạo order từ một ý có sẵn', 'lan', 'y-tuong', 'Bấm "Tạo order từ ý này": tiêu đề, brief điền sẵn, video thì có thêm hook và CTA. Thử cả caption do Vy đề xuất. Với video, đổi khung sang 1:1 để thấy lúc nào AI không dựng được.'],
-  ['AI: Quân duyệt, chốt AI hay người làm', 'quan', 'Video giấu mối nối trong 15 giây', 'Khung Bước tiếp theo có chi phí ước tính và hai nút. Bấm "Duyệt, cho AI làm nháp": tiến trình chạy ngay bên trên, xong thì bản nháp tự vào Thành phẩm.'],
-  ['AI: Huy kiểm bản nháp rồi nộp', 'huy', 'Video buổi sáng bận rộn', 'Nhận việc, xem bản nháp ở Thành phẩm. Cảnh nào lỗi thì mở "Bảo AI làm lại", chọn cảnh và ghi cần sửa gì. Ổn thì "Gửi leader duyệt", các bước sau như order thường.'],
-  ['AI: Quân xử lý lượt chạy bị lỗi', 'quan', 'Video chọn màu theo tông da', 'Bấm "Chạy tiếp từ bước lỗi" để giữ các cảnh đã xong, hoặc "Chuyển sang người làm".'],
+  ['AI Content: xem key hook của đối thủ', 'ha', 'y-tuong/lich-su', 'Mở lại một lượt đã tìm: trên cùng là Key hook của đối thủ, gồm công thức, nhịp video, câu đề xuất cho mình và link video gốc. Bấm "Lưu thành ý" để giữ. Cách chia nhóm và câu đề xuất ở demo là mẫu.'],
+  ['Bài MXH: Vy nhờ AI viết bài từ ý tưởng', 'vy', 'y-tuong/bai', 'Chọn một ý, chọn kênh Facebook, Instagram, TikTok rồi bấm "Nhờ AI viết bài". Khoảng 8 giây sau mỗi kênh có một bài riêng: sửa ngay trong ô, "Lưu chỗ đã sửa", "Chép bài". AI không tự đăng.'],
+  ['Video AI 1: Quân duyệt, chốt AI hay người làm', 'quan', 'Video giấu mối nối trong 15 giây', 'Khung Bước tiếp theo có chi phí ước tính và hai nút. Bấm "Duyệt, cho AI làm nháp" rồi giao cho Huy.'],
+  ['Video AI 2: Huy nhận việc, chọn ảnh, nhờ viết kịch bản', 'huy', 'Video 3 kiểu búi tóc', 'Bấm "Nhận việc, bắt đầu làm". Ở khung AI làm video, tick ảnh cần dùng hoặc thêm ảnh của bạn, chọn độ dài rồi bấm "Viết kịch bản". Khoảng 8 giây sau có kịch bản từng cảnh.'],
+  ['Video AI 3: Huy sửa kịch bản rồi dựng video', 'huy', 'Video buổi sáng bận rộn', 'Sửa câu mở đầu, đổi số giây từng cảnh, mở prompt tiếng Anh nếu cần. Các cảnh phải cộng đủ số giây. Chọn 720p hoặc 1080p, thấy ngay số tiền, rồi "Dựng video". Demo không dựng video thật và không tốn tiền.'],
+  ['Video AI 4: Huy kiểm bản nháp, bảo AI sửa rồi nộp', 'huy', 'Video gội đầu khi đang đeo', 'Bản nháp đã nằm ở Thành phẩm. Mở "Bảo AI sửa video này", ghi cần sửa gì. Ổn thì "Gửi leader duyệt", các bước sau như order thường. Mỗi order tối đa 3 lần dựng.'],
+  ['Video AI 5: lượt dựng bị lỗi', 'huy', 'Video chọn màu theo tông da', 'Lỗi không tính tiền. Huy sửa mô tả cảnh rồi dựng lại, hoặc đổi Vai sang Quân để bấm "Chuyển sang người làm".'],
+  ['Video AI: Mạnh xem mọi video AI và tiền đã dùng', 'ad', 'y-tuong/video', 'Danh sách mọi video AI, đang ở bước nào, ai làm, hết bao nhiêu tiền. Bên dưới là các ý tưởng video chưa làm.'],
   ['AI: Mạnh so video AI với người làm', 'ad', 'hieu-qua', 'Kéo tới bảng "Video AI so với video người làm": CTR, chi phí, doanh thu, ROAS của hai bên. Bảng bài bên dưới có nhãn "AI làm".'],
   ['Phân quyền: nhân viên content thấy gì', 'vy', 'order', 'Vy chỉ thấy việc của mình và order chữ đã duyệt chưa ai nhận. Menu còn Việc của tôi, Order, Lịch, Giờ và KPI của tôi. Không thấy việc hay điểm của Nam. Đổi sang vai Huy (video) hoặc Mai (design) để so.'],
   ['Phân quyền: leader content thấy gì', 'ha', '', 'Tổng quan, Nhân sự, Hiệu quả của Hà chỉ tính order và người của nhóm content. Đổi sang vai Quân để thấy phần của media.'],
@@ -80,7 +85,7 @@ function demoDsVai(){
   [...s.options].forEach(o => { if(!DB.profiles.some(p => p.id === o.value && p.is_active)) o.remove(); });
 }
 ['click', 'submit'].forEach(k => document.addEventListener(k, () => setTimeout(demoDsVai, 500)));
-const TRANG_DEMO = ['y-tuong','y-tuong/lich-su','cai-dat','tai-khoan','nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
+const TRANG_DEMO = ['y-tuong','y-tuong/lich-su','y-tuong/bai','y-tuong/video','cai-dat','tai-khoan','nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
 document.getElementById('demoTh').innerHTML = TINH_HUONG.map((t, i) => '<option value="' + i + '">' + (i ? i + '. ' : '') + t[0] + '</option>').join('');
 function demoGoi(i){ const g = document.getElementById('demoGoi'), t = TINH_HUONG[i]; g.hidden = !t[3]; g.textContent = t[3] ? 'Tình huống ' + i + '. ' + t[0] + '. ' + t[3] : ''; }
 function demoVai(ai){ AI = ai; NS.nhom = null; NS.ngay = homNay(); sessionStorage.setItem('demo_ai', ai); document.getElementById('demoAi').value = ai; vao(); }

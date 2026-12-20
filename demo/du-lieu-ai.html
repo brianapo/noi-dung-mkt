@@ -1,8 +1,45 @@
 <script>
-// Dữ liệu giả cho phần Ý tưởng và AI làm video, kèm máy giả lập: mỗi nhịp xong một bước. Nạp sau du-lieu-gia.html.
+// Dữ liệu giả cho AI Content, kèm máy giả lập viết kịch bản, dựng video, viết bài. Câu chữ là mẫu, không gọi Claude hay Higgsfield. Nạp sau du-lieu-gia.html.
 // Riêng DOI_THU là số liệu thật, công khai, lấy qua Firecrawl ngày 20/12/2026 (demo/doi-thu.json). Demo chỉ lọc trong bản chụp này, không cào trực tiếp.
 const DOI_THU = /*DOI_THU*/[];
-Object.assign(DB, {viec_ai:[], y_tuong:[], luot_research:[]});
+Object.assign(DB, {viec_ai:[], kich_ban:[], y_tuong:[], luot_research:[]});
+// ảnh minh họa vẽ bằng SVG, không phải ảnh sản phẩm thật
+const ANH = {}, veAnh = (mau, chu) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#e9e2da"/>${Array.from({length:22}, (_, i) => `<path d="M${62 + i * 8} 40 C${50 + i * 8} 110 ${86 + i * 8} 170 ${58 + i * 9} 250" fill="none" stroke="${mau[i % mau.length]}" stroke-width="9" stroke-linecap="round"/>`).join('')}<rect x="50" y="30" width="190" height="20" rx="5" fill="#4b3a30"/><rect y="264" width="300" height="36" fill="#fff"/><text x="150" y="288" font-family="sans-serif" font-size="17" text-anchor="middle" fill="#333">${chu}</text></svg>`);
+const themAnh = (order_id, ai, luc) => [['mau-8-ca-bo.jpg', ['#8a5f3c','#a0734b','#774f31'], 'Minh họa: cả bộ'], ['mau-8-can-soi.jpg', ['#8a5f3c','#b98a5e'], 'Minh họa: cận sợi'], ['mau-60-ca-bo.jpg', ['#e3cda4','#d8bd8d','#efdfc0'], 'Minh họa: màu 60']].map(([name, mau, chu], i) => {
+  const id = khoa('f'), path = order_id + '/' + id + '-' + name; ANH[path] = veAnh(mau, chu); DB.attachments.push({id, order_id, name, path, size:420000 + i * 90000, mime_type:'image/jpeg', uploaded_by:ai, created_at:luc}); return id; });
+// bản giả của trigger trong supabase/ai-content/2-video-mxh.sql; trả về lời báo lỗi nếu không cho ghi
+function truocKhiGhi(bang, r){
+  if(bang === 'kich_ban') Object.assign(r, {tt:'chay', noi_dung:null, ghi_chu:null, nguoi_chay:AI, xong_luc:null});
+  if(bang !== 'viec_ai') return '';
+  const k = DB.kich_ban.find(x => x.id === r.kich_ban), goc = DB.viec_ai.find(x => x.id === r.tu), cu = DB.viec_ai.filter(x => x.order_id === k.order_id), giay = goc?.giay || k.giay;
+  if(cu.some(x => ['cho','chay'].includes(x.tt))) return 'Order này đang có một video dựng dở, chờ xong đã.';
+  const lan = cu.filter(x => x.tt !== 'loi' || x.usd).length + 1; if(lan > 3) return 'Đã dùng hết 3 lần dựng của order này.';
+  Object.assign(r, {order_id:k.order_id, giay, uoc:giaGia(giay, r.do_net, r.kieu), lan, tt:'cho', loi:null, usd:null, video:null, nguoi_chay:AI, xong_luc:null}); return '';
+}
+const giaGia = (giay, net, kieu) => Math.round(giay * ({'480p':.05, '720p':.1, '1080p':.2})[net] * (kieu === 'sua' ? 2 : 1) * 100) / 100;
+// kịch bản mẫu: lấy hook, CTA, các ý của order; chia đều số giây
+function vietMau(o, k){
+  const y = DB.y_tuong.find(x => x.id === o.spec.y_tuong), viet = y?.canh?.length >= 3 ? y.canh.slice(0, 6) : ['Tóc thật trước gương, nói câu mở đầu','Cầm bộ tóc lên, quay cận sợi và màu','Đeo từng lớp, chải hòa vào tóc thật','Xoay người dưới nắng, lời mời xem thêm'], n = viet.length, deu = Math.floor(k.giay / n), hook = o.spec.hook || 'Watch what happens next.', cta = o.spec.cta || 'Find your match';
+  const H = ['Close-up of a woman in her thirties at a bathroom mirror, morning window light, her own fine hair down','Macro shot of the hair extension from reference image 1, fingers sliding along the strands, true color','She places the piece close to the roots and presses it in, unhurried','She brushes the extension into her own hair until both blend','She turns her head slowly, the hair moves and catches the light','She looks at the camera and smiles, full hair over one shoulder'];
+  const M = ['Handheld, slow push in','Static macro','Over the shoulder','Medium shot, gentle pan','Slow half orbit','Static medium close-up'], L = ['', 'Same color as my own ends.', 'It sits flat, right here.', 'Then I just brush it in.', 'Now look at the back.', ''];
+  return {ten:o.title, hook, cta, phong_cach:'Natural daylight, real skin texture, phone-shot look, no filter, warm neutral colors', nhan_vat:'One woman, early thirties, light brown fine hair, cream knit sweater, the same in every scene',
+    canh:viet.map((v, i) => { const cuoi = i === n - 1; return {giay:cuoi ? k.giay - deu * (n - 1) : deu, nhip:!i ? 'hook' : cuoi ? 'cta' : i === 1 ? 'demo' : 'proof', viet:v, hinh:H[cuoi ? 5 : i], may:M[cuoi ? 5 : i], loi_doc:!i ? hook : cuoi ? cta + '.' : L[i], chu:!i ? hook : cuoi ? cta : '', am_thanh:i ? 'Soft room tone' : 'Soft room tone, light acoustic beat starts', anh:i === 1 ? k.anh.map((_, j) => j + 1).slice(0, 2) : i ? [1] : []}; }),
+    tranh:['extra fingers','color shift'], canh_bao:['Đây là kịch bản mẫu của bản demo. Bản thật do Claude viết từ brief, key hook và ảnh của bạn.','So lại màu tóc trong lời đọc với ảnh thật trước khi dựng.']};
+}
+function vietBai(k){
+  const o = DB.orders.find(x => x.id === k.order_id), y = DB.y_tuong.find(x => x.id === (k.y_tuong || o?.spec.y_tuong)), hook = y?.hook || o?.spec.hook || 'The question we get every single week.', cta = y?.cta || o?.spec.cta || 'Send us a message', sp = (y?.san_pham || 'hair extensions').toLowerCase(), tag = sp.replace(/[^a-z]/g, '');
+  const B = {facebook:{mo_dau:hook, noi_dung:`If you have been thinking about ${sp} but keep putting it off, this one is for you.\n\nStart with your ends, not your roots. Hold the color next to them in daylight. If you have to look twice, that is your shade.\n\nNot sure? Send us a photo in natural light and we will help you choose.`, keu_goi:cta + '.', hashtag:['hairextensions', tag], hinh:'Ảnh thật trước và sau, cùng một góc, ánh sáng cửa sổ', chu_tren_hinh:hook, viet:'Nói thẳng vào nỗi sợ chọn sai màu, mời khách gửi ảnh để tư vấn.'},
+    instagram:{mo_dau:hook, noi_dung:`Match your ends, not your roots.\nCheck it in daylight.\nBrush, blend, done.\n\nSave this for the day you order your ${sp}.`, keu_goi:cta + '.', hashtag:['hairextensions', tag, 'hairtransformation', 'blendedhair'], hinh:'Ba ảnh trượt: cận sợi, đang đeo, kết quả', chu_tren_hinh:'Match your ends', viet:'Ba dòng ngắn dễ lưu lại, hợp bài nhiều ảnh.'},
+    tiktok:{mo_dau:hook, noi_dung:`Part 1 of picking the right ${sp}. What should we test next?`, keu_goi:cta + '.', hashtag:['hairtok', tag, 'hairextensions'], hinh:'Dùng video của order, ảnh bìa là tóc sau khi đeo', chu_tren_hinh:hook, viet:'Chú thích ngắn, kết bằng câu hỏi để có bình luận.'}};
+  return {bai:k.kenh.map(x => ({kenh:x, ...B[x]})), canh_bao:['Bài mẫu của bản demo.', 'Chưa có giá và thời gian giao, thêm nếu cần.']};
+}
+// tên kiểu mở đầu, công thức, nhịp; cùng thứ tự với MAU_Y
+const KIEU_HOOK = [['Nói thẳng nỗi sợ hỏng tóc','Nêu nỗi sợ, cho xem chân tóc thật, rồi giải thích','Nỗi sợ ở 2 giây đầu, bằng chứng trước giây 6'],['Thách người xem tìm mối nối','Khoe tóc mảnh, đố tìm chỗ nối, quay mặt sau','Lời đố ngay câu đầu, lộ đáp án ở cuối'],['Tính tiền trước mặt khách','Nói giá gây tò mò, chia ra mỗi lần đeo','Con số ở giây đầu, phép tính ở giữa'],['Một động tác là xong','Tóc buộc mỏng, gắn thêm, buộc lại','Kết quả trước giây 8'],['Đua với đồng hồ','Đặt giới hạn thời gian rồi làm liền một cú quay','Đồng hồ chạy suốt video'],['Chỉ lỗi chọn sai màu','Cho xem màu sai trước, màu đúng sau','Ba lần so, lần cuối hòa hẳn'],['Tóc xoăn khó tìm đồ hợp','Nêu chỗ chưa ai làm, cho xem kiểu xoăn khi ướt','Cận sợi ở giây 3'],['Người mới tự kể lỗi','Nhận lỗi trước, sửa ngay trên máy quay','Mỗi lỗi khoảng 4 giây'],['Hỏi nhanh để chọn loại','Đặt ba câu hỏi, chỉ ra một loại','Mỗi câu một cảnh'],['Chuẩn bị cho ngày lớn','Mở bằng chiếc váy hoặc ngày cưới, kết bằng kiểu tóc','Hé kết quả ở 2 giây đầu'],['Trước và sau trong một cú xoay','Đứng yên, xoay người, tóc dài ra','Đổi cảnh đúng lúc xoay']];
+function locHook(r){
+  const nhom = {}; (r.ket_qua || []).forEach(q => { const i = MAU_Y.findIndex(m => m[0].test(q.mo_ta)); (nhom[i] ||= []).push(q); });
+  r.key_hook = Object.entries(nhom).map(([i, ds]) => [+i, ds.sort((x, y) => (y.xem || 0) - (x.xem || 0))]).sort((x, y) => (y[1][0].xem || 0) - (x[1][0].xem || 0)).slice(0, 4).map(([i, ds]) => { const [ten, cong_thuc, nhip] = KIEU_HOOK[i], q = ds[0];
+    return {ten, cong_thuc, nhip, vi_sao:`${ds.length} video trong lượt này theo hướng đó${q.xem ? `, cao nhất là ${q.ten} với ${q.xem.toLocaleString('vi-VN')} lượt xem` : ''}.`, de_xuat:MAU_Y[i][2], url:ds.slice(0, 3).map(x => x.url)}; });
+}
 // lọc trong bản chụp theo đối thủ, sản phẩm hoặc từ khóa; mỗi nguồn lấy tối đa r.so
 function timThat(r){
   const tu = r.gi.toLowerCase().split(',').map(s => s.trim().split(/\s+/).filter(w => w.length > 2 && !['hair','extensions','extension','and','the'].includes(w))).filter(c => c.length);
@@ -31,6 +68,7 @@ function nghiY(r, chung, luc, them){
       san_pham:r.san_pham || q.sp, loai:bai, brand:chung.brand, nguoi:chung.nguoi_chay, giay:bai === 'video' ? 15 : null, nen_lam:false, de_xuat:false, nguon:[q], created_at:luc}); });
   return ds.length;
 }
+const GHI_NHAP = 'AI dựng, chưa kiểm. Xem tay, mặt, màu tóc, lời đọc rồi thêm chữ và logo trước khi nộp.';
 const maYt = () => 'YT-' + String(1 + Math.max(0, ...DB.y_tuong.map(y => +String(y.ma).slice(3) || 0))).padStart(3, '0');
 {
   const vd = (...ids) => ids.map(i => DOI_THU.find(q => q.url.includes(i))).filter(Boolean);
@@ -44,13 +82,13 @@ const maYt = () => 'YT-' + String(1 + Math.max(0, ...DB.y_tuong.map(y => +String
     ['Video một dải halo, không kẹp không keo','You would never guess this is one piece.','Người lần đầu dùng, sợ phiền. Chỉ một động tác là xong.','Try the halo','Video đeo halo nhanh của @yourfriendken có 483 nghìn lượt xem, động tác ít, xem là làm theo được.',7,'Halo',15,false,['Cầm dải halo trước gương','Đặt lên đầu, kéo tóc qua','Quay người, tóc dày hẳn'],vd('7673641722215238943','7655462937448025375')]
   ].map(([tieu_de,hook,goc,cta,vi_sao,diem,san_pham,giay,nen_lam,canh,nguon], i) => ({id:khoa('y'), research_id:R, ma:'YT-' + String(i + 1).padStart(3, '0'), tieu_de, hook, goc, cta, vi_sao, diem, san_pham, giay, nen_lam, canh, nguon, loai:'video', brand:'Macsara', nguoi:'ha', created_at:truoc(410)}));
   DB.y_tuong.push(...Y);
-  DB.luot_research[0].ket_qua = timThat(DB.luot_research[0]);
+  DB.luot_research[0].ket_qua = timThat(DB.luot_research[0]); locHook(DB.luot_research[0]);
   DB.y_tuong.push({id:khoa('y'), ma:'YT-006', tieu_de:'Caption "5 câu khách hay hỏi trước khi mua tape-in"', hook:'Can I wash my hair with tape-ins?', goc:'Trả lời ngắn năm câu hỏi lấy từ tin nhắn khách, mỗi câu hai dòng.', cta:'Save this for later', vi_sao:'Tin nhắn tuần này lặp lại đúng năm câu đó.', diem:7, san_pham:'Tape-in', giay:null, loai:'copy', brand:'Macsara', nguoi:'vy', nen_lam:false, de_xuat:true, canh:['Gội đầu được không','Dùng được bao lâu','Có lộ khi buộc cao không','Tháo ra có rụng tóc không','Chọn màu thế nào'], nguon:[], created_at:truoc(130)},
     {id:khoa('y'), ma:'YT-007', tieu_de:'Ảnh so sánh CrownMane Lux dưới ba loại ánh sáng', hook:'Same hair. Three lights.', goc:'Khách sợ màu ngoài đời khác ảnh. Một mái tóc chụp ở cửa sổ, đèn vàng và ngoài nắng.', cta:'Shop CrownMane Lux', vi_sao:'Câu hỏi về màu là lý do hoàn hàng hay gặp.', diem:7, san_pham:'CrownMane Lux', giay:null, loai:'image', brand:'CrownMane', nguoi:'nam', nen_lam:false, de_xuat:true, canh:['Bên cửa sổ buổi sáng','Dưới đèn vàng trong phòng','Ngoài nắng trưa'], nguon:[], created_at:truoc(90)});
   // lịch sử có sẵn của từng người, để mở lại mà không tốn lượt
   [['lan','sanpham','Tape-in',75], ['lan','doithu','Bellami Hair',140], ['vy','doithu','Luxy Hair',95], ['vy','tukhoa','thin hair, fine hair',160], ['ha','sanpham','K-tip',120], ['ngoc','doithu','Perfect Locks',110], ['kha','sanpham','Clip-in',60]].forEach(([ai, kieu, gi, p]) => {
     const r = {id:khoa('r'), kieu, gi, so:20, kenh:['tiktok','fb','fbads'], loai:'video', san_pham:kieu === 'sanpham' ? gi : null, brand:'Macsara', mo_ta:gi, tt:'xong', nguoi_chay:ai, created_at:truoc(p)};
-    r.ket_qua = timThat(r); DB.luot_research.push(r); nghiY(r, r, truoc(p - 2)); });
+    r.ket_qua = timThat(r); locHook(r); DB.luot_research.push(r); nghiY(r, r, truoc(p - 2)); });
   let so = DB.orders.length + 11;
   // moc: [người, trạng thái mới, số phút trước]
   const don = (title, o, moc, spec = {}) => {
@@ -59,31 +97,36 @@ const maYt = () => 'YT-' + String(1 + Math.max(0, ...DB.y_tuong.map(y => +String
     DB.orders.push({id, code:'ORD-26-' + String(so++).padStart(4, '0'), title, department:'ads', work_type:'video', requester_id:'lan', assignee_id:null, priority:'normal', budget:null, brief:BRIEF, deadline:hd(4), created_at:truoc(moc[0][2]), updated_at:truoc(cuoi[2]),
       completed_at:tim('completed'), approved_by:tim('approved') ? 'quan' : null, approved_at:tim('approved'), published_at:tim('published'), ...o, spec:{platform:'TikTok', aspect_ratio:'9:16', duration_sec:15, language:'English', effort:'M', brand:'Macsara', nhom:'media', ...spec}});
     return id; };
-  const tien = canh => Math.round((.1 + canh * .52) * 10) / 10;
-  const viec = (order_id, canh, tt, xong, p, them = {}) => DB.viec_ai.push({id:khoa('v'), order_id, tt, canh, tong:canh + 2, xong, uoc:tien(canh), lan:1, loi:null, ghi_chu:null, canh_lai:null, nguoi_chay:'quan', created_at:truoc(p), xong_luc:['xong','loi'].includes(tt) ? truoc(p - 12) : null, ...(tt === 'xong' ? {usd:tien(canh)} : {}), ...them});
-  const nhap = (order_id, them = {}) => { const id = khoa('d'); DB.deliverables.push({id, order_id, version:1, title:'Bản nháp AI, lần 1', file_url:'https://example.com/ai-' + id, external_url:null, notes:'AI dựng từ hook và brief của order. Cần người kiểm trước khi nộp.', discount_code:null, utm_campaign:null, meta_ad_ids:[], ...them}); return id; };
+  // kịch bản và lần dựng có sẵn: p là số phút trước
+  const kich = (order_id, p, anh) => { const o = DB.orders.find(x => x.id === order_id), f = anh || themAnh(order_id, o.requester_id, truoc(p + 60)), k = {id:khoa('k'), loai:'video', order_id, y_tuong:null, anh:f.slice(0, 2).map(id => ({id, vai:'san_pham'})), quyen_anh:false, giay:o.spec.duration_sec, kenh:[], yeu_cau:null, tt:'xong', ghi_chu:null, nguoi_chay:'huy', created_at:truoc(p), xong_luc:truoc(p - 1)}; k.noi_dung = vietMau(o, k); DB.kich_ban.push(k); return k; };
+  const viec = (k, tt, p, them = {}) => DB.viec_ai.push({id:khoa('v'), order_id:k.order_id, kich_ban:k.id, kieu:'dung', tu:null, yeu_cau:null, giay:k.giay, do_net:'720p', tt, lan:1, uoc:giaGia(k.giay, '720p'), usd:tt === 'xong' ? giaGia(k.giay, '720p') : null, loi:null, video:null, nguoi_chay:'huy', created_at:truoc(p), xong_luc:tt === 'chay' ? null : truoc(p - 6), ...them});
+  const nhap = (order_id, them = {}) => { const id = khoa('d'); DB.deliverables.push({id, order_id, version:1, title:'Bản nháp AI, lần 1', file_url:'https://example.com/ai-' + id, external_url:null, notes:GHI_NHAP, discount_code:null, utm_campaign:null, meta_ad_ids:[], ...them}); return id; };
   const yt = i => ({hook:Y[i].hook, cta:Y[i].cta, duration_sec:Y[i].giay, y_tuong:Y[i].id});
   don(Y[0].tieu_de, {status:'pending_approval'}, [['lan', null, 95]], {...yt(0), cach:'ai'});
   don('Video so sánh tóc trước và sau, quay bằng điện thoại', {status:'pending_approval', deadline:hd(3)}, [['lan', null, 50]], {cach:'leader', hook:'Same girl. Same day.', duration_sec:20});
-  const chay = don('Video độ dài 18 hay 22 inch', {status:'approved'}, [['lan', null, 200], ['quan', 'approved', 2]], {cach:'ai', hook:'18 or 22? Watch before you order.', duration_sec:30}); viec(chay, 6, 'chay', 1, 2);
-  const xong = don(Y[1].tieu_de, {status:'approved', assignee_id:'huy', deadline:hd(2)}, [['lan', null, 300], ['quan', 'approved', 60], ['quan', 'giao', 59]], {...yt(1), cach:'ai'}); viec(xong, 4, 'xong', 6, 58); nhap(xong);
-  const loi = don(Y[2].tieu_de, {status:'approved'}, [['lan', null, 280], ['quan', 'approved', 45]], {...yt(2), cach:'ai'}); viec(loi, 3, 'loi', 2, 44, {loi:'Cảnh 2 không dựng được: dịch vụ tạo video không trả kết quả. Cảnh 1 vẫn giữ.'});
+  const lam = (title, tam, han, ngay, spec) => don(title, {status:'in_progress', assignee_id:'huy', deadline:hd(han)}, [['lan', null, 300], ['quan', 'approved', 150], ['quan', 'giao', 149], ['huy', 'in_progress', 130]], {cach:'ai', est_min:60, est_ok:true, ngay_lam:hd(ngay), ...(tam ? {nghi:[[Date.now() - 80 * 6e4, null]]} : {}), ...spec});
+  const cho = don('Video 3 kiểu búi tóc đi tiệc', {status:'approved', deadline:hd(5)}, [['lan', null, 90], ['quan', 'approved', 12]], {cach:'ai', hook:'One clip-in set. Three party looks.'}); themAnh(cho, 'lan', truoc(88));
+  kich(lam(Y[1].tieu_de, false, 2, 0, yt(1)), 8);
+  viec(kich(lam('Video độ dài 18 hay 22 inch', true, 3, 0, {hook:'18 or 22? Watch before you order.', duration_sec:20}), 20), 'chay', 1, {cham:90});
+  const xong = lam('Video gội đầu khi đang đeo tape-in', true, 1, 0, {hook:'Yes, you can wash it. Watch.'}); viec(kich(xong, 70), 'xong', 60); nhap(xong);
+  viec(kich(lam(Y[2].tieu_de, true, 4, 1, yt(2)), 50), 'loi', 44, {loi:'Higgsfield từ chối dựng vì bộ lọc nội dung. Lần này không tính tiền. Sửa lại mô tả cảnh rồi dựng lại.'});
   [['Video AI hook "câu hỏi salon"', 12, {views:52400,impressions:88000,likes:2310,comments:120,shares:210,clicks:1490,spend:610,orders:11,revenue:1740,currency:'USD'}],
    ['Video AI 3 kiểu tóc một bộ clip-in', 9, {views:38900,impressions:64500,likes:940,comments:41,shares:60,clicks:690,spend:480,orders:4,revenue:560,currency:'USD'}]].forEach(([t, ngay, m], i) => { const p = ngay * 1440;
     const id = don(t, {status:'measuring', assignee_id:'huy', deadline:hd(-ngay + 1)}, [['lan', null, p + 1800], ['quan', 'approved', p + 420], ['quan', 'giao', p + 419], ['huy', 'in_progress', p + 390], ['huy', 'internal_review', p + 345], ['quan', 'in_review', p + 320], ['lan', 'completed', p + 200], ['lan', 'published', p], ['lan', 'measuring', p - 30]], {cach:'ai', est_min:60, est_ok:true, ngay_lam:hd(-ngay), chat:3 + i % 2});
-    viec(id, 3, 'xong', 5, p + 418); const d = nhap(id, {external_url:'https://example.com/ad-ai-' + i, utm_campaign:'ai_test_' + (i + 1)});
+    viec(kich(id, p + 380), 'xong', p + 375); const d = nhap(id, {external_url:'https://example.com/ad-ai-' + i, utm_campaign:'ai_test_' + (i + 1)});
     DB.performance_snapshots.push({id:khoa('s'), deliverable_id:d, source:'manual', snapshot_date:hd(-1), metrics:m}); });
+  const bai = {id:khoa('k'), loai:'mxh', order_id:null, y_tuong:DB.y_tuong.find(y => y.ma === 'YT-006').id, anh:[], quyen_anh:false, giay:null, kenh:['facebook','instagram'], yeu_cau:null, tt:'xong', ghi_chu:null, nguoi_chay:'vy', created_at:truoc(110), xong_luc:truoc(109)}; bai.noi_dung = vietBai(bai); DB.kich_ban.push(bai);
 }
-// máy giả lập: cứ 3 giây xong một bước; order bị hủy hoặc chuyển sang người làm thì dừng
+// máy giả lập: cứ 3 giây xem một lần, kịch bản và bài viết xong sau 6 giây, video sau 12 giây
 setInterval(() => {
   const nay = new Date().toISOString();
-  DB.viec_ai.forEach(j => { if(!['cho','chay'].includes(j.tt)) return;
-    const o = DB.orders.find(x => x.id === j.order_id); if(!o || o.status === 'cancelled' || o.spec.cach !== 'ai'){ j.tt = 'dung'; return; }
-    if(j.tt === 'cho'){ j.tt = 'chay'; return; }
-    if(++j.xong < j.tong) return;
+  const qua = (x, s) => Date.now() - Date.parse(x.created_at) >= s * 1000;
+  DB.kich_ban.forEach(k => { if(k.tt !== 'chay' || !qua(k, 6)) return;
+    Object.assign(k, {tt:'xong', xong_luc:nay, noi_dung:k.loai === 'mxh' ? vietBai(k) : vietMau(DB.orders.find(o => o.id === k.order_id), k)}); });
+  DB.viec_ai.forEach(j => { if(!['cho','chay'].includes(j.tt)) return; j.tt = 'chay'; if(!qua(j, j.cham || 12)) return;
     Object.assign(j, {tt:'xong', xong_luc:nay, usd:j.uoc});
-    const v = Math.max(0, ...DB.deliverables.filter(d => d.order_id === o.id).map(d => d.version)) + 1, id = khoa('d');
-    DB.deliverables.push({id, order_id:o.id, version:v, title:`Bản nháp AI, lần ${j.lan}`, file_url:'https://example.com/ai-' + id, external_url:null, notes:j.ghi_chu ? `Làm lại ${j.canh_lai ? 'cảnh ' + j.canh_lai : 'cả video'}: ${j.ghi_chu}` : 'AI dựng từ hook và brief của order. Cần người kiểm trước khi nộp.', discount_code:null, utm_campaign:null, meta_ad_ids:[]}); });
+    const v = Math.max(0, ...DB.deliverables.filter(d => d.order_id === j.order_id).map(d => d.version)) + 1, id = khoa('d');
+    DB.deliverables.push({id, order_id:j.order_id, version:v, title:`Bản nháp AI, lần ${j.lan}`, file_url:'https://example.com/ai-' + id, external_url:null, notes:(j.kieu === 'sua' ? 'Đã sửa: ' + j.yeu_cau + '. ' : '') + GHI_NHAP, discount_code:null, utm_campaign:null, meta_ad_ids:[]}); });
   DB.luot_research.forEach(r => { if(r.tt !== 'chay' || Date.now() - Date.parse(r.created_at) < 8000) return;
     r.tt = 'xong';
     if(r.kieu === 'them'){ const y = DB.y_tuong.find(x => x.id === r.y_tuong); if(!y) return;
@@ -91,7 +134,7 @@ setInterval(() => {
         them:{hook:['Wait until you see the back.', 'I asked three stylists. Same answer.'], luu_y:['Nên có cảnh cận chân tóc, khách xem kỹ chỗ này nhất.', 'Tránh hứa "không hại tóc", dễ bị nền tảng từ chối quảng cáo.']}});
       const co = (y.nguon || []).map(q => q.url), q = timThat({kieu:'sanpham', gi:y.san_pham || 'Clip-in', so:30, kenh:['tiktok','fbads']}).find(q => !co.includes(q.url)); if(q) y.nguon = [...(y.nguon || []), q]; return; }
     if(r.kieu === 'taoy'){ const goc = DB.luot_research.find(x => x.id === r.tu); if(goc && !nghiY(goc, {...goc, nguoi_chay:r.nguoi_chay}, nay)) goc.ghi_chu = 'Demo đã hết mẫu ý cho lượt này. Bản thật thì AI viết ý mới từ chính các video đã lưu.'; return; }
-    if(r.kieu !== 'tunghi'){ r.ket_qua = timThat(r); if(!r.ket_qua.length) r.ghi_chu = `Không thấy video nào. Demo chỉ tìm trong ${DOI_THU.length} video thật đã lấy sẵn ngày 20/12/2026, thử: thin hair, damage, ponytail, color, curly, tutorial, holiday.`; nghiY(r, r, nay); return; }
+    if(r.kieu !== 'tunghi'){ r.ket_qua = timThat(r); if(!r.ket_qua.length) r.ghi_chu = `Không thấy video nào. Demo chỉ tìm trong ${DOI_THU.length} video thật đã lấy sẵn ngày 20/12/2026, thử: thin hair, damage, ponytail, color, curly, tutorial, holiday.`; locHook(r); nghiY(r, r, nay); return; }
     const sp = r.san_pham || 'Tape-in', chung = {research_id:r.id, san_pham:sp, loai:r.loai || 'video', brand:r.brand, nguoi:r.nguoi_chay, giay:(r.loai || 'video') === 'video' ? 15 : null, nen_lam:false, de_xuat:false, created_at:nay};
     const ngan = r.gi.length > 48 ? r.gi.slice(0, 45).trimEnd() + '…' : r.gi;
     const ds = [['Trả lời thẳng: ' + ngan, 'You asked. Here is the honest answer.', r.gi, 'Ask us anything', 8, 'Giữ đúng ý của bạn, mở đầu bằng chính câu khách hỏi.'], ['Kể chuyện: ' + ngan, 'I was wrong about this for two years.', 'Cùng ý đó nhưng kể qua một nhân vật từng hiểu sai.', 'See how it works', 7, 'Dạng kể chuyện hợp khách chưa biết sản phẩm.']];
