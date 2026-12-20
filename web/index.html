@@ -402,15 +402,15 @@ const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${HINH[k
 
 /* ---------- Danh mục (giữ đúng theo Order MKT) ---------- */
 // Mục Nhân sự (giờ làm, tồn đọng, KPI) và bộ phận Sale. Trang thật chỉ bật sau khi người dùng duyệt và database đã có quyền tương ứng.
-const NHAN_SU = false;
+const NHAN_SU = true;
 /* Chuyển làm tiếp: order vào Content trước (spec.nhom = 'content'). Content làm được hết thì nộp như thường; cần hình, video thì bấm chuyển,
    trang tạo order nối theo (spec.cha = id phần trước, spec.cho = true) để mỗi người có hạn, giờ làm và điểm riêng.
    Trang thật chưa bật: database chưa cho người làm tạo order nối và đọc phần trước. */
-const GHEP = false;
+const GHEP = true;
 /* Chia việc theo brand: order mang spec.brand, người mang profiles.brands (để trống = làm mọi brand).
    Order brand nào thì người brand đó nhận, chuyển tiếp vẫn giữ brand. Chỉ leader, quản lý giao tay mới sang được người brand khác, order vẫn là brand cũ.
    Trang thật chưa bật: cần thêm cột profiles.brands và luật tương ứng ở RLS. */
-const THEO_BRAND = false;
+const THEO_BRAND = true;
 const BRAND = ['Macsara', 'CrownMane', 'BIGGHAIR'];
 /* Làm video bằng AI và trang Ý tưởng. Order mang spec.cach = 'ai' | 'leader' (để leader chọn) | 'nguoi'; leader chốt lúc duyệt.
    Mỗi lần AI chạy là một dòng viec_ai, chạy xong thì bản nháp tự vào Thành phẩm, người nhận việc kiểm rồi nộp như order thường.
@@ -549,7 +549,7 @@ const TT = {draft:['Nháp',''], pending_approval:['Chờ duyệt','cho'], approv
   measuring:['Đang đo lường','xong'], closed:['Đã đóng',''], cancelled:['Đã hủy','']};
 const DANG_MO = ['pending_approval','approved','in_progress','internal_review','in_review','revision'];
 // Bước lead media duyệt bài trước khi gửi người đặt. Chỉ bật sau khi database đã có trạng thái internal_review (supabase/nhap-lead-media-duyet.sql).
-const DUYET_MEDIA = false;
+const DUYET_MEDIA = true;
 
 const NEN = ['TikTok','Facebook','Instagram','YouTube','Shopee','Khác'];
 const f = (k, ten, kieu = 'text', them) => ({k, ten, kieu, ...(Array.isArray(them) ? {chon: them} : {goi: them})});
