@@ -27,7 +27,7 @@ const TINH_HUONG = [
   ['Leader media: Quân phân việc theo giờ trống', 'quan', 'Video testimonial thợ tóc Texas', 'Order đã duyệt, chưa ai nhận. Mở ô Người làm: Huy đã vượt quỹ giờ, chọn người còn trống rồi cập nhật.'],
   ['Leader media: Quân duyệt bài của Mai', 'quan', 'Carousel 6 ảnh', 'Xem file ở mục Thành phẩm rồi duyệt để gửi Ads, hoặc trả lại kèm lý do.'],
   ['Media: Huy xem ngày làm việc đang quá tải', 'huy', 'nhan-su', 'Huy có việc tồn, việc mới và bài phải sửa lại nên vượt 8 giờ. Bài sửa lại chỉ tính 30% số phút.', 'ngay'],
-  ['Ads: Lan đặt order video', 'lan', 'moi', 'Chọn loại Video: form hỏi thêm nền tảng, tỉ lệ khung, hook. Gửi thì order tới leader media.'],
+  ['Ads: Lan đặt order video', 'lan', 'moi', 'Chọn loại Video: form hỏi thêm nền tảng, tỉ lệ khung, hook. Đã có sẵn kịch bản thì ở ô "Gửi cho" chọn "Thẳng Design, Video", gửi xong order tới leader media. Để "Content trước" thì tới leader content.'],
   ['Ads: Lan yêu cầu sửa có lý do', 'lan', 'Video 3 hook cho K-tip', 'Bấm "Yêu cầu sửa" khi chưa ghi gì thì bị chặn. Ghi rõ cần sửa gì rồi bấm lại.'],
   ['Media: Huy sửa bài, nộp bản 2', 'huy', 'Video quảng cáo sale cuối năm', 'Đọc góp ý ở Trao đổi, bấm "Sửa lại", thêm thành phẩm bản 2 rồi "Gửi leader duyệt".'],
   ['Ads: Lan báo đã đăng', 'lan', 'Bộ ảnh tĩnh so sánh màu 60', 'Thêm thành phẩm có link đã đăng, UTM và Meta ad ID, rồi bấm "Đã đăng / đã chạy".'],
@@ -38,6 +38,11 @@ const TINH_HUONG = [
   ['Amazon: Mai sửa ảnh listing', 'mai', 'Ảnh listing Amazon cho tape-in 50g', 'Order trễ 2 ngày. Đọc góp ý của Kha, bấm "Sửa lại", thêm bản 2 rồi "Gửi leader duyệt".'],
   ['Amazon: Kha nhận ảnh và đóng order', 'kha', 'Bộ 7 ảnh listing K-tip', 'Bấm "Đã đăng / đã chạy", rồi "Đóng".'],
   ['Quản lý: việc gấp, giao thẳng', 'ad', 'moi', 'Đặt ưu tiên "Khẩn", deadline "Ngày mai", chọn Người làm rồi bấm "Tạo và giao việc".'],
+  ['Chuyển tiếp: Lan đặt order, vào Content trước', 'lan', 'moi', 'Chọn loại ảnh hoặc video. Ô "Gửi cho" để sẵn "Content trước". Điền tiêu đề, deadline rồi gửi: order tới leader content.'],
+  ['Chuyển tiếp: Nam viết xong, cần ảnh nên chuyển cho design', 'nam', 'Bài Facebook bảng màu đông 2027', 'Nếu Nam tự làm hết được thì bấm "Gửi leader duyệt" như thường. Còn cần ảnh thì mở "Chuyển làm tiếp", chọn Design, ghi cần làm gì rồi bấm "Nộp phần của tôi và chuyển". Leader content và leader media đều nhận được việc.'],
+  ['Chuyển tiếp: An thấy việc đang chờ content', 'an', 'salon Houston (video editor)', 'Việc đã giao cho An nhưng chưa có nút nhận, vì leader content chưa duyệt kịch bản. Kịch bản của Vy hiện kèm sẵn trong khung "Order đi qua 2 phần". Sang tình huống kế tiếp để mở khóa.'],
+  ['Chuyển tiếp: Hà duyệt kịch bản, An làm được ngay', 'ha', '=Video kể chuyện salon Houston', 'Bấm "Duyệt, gửi người đặt review". Sau đó đổi Vai sang An: chuông báo, order có nút "Nhận việc, bắt đầu làm".'],
+  ['Chuyển tiếp: order chỉ cần hình, Hà chuyển thẳng cho media', 'ha', 'Video UGC so sánh tape-in', 'Order chưa ai làm. Mở "Chuyển làm tiếp", chọn Video Editor, ghi lý do rồi "Chuyển": cả order sang leader media, content không tính giờ.'],
   ['Phân quyền: nhân viên content thấy gì', 'vy', 'order', 'Vy chỉ thấy việc của mình và order chữ đã duyệt chưa ai nhận. Menu còn Việc của tôi, Order, Lịch, Giờ và KPI của tôi. Không thấy việc hay điểm của Nam. Đổi sang vai Huy (video) hoặc Mai (design) để so.'],
   ['Phân quyền: leader content thấy gì', 'ha', '', 'Tổng quan, Nhân sự, Hiệu quả của Hà chỉ tính order và người của nhóm content. Đổi sang vai Quân để thấy phần của media.'],
   ['Phân quyền: nhân viên Sale thấy gì', 'dat', 'order', 'Đạt chỉ thấy order do Đạt đặt. Menu còn Order của tôi, Lịch, Cài đặt; không có Hiệu quả, KPI, Nhân sự. Mở một order ra cũng không thấy đồng hồ và điểm của người làm.'],
@@ -70,7 +75,7 @@ function demoVai(ai){ AI = ai; NS.nhom = null; NS.ngay = homNay(); sessionStorag
 function demoChon(i){
   const t = TINH_HUONG[i]; sessionStorage.setItem('demo_th', i); document.getElementById('demoTh').value = i; demoGoi(i);
   if(!t[1]) return;
-  const o = TRANG_DEMO.includes(t[2]) || !t[2] ? null : DB.orders.find(x => x.title.includes(t[2]));
+  const o = TRANG_DEMO.includes(t[2]) || !t[2] ? null : DB.orders.find(x => t[2][0] === '=' ? x.title === t[2].slice(1) : x.title.includes(t[2]));
   location.hash = o ? '#/don/' + o.id : '#/' + t[2];
   if(t[4]) NS.kieu = t[4];
   demoVai(t[1]); scrollTo(0, 0);

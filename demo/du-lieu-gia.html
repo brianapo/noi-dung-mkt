@@ -34,7 +34,7 @@ function LICH_SU(){
 // thêm: brief, tp (thành phẩm, mỗi cái có thể kèm so = [[đơn, doanh thu USD]]), bl (trao đổi: [ai, nội dung, cách đây mấy ngày]), sua (số lần bị yêu cầu sửa), tre (xong trễ)
 [
  // ----- Ads: đang chạy -----
- ['Video UGC so sánh tape-in trước và sau khi gắn','ads','video','pending_approval','lan',null,4,'high',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:30,variants:3,style:'UGC',hook:'Tóc mỏng vẫn dày lên trong 40 phút',cta:'Shop now',language:'English',effort:'L'},
+ ['Video UGC so sánh tape-in trước và sau khi gắn','ads','video','pending_approval','lan',null,4,'high',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:30,variants:3,style:'UGC',hook:'Tóc mỏng vẫn dày lên trong 40 phút',cta:'Shop now',language:'English',effort:'L',nhom:'content'},
    {brief:'Mục tiêu: chạy prospecting TikTok tuần Giáng sinh, ngân sách test 300 USD/ngày.\nCần 3 hook khác nhau trên cùng một thân video để test hook rate.\nTham khảo: video top 1 tháng 11 (Unboxing hộp quà Black Friday).\nTránh: nhạc có bản quyền, chữ che mặt người mẫu.'}],
  ['Bộ ảnh quảng cáo Giáng sinh, 4 màu blonde','ads','image','pending_approval','lan',null,2,'urgent',{platform:'Facebook',size:'1080x1350',variants:4,text_overlay:'Holiday Blonde Edit, up to 25% off',effort:'M'},
    {brief:'Chạy từ 21/12, cần gấp vì đối thủ đã lên ads Giáng sinh.\n4 ảnh, mỗi ảnh một màu: 60, 613, 18/22, balayage 8/60.\nNền đỏ rượu hoặc xanh thông, giữ đúng màu tóc.'}],
@@ -93,12 +93,18 @@ function LICH_SU(){
  ['Bộ 7 ảnh listing K-tip','amazon','listing_image','completed','kha','mai',-3,'normal',{asin:'B0CKTIP100',size:'2000x2000',count:7,effort:'M'},
    {tp:[{title:'7 ảnh final', file_url:'https://example.com/ktip-listing', notes:'Ảnh 1 nền trắng, ảnh 2 đến 7 lifestyle và infographic'}]}],
  ['Infographic bảng màu 2027','amazon','infographic','closed','kha','mai',-10,'normal',{effort:'M'}],
- ...LICH_SU()
+ ...LICH_SU(),
+ // ----- Content làm trước rồi chuyển tiếp: them.cha là tiêu đề phần trước -----
+ ['Bài Facebook bảng màu đông 2027','ads','image','in_progress','lan','nam',3,'high',{platform:'Facebook',size:'1080x1350',variants:2,effort:'M',nhom:'content'},
+   {bd:0, ph:30, brief:'Giới thiệu 6 màu mới, nhấn màu ash brown. Cần caption và 2 ảnh. Giọng thân thiện, cuối bài mời nhắn tin nhận bảng màu.', tp:[{title:'Caption và tiêu đề ảnh', file_url:'https://example.com/caption-bang-mau', notes:'Tiêu đề trên ảnh: "6 tông mới cho mùa đông"\nCaption: Tóc nền tối vẫn lên màu đẹp. Nhắn "MÀU" để nhận bảng màu thật tại salon.'}]}],
+ ['Video kể chuyện salon Houston','ads','video','internal_review','lan','vy',5,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:30,effort:'L',nhom:'content'},
+   {ph:60, tp:[{title:'Kịch bản 30 giây', file_url:'https://example.com/kich-ban-houston', notes:'0-3s: "Khách của tôi từng ghét nối tóc."\n3-20s: ba cảnh trước, trong và sau khi gắn.\n20-30s: giá và lời mời đặt mẫu.'}]}],
+ ['Video kể chuyện salon Houston (video editor)','ads','video','approved','lan','an',5,'normal',{platform:'TikTok',aspect_ratio:'9:16',duration_sec:30,effort:'L',nhom:'media',cho:true}, {cha:'Video kể chuyện salon Houston', brief:'Vy Content chuyển: dựng theo kịch bản, phụ đề tiếng Anh, chữ to.'}]
 ].forEach(([title,department,work_type,status,requester_id,assignee_id,han,priority,spec,them = {}],i) => {
   const id = khoa('o'), xong = ['completed','published','measuring','closed'].includes(status), tao = Math.min(-1, han - 7);
   const moc = (ai, to_status, ngayThu, phut = 0) => DB.activity_log.push({id:khoa('l'), order_id:id, actor_id:ai, action:to_status ? 'status_changed' : 'created', to_status, created_at:new Date(luc(ngayThu, phut).getTime() + (++TT_NK)).toISOString()});
   if(work_type === 'copy') spec.copy_kind ||= /blog|so sánh/i.test(title) ? 'Bài blog' : /email|kịch bản|mô tả|tiêu đề/i.test(title) ? 'Email, kịch bản ngắn' : 'Caption, tin nhắn';
-  const duyet = work_type === 'copy' ? 'ha' : 'quan', sua = them.sua || 0, c = them.xong ?? han + (them.tre ? 1 : -1);
+  const duyet = (spec.nhom ? spec.nhom === 'content' : work_type === 'copy') ? 'ha' : 'quan', sua = them.sua || 0, c = them.xong ?? han + (them.tre ? 1 : -1);
   const bd = xong ? c - (them.xong == null ? 1 : sua ? 1 : 0) - sua * 2 : status === 'revision' ? -3 : them.bd ?? -1;
   const giao = 10 + i * 17 % 70, tre = [6, 14, 22, 35, 9, 75, 18, 160][i % 8], nhan = giao + tre;      // giao lúc nào, bao lâu sau thì nhận
   const nop = (n, p) => { moc(assignee_id, 'internal_review', n, p); moc(duyet, 'in_review', n, p + 10); }, ph = them.ph || PHUT[work_type] || 60, that = Math.round(ph * [.85, 1.05, .9, 1.3, 1, .75, 1.15][i % 7]), xongBai = Math.min(535, nhan + that), nghi = [];
@@ -124,6 +130,7 @@ function LICH_SU(){
     if(status === 'internal_review') moc(assignee_id, 'internal_review', 0, 510);
     Object.assign(spec, {...(nghi.length ? {nghi} : {}), est_min:ph, est_ok:!them.cho, ngay_lam:hd(bd)});
   }
+  if(them.cha) spec.cha = DB.orders.find(o => o.title === them.cha).id;
   DB.orders.push({id, code:'ORD-26-'+String(i+11).padStart(4,'0'), title, department, work_type, status, requester_id, assignee_id, deadline:hd(han), priority, spec, budget:null,
     brief:them.brief || BRIEF, created_at:ng(tao).toISOString(), updated_at:ng(Math.min(0, han)).toISOString(), completed_at:xong ? ng(c).toISOString() : null,
     approved_by:['draft','pending_approval'].includes(status) ? null : duyet, approved_at:luc(status === 'approved' ? (i % 3 ? 0 : -1) : bd, status === 'approved' ? 540 - (i * 47 % 200 + 20) : giao).toISOString(), published_at:['published','measuring','closed'].includes(status) ? ng(han + 2).toISOString() : null});
