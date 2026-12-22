@@ -8,7 +8,7 @@ const NGUOI = [['ad','Mạnh','admin','management'],['ngoc','Ngọc Lê','lead',
   ['tu','Tú Design','producer','production','design'],['linh','Linh Đỗ','member','ads']]
   .map(([id,full_name,role,department,...skills]) => ({id,full_name,role,department,skills,brands:BRAND_NG[id] || [],is_active:true,email:id + '@macsara.demo'}));
 const PHUT = {copy:30, image:60, design:90, infographic:90, listing_image:120, video:180, listing_video:180, a_plus:240};
-const DB = {profiles:NGUOI, products:[], orders:[], deliverables:[], comments:[], attachments:[], activity_log:[], performance_snapshots:[], work_logs:[]};
+const DB = {profiles:NGUOI, products:[], orders:[], deliverables:[], comments:[], attachments:[], activity_log:[], performance_snapshots:[], work_logs:[], brands:['Macsara', 'CrownMane', 'BIGGHAIR'].map((ma, thu_tu) => ({ma, ten:ma, thu_tu, an:false}))};
 // giờ trong ngày làm, tính bằng phút từ 8h sáng (0 đến 540). Hôm nay thì co lại cho vừa tới lúc này, để không có mốc ở tương lai.
 const luc = (n, p) => { const d = ng(n); if(n < 0){ d.setHours(8, Math.min(540, p), 0, 0); return d; } const s = new Date(d).setHours(0, 0, 0, 0); return new Date(d - 6e4 - (540 - Math.min(540, p)) / 540 * Math.min(d - s, 324e5)); };
 let AI = sessionStorage.getItem('demo_ai') || 'ad'; let n = 0, TT_NK = 0; const khoa = p => p + (++n);
