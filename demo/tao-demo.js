@@ -17,6 +17,7 @@ t = t.replace(/const NHAN_SU = (true|false);/, 'const NHAN_SU = true;');
 t = t.replace(/const GHEP = (true|false);/, 'const GHEP = true;');
 t = t.replace(/const THEO_BRAND = (true|false);/, 'const THEO_BRAND = true;');
 t = t.replace(/const CO_AI = (true|false);/, 'const CO_AI = true;');
+for (const k of ['GON', 'CONTENT_TAO', 'TU_DUYET']) t = t.replace(new RegExp('const ' + k + ' = (true|false);'), 'const ' + k + ' = true;');
 thay('id="nutThoat"', 'id="nutThoat" hidden');
 if (/supabase\.co/.test(t)) throw new Error('demo còn địa chỉ Supabase thật');
 for (const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);

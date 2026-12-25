@@ -12,10 +12,11 @@
 // [tên, vai, nơi đến: trang hoặc tiêu đề order cần mở, các bước gợi ý, kiểu xem trang Nhân sự]
 const TINH_HUONG = [
   ['Tự xem, không theo tình huống', '', '', ''],
-  ['Sale: Đạt đặt một order cho content', 'dat', 'moi', 'Chọn loại "Nội dung chữ (copy)", chọn Dạng bài (caption, email hay blog) để tính đúng giờ và điểm, điền tiêu đề, bấm "Ngày mai" để đặt deadline, viết brief rồi bấm "Tạo và gửi duyệt". Order chuyển tới leader content.'],
-  ['Leader content: Hà duyệt order và phân người', 'ha', 'Kịch bản gọi lại khách salon', 'Bấm "Duyệt". Sau đó ở ô Người làm bên phải, mỗi tên có kèm giờ còn trống hôm nay. Chọn người còn nhiều giờ rồi bấm "Cập nhật người làm".'],
-  ['Content: Vy nhận việc, đề ra số phút', 'vy', 'Tin nhắn chốt đơn', 'Bấm "Nhận việc, bắt đầu làm". Trang hỏi mất bao nhiêu phút, nhập 20. Dải mốc giờ phía trên hiện giao lúc nào, nhận lúc nào và nhận sau bao lâu. Đồng hồ bắt đầu chạy ngay; bấm "Tạm dừng" khi nghỉ hoặc chuyển việc khác, "Chạy tiếp" khi làm lại. Nộp bài thì đồng hồ dừng và ghi làm xong trong bao lâu.'],
-  ['Leader content: Hà duyệt số phút', 'ha', 'nhan-su', 'Mục "Chờ duyệt số phút" liệt kê con số từng người đề ra, kèm mức gợi ý. Thấy hợp lý thì "Duyệt", chưa hợp lý thì "Sửa".', 'ngay'],
+  ['Sale: Đạt đặt một order cho content', 'dat', 'moi', 'Chọn loại "Nội dung chữ (copy)", chọn Dạng bài (caption, email hay blog) để tính đúng giờ và điểm, điền tiêu đề, bấm "Ngày mai" để đặt deadline, viết brief rồi bấm "Gửi order". Order có brand nên vào thẳng "Chờ nhận việc" của người brand đó, không chờ leader duyệt.'],
+  ['Leader content: Hà duyệt order và phân người', 'ha', 'Kịch bản gọi lại khách salon', 'Bấm "Duyệt". Sau đó ở ô Người làm, mỗi tên có kèm giờ còn trống hôm nay. Chọn người, đặt số phút và ngày làm rồi bấm "Lưu người làm và thời gian".'],
+  ['Content: Vy nhận việc, xin thêm giờ', 'vy', 'Tin nhắn chốt đơn', 'Bấm "Nhận việc, bắt đầu làm", đồng hồ chạy ngay, không phải tự ước giờ. Số phút do leader đặt, chưa đặt thì lấy mức chuẩn theo loại. Không đủ thì bấm "Xin thêm giờ", ghi tổng số phút và lý do.'],
+  ['Leader content: Hà xử lý Hộp duyệt', 'ha', '', 'Trang đầu của leader gom mọi thứ chờ quyết: bài nộp, xin thêm giờ, order chờ duyệt, order chưa ai nhận. Làm tình huống 3 trước thì ở đây có yêu cầu xin giờ của Vy.'],
+  ['Leader content: Hà giao việc phát sinh', 'ha', 'phat-sinh', 'Bấm một mẫu có sẵn hoặc tự gõ, chọn người làm rồi bấm "Ghi". Giờ tính vào quỹ 8 giờ của người đó.'],
   ['Content: Vy nộp bài còn tồn từ hôm qua', 'vy', 'Bảng so sánh 4 loại nối tóc', 'Mở "Thêm thành phẩm", điền tên và link rồi thêm. Bấm "Gửi leader duyệt". Sang trang Nhân sự: việc chuyển từ Tồn đọng sang Đã nộp.'],
   ['Content: Vy ghi việc khác khi còn giờ trống', 'vy', 'nhan-su', 'Thanh màu là quỹ 8 giờ của Vy hôm nay. Phần còn trống, Vy ghi đã làm gì ở ô cuối thẻ rồi bấm "Ghi". Leader thấy ngay.', 'ngay'],
   ['Leader content: Hà duyệt bài trước khi gửi người đặt', 'ha', 'Email nhắc giỏ hàng', 'Nam đã nộp bản 1. Đạt thì bấm "Duyệt, gửi người đặt review". Chưa đạt thì ghi lý do rồi "Trả lại làm tiếp".'],
@@ -85,7 +86,7 @@ function demoDsVai(){
   [...s.options].forEach(o => { if(!DB.profiles.some(p => p.id === o.value && p.is_active)) o.remove(); });
 }
 ['click', 'submit'].forEach(k => document.addEventListener(k, () => setTimeout(demoDsVai, 500)));
-const TRANG_DEMO = ['y-tuong','y-tuong/lich-su','y-tuong/bai','y-tuong/video','cai-dat','tai-khoan','nhan-su','moi','viec','order','lich','hieu-qua','hoat-dong'];
+const TRANG_DEMO = ['y-tuong','y-tuong/lich-su','y-tuong/bai','y-tuong/video','cai-dat','tai-khoan','nhan-su','phat-sinh','moi','viec','order','lich','hieu-qua','hoat-dong'];
 document.getElementById('demoTh').innerHTML = TINH_HUONG.map((t, i) => '<option value="' + i + '">' + (i ? i + '. ' : '') + t[0] + '</option>').join('');
 function demoGoi(i){ const g = document.getElementById('demoGoi'), t = TINH_HUONG[i]; g.hidden = !t[3]; g.textContent = t[3] ? 'Tình huống ' + i + '. ' + t[0] + '. ' + t[3] : ''; }
 function demoVai(ai){ AI = ai; NS.nhom = null; NS.ngay = homNay(); sessionStorage.setItem('demo_ai', ai); document.getElementById('demoAi').value = ai; vao(); }
